@@ -1,0 +1,2032 @@
+/*
+ * Dpma scoped border-box reset.
+ * Plugin layouts use percent widths + their own padding throughout.
+ * Themes that don't apply a global `*, *::before, *::after { box-sizing:
+ * border-box }` reset (some block themes, including stock Twenty
+ * Twenty-Five) cause those layouts to overflow because padding is added
+ * on top of the percent in `content-box` mode. Pinning border-box on
+ * every element with a plugin class, and every descendant of a plugin root,
+ * keeps our layouts theme-agnostic without touching theme-owned markup.
+ *
+ * Descendants hang off named root classes, never off a class-attribute test: a
+ * `*` behind an attribute test on `class` makes every class write on the page,
+ * the theme's included, re-check that element's whole subtree (S6-01). The roots
+ * are `.dpma-surface` (every shortcode, the document root, the access notices)
+ * plus the plugin markup that sits outside one: the suggest-edit region and the
+ * acknowledgement banner (both appended through `the_content`) and the toast
+ * container (appended to <body>). Plugin markup with undecorated children goes
+ * inside one of these; a new root joins this list. Guards:
+ * tools/css-reset-scope-guard.py, tests/e2e/reset-box-sizing-parity.spec.js.
+ *
+ * All plugin elements use the `dpma-` class prefix.
+ *
+ * This is the canonical frontend copy — the frontend sub-bundles depend on
+ * `dpma-frontend` and no longer repeat it. Both attribute forms are needed: an
+ * element whose `dpma-` class is not the first one is only matched by the
+ * `*=" dpma-"` form, and so are its pseudo-elements. `:where()` holds the
+ * reset at zero specificity so any component rule or theme override wins
+ * without a fight. The ::before/::after sit OUTSIDE the :where(): a
+ * pseudo-element is not valid inside a :where()/:is() list, so folding them
+ * in would silently drop them from the reset.
+ *
+ * The roots are excluded (`:not(html, body)`): the plugin stamps `dpma-*` state
+ * classes on <html>/<body> (`dpma-modal-open`, `dpma-dark-mode-enabled`,
+ * `dpma-js`). The element arm keeps that exclusion, and the utilities below
+ * that are scoped to plugin containers need it to stay off the host theme.
+ *
+ * Host-hook classes are excluded the same way. A `dpma-` class the plugin adds
+ * to HOST markup (through `post_class` / `body_class`) marks a theme-owned
+ * element, not a plugin subtree, so it must be listed in the `:not()` exclusion
+ * of EVERY arm in this file (this reset, the .screen-reader-text utility and the
+ * reduced-motion reset), next to `html, body`. Today that is
+ * `.dpma-document-entry` (the theme's <article>, added by
+ * Document_Template::add_document_entry_post_class()); without it the theme's
+ * article and everything inside it would join the reset. The guard fails when a
+ * `post_class` class in includes/ is missing from the exclusion.
+ *
+ * Known hole: a theme's own `*, ::before, ::after { box-sizing: inherit }` is
+ * also zero specificity, so when the theme sheet prints AFTER this one it wins
+ * the tie (GeneratePress does). That is harmless where the inherited value is
+ * border-box, but the children of a <details> are slotted through its UA
+ * shadow root, which is content-box: a plugin box sized with a percent width or
+ * an inline-size AND padding, placed directly inside a <details>, must declare
+ * its own `box-sizing: border-box` (see .dpma-search-notice__panel).
+ */
+:where(:is([class^="dpma-"], [class*=" dpma-"]):not(html, body, .dpma-document-entry), :is(.dpma-surface, .dpma-suggest-edit, .dpma-ack-banner, .dpma-toast-container) *),
+:where(:is([class^="dpma-"], [class*=" dpma-"]):not(html, body, .dpma-document-entry), :is(.dpma-surface, .dpma-suggest-edit, .dpma-ack-banner, .dpma-toast-container) *)::before,
+:where(:is([class^="dpma-"], [class*=" dpma-"]):not(html, body, .dpma-document-entry), :is(.dpma-surface, .dpma-suggest-edit, .dpma-ack-banner, .dpma-toast-container) *)::after {
+    box-sizing: border-box;
+}
+
+/*
+ * The plugin surface (Shortcodes::wrap_surface(), the document root, the
+ * access notices) is the OUTERMOST box of every output, so it is the flex or
+ * grid item a Row/Group block sizes. Its auto width there is its content's
+ * max-content contribution, and an inline-size container root inside it
+ * contributes 0, so the whole output collapsed to zero width (CC-F-06, the
+ * S9-03 case moved up one box). A definite 100% matches block-flow width and
+ * keeps the flex item from shrink-wrapping. Zero specificity: any component
+ * width wins.
+ */
+:where(.dpma-surface) {
+    inline-size: 100%;
+}
+
+/**
+ * Dpma - Frontend Styles
+ * 
+ * Modular, theme-aligned CSS following WCAG AA guidelines.
+ * Uses CSS custom properties for theming compatibility.
+ * 
+ * Brand colours are set via Settings > Setup > Brand Colours.
+ * The primary and secondary colours are injected as inline CSS
+ * custom properties (--dpma-color-primary, --dpma-color-primary-dark)
+ * and also applied to PDF exports and email templates.
+ *
+ * Themes can still override non-brand variables if needed:
+ *
+ *   :root {
+ *     --dpma-color-warning: #yourwarning;
+ *     --dpma-color-warning-bg: #yourwarningbg;
+ *   }
+ * 
+ * @package Dpma
+ */
+
+/* ==========================================================================
+   CSS Custom Properties
+   ========================================================================== */
+
+/* Defaults are declared at ZERO specificity. A theme override written as a
+   plain `:root { --dpma-… }` (the Pro Warm/Corporate themes, a site's own
+   CSS) is (0,1,0) and so beats these however the stylesheets happen to be
+   ordered in the page — e.g. hub.css printing late on the render-time
+   fallback path. With a plain `:root` here the winner was decided by print
+   order alone. */
+:where(:root) {
+    --dpma-color-primary: #0073aa;
+    --dpma-color-primary-dark: #005a87;
+
+    /* Primary as TEXT — links, tabs, the active portal-nav entry, TOC link. The
+       primary is also a fill and a border, and a free-form brand colour is only
+       guaranteed to work as those; as text on the light tints it can fall under
+       4.5:1 (A11Y-10: #1f7a8c is 4.33:1 on --dpma-color-primary-light). The
+       default is the primary itself, so a theme that remaps --dpma-color-primary
+       (Pro Warm/Corporate) carries its text with it; when the admin's colour is
+       too light, Plugin::enqueue_frontend_assets() prints a darker shade of the
+       same hue here (Brand_Contrast::text_shade()). Text consumers use this
+       token; fills and borders keep --dpma-color-primary. */
+    --dpma-color-primary-text: var(--dpma-color-primary);
+    --dpma-color-success: #1e7e34;
+    --dpma-color-success-dark: #1e7e34;
+    --dpma-color-success-bg: #d4edda;
+
+    /* Success text ON the tinted bg needs a darker step — #1e7e34 is only
+       ~4.1:1 on #d4edda (CSS-03, deep-audit 2026-07-05). */
+    --dpma-color-success-on-tint: #155724;
+
+    /* One role, two names: success text on the tint. The themes override the
+       -on-tint step; -text matches the danger/warning/info family naming that
+       the status badges, reports and hub already consume. Aliased so a theme
+       that sets -on-tint reaches every consumer (they ran on a #0a3622
+       fallback while this was undeclared in light mode). */
+    --dpma-color-success-text: var(--dpma-color-success-on-tint);
+    --dpma-color-warning: #ffc107;
+    --dpma-color-warning-bg: #fff3cd;
+    --dpma-color-warning-text: #6d5100;
+    --dpma-color-danger: #dc3545;
+    --dpma-color-danger-bg: #f8d7da;
+    --dpma-color-danger-border: #f5c6cb;
+    --dpma-color-danger-text: #721c24;
+
+    /* Hover/focus shade for .dpma-button-danger — darker step of
+       --dpma-color-danger, same relationship as --dpma-color-primary-dark
+       is to --dpma-color-primary (RF-08). */
+    --dpma-color-danger-dark: #bb2d3b;
+
+    /* MAJOR change-type colour. A magnitude label, not a danger/error
+       state — must not share --dpma-color-danger (reserved for
+       overdue/expired/rejected). Dark neutral slate signals emphasis
+       via weight, not hue (F-RED-SEMANTIC). */
+    --dpma-color-badge-major: #37474f; /* NOT-THEMEABLE: .dpma-badge-minor uses --dpma-color-primary, so if major followed the theme too the two severities would collide on every theme. A constant neutral slate keeps major/minor/patch distinguishable everywhere, and it is a background behind #fff text (9.65:1) so no theme background can affect it. */
+    --dpma-color-text: #1e1e1e;
+    --dpma-color-text-muted: #606060;
+
+    /* Text ON a filled surface — button labels, badge text, the white on a
+       primary/danger/success fill. This was 45 hard-coded `color: #fff`
+       declarations, which is why it needs saying: #fff is ALSO the value of
+       --dpma-color-bg, so a value-based migration would have pointed every
+       button label at the page-background token. On the Warm theme that
+       resolves to cream (#fdf8f3). The two roles happen to share a value on
+       the default palette and are not the same token. */
+    --dpma-color-text-inverse: #fff;
+    /* Labels ON the two brand fills (S10-05, CC-F-01): the primary, and the
+       primary-dark hover/focus fill (the admin's secondary colour). Each fill
+       has its own label because a light brand colour needs a dark one; the
+       inline :root override prints it, measured against that fill. A theme
+       that re-declares a fill must re-declare its label beside it, or a label
+       measured for the admin colour survives onto the theme's fill. */
+    --dpma-color-text-on-primary: var(--dpma-color-text-inverse);
+    --dpma-color-text-on-primary-dark: var(--dpma-color-text-inverse);
+
+    /* Text ON the saturated warning fill. Distinct from --dpma-color-warning-text,
+       which is text on the pale --dpma-color-warning-bg tint — both theme files
+       already warn that --dpma-color-warning is a FILL/ACCENT and must never be
+       used as text, so the thing that reads ON it needs its own token. Black
+       measures 12.88:1 on the base fill, 6.59:1 on Warm's and 7.23:1 on
+       Corporate's. */
+    --dpma-color-text-on-warning: #000;
+    --dpma-color-border: #ddd;
+    --dpma-color-bg: #fff;
+    --dpma-color-bg-alt: #f8f9fa;
+
+    /* Declared here at the values they were already falling through to, so
+       they are themable and dark-mode-remappable like every sibling token.
+       Referenced from frontend-docsite.css and frontend-reports.css, both of
+       which declare `dpma-frontend` as a style dependency, so this :root is
+       always loaded first. */
+    --dpma-color-info-bg: #e7f3ff;
+    --dpma-color-info-text: #0a3776;
+    --dpma-color-neutral-bg: #f0f0f1;
+    --dpma-color-neutral-text: #1d2327;
+
+    /* Portal hover/active surfaces (FREE-1). Declared here so brand-colour
+       theming and dark-mode remapping can reach them; previously these were
+       referenced only via hard-coded fallbacks in frontend-docsite.css. */
+    --dpma-color-surface-hover: #f5f5f5;
+    --dpma-color-primary-light: #e8f0fc;
+
+    /* Translucent washes of the primary — focus ring, TOC active/hover, the
+       bookmark hover tint. These were written as literal rgb(0, 115, 170, α),
+       i.e. WordPress blue baked in: on the Warm theme every one of them stayed
+       blue while the surrounding UI was terracotta. Kept as discrete semantic
+       tokens rather than an --…-rgb triplet consumed with rgb(var(…) / α),
+       because a triplet is a second copy of the primary that has to be kept in
+       sync by hand — the drift this whole finding is about. */
+    --dpma-color-primary-focus-ring: rgb(0 115 170 / 20%);
+    --dpma-color-primary-wash: rgb(0 115 170 / 8%);
+    --dpma-color-primary-wash-soft: rgb(0 115 170 / 5%);
+    --dpma-font-size-xs: 0.75rem;
+    --dpma-font-size-sm: 0.875rem;
+    --dpma-font-size-base: 1rem;
+    --dpma-font-size-lg: 1.125rem;
+    --dpma-font-size-xl: 1.25rem;
+    --dpma-spacing-xs: 0.25rem;
+    --dpma-spacing-sm: 0.5rem;
+    --dpma-spacing-md: 1rem;
+    --dpma-spacing-lg: 1.5rem;
+    --dpma-spacing-xl: 2rem;
+    --dpma-radius: 4px;
+
+    /* Derived from --dpma-radius so a theme that sets only the base radius
+       (Warm: 6px) rounds the small and large corners with it. Defaults: 3px / 6px. */
+    --dpma-radius-sm: calc(var(--dpma-radius) * 0.75);
+    --dpma-radius-lg: calc(var(--dpma-radius) * 1.5);
+    --dpma-shadow: 0 1px 3px rgb(0, 0, 0, 0.1);
+    --dpma-transition: 0.2s ease;
+
+    /* Elevation scale. Neutral alpha by design — the anti-slop rule reserves
+       coloured shadow for focus/active state, so these carry no hue of their
+       own; a theme that wants warm elevation re-tints them (Warm already does
+       exactly that for --dpma-shadow). These were eleven hard-coded
+       rgb(0, 0, 0, α) shadows spread across five bundles with no shared scale,
+       so "the card shadow" meant four different things. */
+    --dpma-shadow-raised: 0 2px 4px rgb(0 0 0 / 5%);
+    --dpma-shadow-card: 0 2px 4px rgb(0 0 0 / 10%);
+    --dpma-shadow-hover: 0 4px 8px rgb(0 0 0 / 15%);
+    --dpma-shadow-float: 0 4px 12px rgb(0 0 0 / 15%);
+    --dpma-shadow-modal: 0 4px 20px rgb(0 0 0 / 20%);
+    --dpma-shadow-footer-lift: 0 -4px 6px -1px rgb(0 0 0 / 5%);
+
+    /* Structural transparencies — a hairline, a chip fill and the modal
+       scrim. Deliberately neutral: they darken whatever is
+       behind them rather than introducing a colour, which is what keeps them
+       correct on every theme. */
+    --dpma-color-hairline: rgb(0 0 0 / 8%); /* NOT-THEMEABLE: a neutral darkening of whatever sits behind it, not a palette colour. Tinting it per theme would make it a border colour, which is --dpma-color-border's job. */
+    --dpma-color-chip-bg: rgb(0 0 0 / 5%); /* NOT-THEMEABLE: same reasoning as --dpma-color-hairline. */
+    --dpma-color-overlay: rgb(0 0 0 / 50%); /* NOT-THEMEABLE: a modal scrim must darken the page regardless of palette; a themed scrim tints the content behind it. */
+
+    /* Bookmark toggle state colours.
+       The filled star is a graphical object, so it must clear the 3:1
+       non-text threshold (WCAG 1.4.11) against every surface it can sit on —
+       not just white. The recognisable-gold #f0b323 measured 1.88:1 on
+       --dpma-color-bg, i.e. FAINTER than the unbookmarked state's 6.29:1,
+       so the state a user needs to perceive was the harder one to see.
+       #a06a00 measures 4.61:1 on #fff, 4.37:1 on the Warm theme's
+       --dpma-color-bg (#fdf8f3), 3.98:1 on its --dpma-color-bg-alt
+       (#f5ede4) and 4.23:1 on Corporate's #f4f5f7. The shallower
+       3:1-on-white candidate (#b8860b, 3.25:1) was rejected on measurement:
+       it drops to 2.81:1 on Warm's alt surface and 2.98:1 on Corporate's,
+       so it would fail on both shipped Pro themes. Same class of miss as
+       --dpma-color-border-input below. */
+    --dpma-color-bookmark-active: #a06a00;
+    --dpma-color-bookmark-active-hover: #8a5a00;
+    --dpma-color-bookmark-active-tint: rgb(160 106 0 / 10%);
+
+    /* Search result mark and skeleton shimmer tokens */
+    --dpma-color-mark-bg: #fff3cd;
+    --dpma-color-mark-text: #664d03;
+    --dpma-skeleton-shimmer: #e8e8e8;
+
+    /* Additional semantic tokens */
+    --dpma-color-border-subtle: #eee;
+
+    /* Form-control/button boundaries need ≥3:1 non-text contrast (WCAG
+       1.4.11) — #ccd0d4 was 1.55:1 on white. WP-core input gray; also
+       ~5.1:1 on the dark-mode surface (A11Y-02, deep-audit 2026-07-05). */
+    --dpma-color-border-input: #8c8f94;
+    --dpma-color-bg-skip-link: #f1f1f1;
+    --dpma-color-primary-skip: #21759b;
+
+    /* Stacking scale. Named from the values already in use, none changed.
+       #wpadminbar is 99999: --dpma-z-floating sits UNDER it, overlay and
+       above sit OVER it (a modal or toast must cover the admin bar). */
+    --dpma-z-raised: 1;
+    --dpma-z-dropdown: 100;
+    --dpma-z-floating: 9999;
+    --dpma-z-overlay: 100000;
+    --dpma-z-toast: 999998;
+    --dpma-z-modal: 999999;
+}
+
+/* ==========================================================================
+   Base Components
+   ========================================================================== */
+
+/* The display is scoped to :not([hidden]) so the `hidden` attribute (e.g. the quiz
+ * "Try again" control) still hides the button without a [hidden] counter-rule. */
+.dpma-button:not([hidden]) {
+    display: inline-flex;
+}
+
+.dpma-button {
+    align-items: center;
+    justify-content: center;
+    gap: var(--dpma-spacing-sm);
+    padding: var(--dpma-spacing-sm) var(--dpma-spacing-md);
+    font-size: var(--dpma-font-size-base);
+    font-weight: 500;
+    line-height: 1.5;
+    text-decoration: none;
+    border: 1px solid transparent;
+    border-radius: var(--dpma-radius);
+    cursor: pointer;
+}
+
+/* Defend the rendered button against themes that lowercase or uppercase
+ * primary CTAs. Double-class selector raises specificity to (0,2,0) which
+ * beats single-class theme rules without `!important`.
+ * UX review 2026-05-19 Pass 3 — OOS-2E-001. */
+.dpma-button.dpma-button {
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+.dpma-button:focus {
+    outline: 2px solid var(--dpma-color-primary-text);
+    outline-offset: 2px;
+}
+
+/* Disabled state must remain visibly distinct from the enabled CTA even
+ * when a host theme overrides background/colour on `.dpma-button-primary`.
+ * Belt-and-braces: opacity + grayscale filter + not-allowed cursor, applied
+ * via both `:disabled` and `[aria-disabled="true"]` so themes that style
+ * one but not the other still get the state. UX review 2026-05-19 Pass 3
+ * — 2E-008 / OOS-2E-001. */
+.dpma-button.dpma-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    filter: grayscale(40%);
+}
+
+/* A busy (aria-disabled) button keeps keyboard focus, so it must not take
+ * element `opacity`: that would dim its focus outline to about 2.1:1. The look
+ * is muted through a stronger grayscale filter instead, which keeps the
+ * luminance of the fill and the ring, and the outline (drawn by `.dpma-button:focus`) stays at full strength. */
+.dpma-button.dpma-button[aria-disabled="true"] {
+    cursor: not-allowed;
+    filter: grayscale(90%);
+}
+
+/* Hover must not repaint a disabled button into its enabled hover shade.
+ * Each variant is held at its own resting fill; they were all forced to the
+ * primary fill, which turned a disabled secondary/danger button blue. */
+.dpma-button-primary.dpma-button:disabled:hover,
+.dpma-button-primary.dpma-button[aria-disabled="true"]:hover {
+    background-color: var(--dpma-color-primary);
+    border-color: var(--dpma-color-primary);
+    --dpma-link-color: var(--dpma-color-text-on-primary, var(--dpma-color-text-inverse));
+    color: var(--dpma-link-color);
+}
+
+.dpma-button-secondary.dpma-button:disabled:hover,
+.dpma-button-secondary.dpma-button[aria-disabled="true"]:hover {
+    background-color: var(--dpma-color-bg);
+    border-color: var(--dpma-color-border);
+}
+
+.dpma-button-danger.dpma-button:disabled:hover,
+.dpma-button-danger.dpma-button[aria-disabled="true"]:hover {
+    background-color: var(--dpma-color-danger);
+    border-color: var(--dpma-color-danger);
+}
+
+.dpma-button-primary {
+    background-color: var(--dpma-color-primary);
+    border-color: var(--dpma-color-primary);
+    --dpma-link-color: var(--dpma-color-text-on-primary, var(--dpma-color-text-inverse));
+    color: var(--dpma-link-color);
+}
+
+.dpma-button-primary:hover,
+.dpma-button-primary:focus {
+    background-color: var(--dpma-color-primary-dark);
+    border-color: var(--dpma-color-primary-dark);
+    --dpma-link-color: var(--dpma-color-text-on-primary-dark);
+    color: var(--dpma-link-color);
+}
+
+.dpma-button-secondary {
+    background-color: var(--dpma-color-bg);
+    border-color: var(--dpma-color-border);
+    --dpma-link-color: var(--dpma-color-text);
+    color: var(--dpma-link-color);
+}
+
+.dpma-button-secondary:hover,
+.dpma-button-secondary:focus {
+    background-color: var(--dpma-color-bg-alt);
+    border-color: var(--dpma-color-text-muted);
+}
+
+/* Destructive action (e.g. Reject in the frontend approval queue, RF-08).
+ * Solid tint from the plugin's own danger tokens (no gradient/glow) —
+ * #fff on --dpma-color-danger is 4.53:1 (WCAG AA text), and the fill
+ * against a white/light page background clears the 3:1 non-text
+ * component-boundary minimum. */
+.dpma-button-danger {
+    background-color: var(--dpma-color-danger);
+    border-color: var(--dpma-color-danger);
+    --dpma-link-color: var(--dpma-color-text-inverse);
+    color: var(--dpma-link-color);
+}
+
+.dpma-button-danger:hover,
+.dpma-button-danger:focus {
+    background-color: var(--dpma-color-danger-dark);
+    border-color: var(--dpma-color-danger-dark);
+    --dpma-link-color: var(--dpma-color-text-inverse);
+    color: var(--dpma-link-color);
+}
+
+.dpma-badge {
+    display: inline-block;
+    padding: var(--dpma-spacing-xs) var(--dpma-spacing-sm);
+    font-size: var(--dpma-font-size-sm);
+    font-weight: 500;
+    line-height: 1;
+    background-color: var(--dpma-color-bg-alt);
+    border-radius: var(--dpma-radius);
+    color: var(--dpma-color-text);
+}
+
+.dpma-badge-major {
+    background-color: var(--dpma-color-badge-major);
+    color: var(--dpma-color-text-inverse);
+}
+
+.dpma-badge-minor {
+    background-color: var(--dpma-color-primary);
+    color: var(--dpma-color-text-on-primary, var(--dpma-color-text-inverse));
+}
+
+.dpma-badge-patch {
+    background-color: var(--dpma-color-success-dark);
+    color: var(--dpma-color-text-inverse);
+}
+
+/* ==========================================================================
+   Search Component
+   ========================================================================== */
+
+.dpma-search {
+    /* Containing block for the results panel when it floats (below). */
+    position: relative;
+    margin-bottom: var(--dpma-spacing-lg);
+}
+
+.dpma-search-form {
+    display: flex;
+    gap: var(--dpma-spacing-sm);
+    max-width: 600px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.dpma-search-input-wrapper {
+    display: flex;
+    flex: 1;
+    gap: var(--dpma-spacing-sm);
+}
+
+.dpma-search-input {
+    flex: 1;
+    padding: var(--dpma-spacing-sm) var(--dpma-spacing-md);
+    font-size: var(--dpma-font-size-base);
+    border: 1px solid var(--dpma-color-border-input);
+    border-radius: var(--dpma-radius);
+    background-color: var(--dpma-color-bg);
+    color: var(--dpma-color-text);
+}
+
+.dpma-search-input:focus {
+    outline: 2px solid var(--dpma-color-primary-text);
+    outline-offset: 2px;
+    border-color: var(--dpma-color-primary);
+    box-shadow: 0 0 0 2px var(--dpma-color-primary-focus-ring);
+}
+
+.dpma-search-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--dpma-spacing-sm) var(--dpma-spacing-md);
+    background-color: var(--dpma-color-primary);
+    border: 1px solid var(--dpma-color-primary);
+    border-radius: var(--dpma-radius);
+    color: var(--dpma-color-text-on-primary, var(--dpma-color-text-inverse));
+    cursor: pointer;
+}
+
+.dpma-search-button:hover,
+.dpma-search-button:focus {
+    background-color: var(--dpma-color-primary-dark);
+    color: var(--dpma-color-text-on-primary-dark);
+}
+
+.dpma-search-button:focus {
+    outline: 2px solid var(--dpma-color-primary-text);
+    outline-offset: 2px;
+}
+
+/* Notice shown beside the box before a query is sent (Search_Notice). Its own
+   row inside the form's flex line. Tokens only, so the opt-in dark layer remaps
+   it with the rest. */
+.dpma-search-notice {
+    flex: 0 0 100%;
+    color: var(--dpma-color-text-muted);
+    font-size: var(--dpma-font-size-sm);
+}
+
+.dpma-search-notice p {
+    margin: 0;
+}
+
+/* A notice with a summary: one line, with an info toggle that opens the full
+   text as a popover under it. */
+.dpma-search-notice__details {
+    position: relative;
+}
+
+.dpma-search-notice__summary {
+    display: inline-flex;
+    gap: var(--dpma-spacing-xs);
+    align-items: center;
+    cursor: pointer;
+    list-style: none;
+
+    /* WCAG 2.5.8 — minimum target size for the toggle. */
+    min-block-size: 24px;
+}
+
+.dpma-search-notice__summary::-webkit-details-marker {
+    display: none;
+}
+
+.dpma-search-notice__summary:focus-visible {
+    outline: 2px solid var(--dpma-color-primary-text);
+    outline-offset: 2px;
+}
+
+.dpma-search-notice__icon {
+    flex: none;
+    color: var(--dpma-color-primary-text);
+}
+
+.dpma-search-notice__panel {
+    position: absolute;
+
+    /* One step above the floating results panel (same token, later in the DOM,
+       so a tie would paint the results over this popover's lower text).
+       Escape in the popover does not close the results, so both can be open
+       together. */
+    z-index: calc(var(--dpma-z-dropdown) + 1);
+    inset-block-start: calc(100% + var(--dpma-spacing-xs));
+    inset-inline-start: 0;
+
+    /* Declared here, not left to the scoped reset: a <details> content slot is a
+       shadow-root boundary where box-sizing falls back to content-box, so the
+       padding would otherwise be added on top of the percent (see the reset
+       note at the top of this sheet). */
+    box-sizing: border-box;
+    inline-size: min(24rem, 100%);
+    padding: var(--dpma-spacing-sm) var(--dpma-spacing-md);
+    background-color: var(--dpma-color-bg);
+    color: var(--dpma-color-text);
+    border: 1px solid var(--dpma-color-border);
+    border-radius: var(--dpma-radius);
+    box-shadow: var(--dpma-shadow-float);
+}
+
+.dpma-search-results {
+    margin-top: var(--dpma-spacing-md);
+    padding: var(--dpma-spacing-md);
+
+    /* The dropdown paints its own surface and text from the page tokens, so it
+       stays readable over a host theme's background. */
+    background-color: var(--dpma-color-bg);
+    color: var(--dpma-color-text);
+    border: 1px solid var(--dpma-color-border);
+    border-radius: var(--dpma-radius);
+    box-shadow: var(--dpma-shadow-float);
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.dpma-search-results[hidden] {
+    display: none;
+}
+
+/* A search the script runs floats the panel over the page (search.js sets
+   data-dpma-float when it starts one), as the document sidebar's panel does:
+   the skeleton, the response and any late appended section (Pro's AI results)
+   resize the panel, not the page, so nothing below the search box moves. The
+   server-rendered ?dpma_search= region has no such attribute and stays in flow,
+   as does a page where the script never runs. search.js closes the panel on
+   Escape, a click outside and focus moving out of the search block. */
+.dpma-search-results[data-dpma-float] {
+    position: absolute;
+    inset-inline: 0;
+    z-index: var(--dpma-z-dropdown);
+}
+
+.dpma-search-result-item {
+    padding: var(--dpma-spacing-sm) 0;
+    border-bottom: 1px solid var(--dpma-color-border-subtle);
+}
+
+.dpma-search-result-item:last-child {
+    border-bottom: none;
+}
+
+.dpma-search-result-title {
+    font-weight: 600;
+    --dpma-link-color: var(--dpma-color-primary-text);
+    color: var(--dpma-link-color);
+    text-decoration: none;
+}
+
+.dpma-search-result-title:hover {
+    text-decoration: underline;
+}
+
+.dpma-search-result-excerpt {
+    margin-top: var(--dpma-spacing-xs);
+    color: var(--dpma-color-text-muted);
+    font-size: var(--dpma-font-size-sm);
+}
+
+.dpma-search-result-item mark {
+    background-color: var(--dpma-color-mark-bg);
+    color: var(--dpma-color-mark-text);
+    padding: 0 2px;
+    border-radius: 2px;
+}
+
+/* Fuzzy match notice */
+.dpma-fuzzy-match-notice {
+    font-size: var(--dpma-font-size-sm);
+    color: var(--dpma-color-warning-text);
+    background: var(--dpma-color-warning-bg);
+    padding: var(--dpma-spacing-sm) var(--dpma-spacing-md);
+    border-radius: var(--dpma-radius);
+    margin: 0 0 var(--dpma-spacing-sm);
+}
+
+/* "Did you mean…" suggestions */
+.dpma-search-suggestions {
+    margin: var(--dpma-spacing-md) 0 0;
+}
+
+.dpma-search-suggestions__label {
+    font-size: var(--dpma-font-size-sm);
+    color: var(--dpma-color-text-muted);
+    margin: 0 0 var(--dpma-spacing-xs);
+}
+
+.dpma-search-suggestions__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--dpma-spacing-sm);
+}
+
+.dpma-suggestion-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    min-height: 44px;
+    border: 1px solid var(--dpma-color-primary);
+    border-radius: 999px;
+    background: transparent;
+    --dpma-link-color: var(--dpma-color-primary-text);
+    color: var(--dpma-link-color);
+    font-size: var(--dpma-font-size-sm);
+    cursor: pointer;
+}
+
+.dpma-suggestion-btn:hover,
+.dpma-suggestion-btn:focus {
+    background: var(--dpma-color-primary);
+    --dpma-link-color: var(--dpma-color-text-on-primary, var(--dpma-color-text-inverse));
+    color: var(--dpma-link-color);
+
+    /* No outline-suppression here: a transparent outline on plain :focus hid the
+       ring for pointer+keyboard hover-focus combos (WCAG 2.4.11). The
+       :focus-visible rule below supplies the keyboard ring. Deep-audit CSS-F1. */
+}
+
+.dpma-suggestion-btn:focus-visible {
+    outline: 2px solid var(--dpma-color-primary-text);
+    outline-offset: 2px;
+}
+
+/* Search pagination / Load More */
+.dpma-search-pagination {
+    margin-top: var(--dpma-spacing-sm);
+    text-align: center;
+}
+
+.dpma-search-results-count {
+    font-size: 0.875rem;
+    color: var(--dpma-color-text-muted);
+    margin: 0 0 0.5rem;
+}
+
+.dpma-load-more-btn {
+    display: inline-block;
+    padding: 0.5rem 1.5rem;
+    border: 1px solid var(--dpma-color-border-input);
+    border-radius: 4px;
+    background: var(--dpma-color-bg);
+    --dpma-link-color: var(--dpma-color-primary-text);
+    color: var(--dpma-link-color);
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.dpma-load-more-btn:hover {
+    background: var(--dpma-color-primary);
+    --dpma-link-color: var(--dpma-color-text-on-primary, var(--dpma-color-text-inverse));
+    color: var(--dpma-link-color);
+    border-color: var(--dpma-color-primary);
+}
+
+.dpma-load-more-btn:focus-visible {
+    outline: 2px solid var(--dpma-color-primary-text);
+    outline-offset: 2px;
+}
+
+.dpma-load-more-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.dpma-heading-no-top-margin {
+	margin-top: 0;
+}
+
+/* ==========================================================================
+   Document Lists & Cards
+   ========================================================================== */
+
+.dpma-category-section {
+    margin-bottom: var(--dpma-spacing-xl);
+}
+
+.dpma-category-title {
+    margin-bottom: var(--dpma-spacing-md);
+    padding-bottom: var(--dpma-spacing-sm);
+    border-bottom: 2px solid var(--dpma-color-primary);
+    font-size: var(--dpma-font-size-lg);
+}
+
+.dpma-category-description {
+    display: block;
+    margin-top: var(--dpma-spacing-xs);
+    font-size: var(--dpma-font-size-sm);
+    font-weight: 400;
+    color: var(--dpma-color-text-muted);
+}
+
+.dpma-document-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+
+    /* An explicit single track with a zero minimum. The implicit track is
+       `auto`, whose minimum is the cards' min-content width, so one long
+       unbreakable title token (a slug, a reference number) widened the whole
+       list past a 320px page. .dpma-columns-2/3 replace this when set. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--dpma-spacing-md);
+}
+
+/* Column count follows the CONTAINER, not the viewport: [dpma_docs] sits in a
+ * theme's content column, which can be far narrower than the window, so a
+ * viewport breakpoint left 2-3 tracks squeezed into a ~300px column. Each
+ * track's minimum is "an Nth of the row, or 16rem if that is wider", capped at
+ * 100% so a single track can never exceed the container. Up to N columns
+ * when there is room, fewer as it narrows, one at 320px (auto-fill, not
+ * auto-fit, so a short last row keeps the same track width as the full
+ * ones). The 1px keeps sub-pixel rounding from dropping an exactly-fitting
+ * row to N-1 columns.
+ * The gap is the one on .dpma-document-list (--dpma-spacing-md). */
+.dpma-columns-2 {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(16rem, calc((100% - var(--dpma-spacing-md)) / 2 - 1px))), 1fr));
+}
+
+.dpma-columns-3 {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(16rem, calc((100% - 2 * var(--dpma-spacing-md)) / 3 - 1px))), 1fr));
+}
+
+.dpma-document-item {
+    margin: 0;
+}
+
+.dpma-document-card {
+    background-color: var(--dpma-color-bg);
+    border: 1px solid var(--dpma-color-border);
+    border-radius: var(--dpma-radius);
+}
+
+.dpma-document-card:hover {
+    border-color: var(--dpma-color-primary);
+    box-shadow: var(--dpma-shadow);
+}
+
+.dpma-document-card.dpma-needs-ack {
+    border-inline-start: 4px solid var(--dpma-color-warning);
+}
+
+.dpma-document-link {
+    display: block;
+    padding: var(--dpma-spacing-md);
+    text-decoration: none;
+    --dpma-link-color: currentcolor;
+    color: var(--dpma-link-color);
+}
+
+.dpma-document-link:hover,
+.dpma-document-link:focus {
+    text-decoration: none;
+}
+
+.dpma-document-link:focus {
+    outline: 2px solid var(--dpma-color-primary-text);
+    outline-offset: -2px;
+}
+
+.dpma-document-header {
+    margin-bottom: var(--dpma-spacing-sm);
+}
+
+.dpma-document-type {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.dpma-document-title {
+    margin: var(--dpma-spacing-xs) 0 0;
+    color: var(--dpma-color-text);
+
+    /* Break a token that cannot fit the card rather than overflow it; not
+       left to the theme, which may not set it. */
+    overflow-wrap: break-word;
+
+    /* No font-size override: allow the theme H1 / heading scale to apply.
+       Hardcoding a size here caused document H1s to render at body-text
+       scale, smaller than H2, across the hub and portal. */
+}
+
+.dpma-document-excerpt {
+    margin: 0;
+    font-size: var(--dpma-font-size-sm);
+    color: var(--dpma-color-text-muted);
+    line-height: 1.5;
+}
+
+.dpma-document-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--dpma-spacing-sm);
+    margin-top: var(--dpma-spacing-sm);
+    padding-top: var(--dpma-spacing-sm);
+    border-top: 1px solid var(--dpma-color-border);
+    font-size: var(--dpma-font-size-sm);
+    color: var(--dpma-color-text-muted);
+}
+
+.dpma-ack-badge {
+    padding: 2px 8px;
+    background-color: var(--dpma-color-warning);
+    border-radius: var(--dpma-radius);
+
+    /* Text on the saturated warning FILL — black measures 12.88:1 on the base
+       fill, 6.59:1 on Warm's and 7.23:1 on Corporate's. --dpma-color-warning-text
+       is the partner of the pale -bg tint, not of this fill (2.2:1 on both paid
+       themes). */
+    color: var(--dpma-color-text-on-warning);
+    font-weight: 500;
+}
+
+/* ==========================================================================
+   Table of Contents — shared component
+   The TOC markup + toc.js are rendered by two views: the single-document
+   template (loads document.css) and the [dpma_docs] portal (does not). Rules
+   every TOC consumer needs live here; document.css keeps only what belongs to
+   the single-document layout (the collapsible accordion and its reveal).
+   ========================================================================== */
+
+/* The toggle is emitted `hidden` and toc.js un-hides it only in the
+   collapsible layout. This default keeps it out of the box tree (and the tab
+   order) everywhere else; the only reveal, in document.css's container query,
+   is written `:not([hidden])` so no `display` value can defeat `hidden`. */
+.dpma-toc-toggle {
+    display: none;
+}
+
+/* Scroll-spy current entry (toc.js binds `.active` + aria-current). The
+   selector is (0,3,2) so it outranks each view's own link colours, which print
+   after this file: frontend-docsite.css's `.dpma-document-toc-sidebar
+   .dpma-toc-item a` (0,2,1) and its muted h3 link (0,3,1), and document.css's
+   link hover (0,2,1). Primary on the wash over a white page: 4.67:1. The
+   single-document view adds its accent edge in document.css. No font-weight
+   change: bolding the current entry re-lays-out the line (and the list) on every
+   scroll-spy toggle. The colour + wash alone are a hue change that reads like
+   hover and is no cue for a colour-blind reader (WCAG 1.4.1), so the entry also
+   gets an inline-start edge. The edge's width is reserved on EVERY entry
+   (transparent until active), so toggling it paints and never re-lays-out; it
+   uses logical properties, so it mirrors under RTL. Its colour is the
+   contrast-checked text shade, which reads at 3:1 or better against the page
+   (1.4.11). The reservation sits in :where() at zero specificity so each view's
+   own link border (document.css's hover accent edge) still wins. */
+:where(.dpma-toc-wrapper .dpma-toc-list li a) {
+    border-inline-start: 2px solid transparent;
+}
+
+.dpma-toc-wrapper .dpma-toc-list li a.active {
+    --dpma-link-color: var(--dpma-color-primary-text);
+    color: var(--dpma-link-color);
+    background: var(--dpma-color-primary-wash);
+    border-inline-start-color: var(--dpma-color-primary-text);
+}
+
+/* ==========================================================================
+   Acknowledgement Banner
+   ========================================================================== */
+
+.dpma-ack-banner {
+    margin-top: var(--dpma-spacing-xl);
+    padding: var(--dpma-spacing-lg);
+    border-radius: var(--dpma-radius);
+}
+
+.dpma-ack-required {
+    background-color: var(--dpma-color-warning-bg);
+    border: 1px solid var(--dpma-color-warning);
+}
+
+.dpma-ack-confirmed {
+    display: flex;
+    gap: var(--dpma-spacing-md);
+    background-color: var(--dpma-color-success-bg);
+    border: 1px solid var(--dpma-color-success);
+}
+
+.dpma-ack-icon {
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--dpma-color-success); /* FILL-AS-ICON: aria-hidden check glyph, 3:1 applies */
+}
+
+.dpma-ack-title {
+    margin: 0 0 var(--dpma-spacing-sm);
+    --dpma-heading-color: var(--dpma-color-warning-text);
+    color: var(--dpma-heading-color);
+}
+
+.dpma-ack-content strong {
+
+    /* Sits on the success-bg tint: the -on-tint step (6.99:1) not the fill
+       token (4.14:1). */
+    color: var(--dpma-color-success-on-tint);
+}
+
+.dpma-ack-expires {
+    margin-top: var(--dpma-spacing-xs);
+    font-size: var(--dpma-font-size-sm);
+    color: var(--dpma-color-text-muted);
+}
+
+.dpma-ack-form {
+    margin-top: var(--dpma-spacing-md);
+}
+
+.dpma-ack-checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--dpma-spacing-sm);
+    margin-bottom: var(--dpma-spacing-md);
+    padding-block: var(--dpma-spacing-xs);
+    min-block-size: 44px;
+    cursor: pointer;
+}
+
+/* The native control, sized to a 24px target (WCAG 2.2 SC 2.5.8) so it matches the statement text. */
+.dpma-ack-checkbox input {
+    flex: 0 0 auto;
+    inline-size: 1.25em;
+    block-size: 1.25em;
+    min-inline-size: 24px;
+    min-block-size: 24px;
+    margin: 0;
+    accent-color: var(--dpma-color-primary);
+}
+
+/* Always-visible explanation of why the submit is disabled at first paint.
+ * Hidden by JS once the button unlocks.
+ * UX review 2026-05-19 Pass 3 — 2E-008 / 2E-D6. */
+.dpma-ack-static-hint {
+    margin: 0 0 var(--dpma-spacing-md) 0;
+    padding: 0;
+    font-size: var(--dpma-font-size-sm);
+    color: var(--dpma-color-text-muted);
+    font-style: italic;
+}
+
+/* GDPR Art.13 collection notice under the acknowledge control (PRIV-1). */
+.dpma-ack-privacy-notice {
+    margin: 0 0 var(--dpma-spacing-md) 0;
+    padding: 0;
+    font-size: var(--dpma-font-size-sm);
+    color: var(--dpma-color-text-muted);
+}
+
+/* Dedicated action row for the Acknowledge button (F7). Previously the
+ * button trailed directly after the unwrapped privacy-notice text with no
+ * block-level separator, so it rendered inline at the end of that sentence
+ * instead of reading as the terminal action of the acknowledgement flow. */
+.dpma-ack-actions {
+    margin-block-start: var(--dpma-spacing-md);
+}
+
+/* ==========================================================================
+   Access Denied
+   ========================================================================== */
+
+.dpma-access-denied {
+    padding: var(--dpma-spacing-lg);
+    background-color: var(--dpma-color-danger-bg);
+    border: 1px solid var(--dpma-color-danger-border);
+    border-radius: var(--dpma-radius);
+    text-align: center;
+}
+
+/*
+ * Specificity bumped via double-class to win the cascade race against host
+ * themes that set `.entry-content p { color: ... }` after our rule. The
+ * default `.entry-content p { color: #888 }` pattern in many themes drops
+ * our text to a 1.28:1 contrast ratio against #f8d7da (postdeep B-A11y).
+ *
+ * The container carries the foreground that belongs to its tint: several
+ * emitters (render_permission_gate(), render_login_gate()) print a bare <p>
+ * with text and a link and no styled child. It also names the ink its links
+ * and headings take (--dpma-link-color / --dpma-heading-color), which the
+ * opt-in dark layer applies inside a surface, so a host link colour never
+ * lands on the tint. Danger text on the danger tint: 8.25:1 light,
+ * 7.36:1 dark.
+ */
+.dpma-access-denied.dpma-access-denied {
+    color: var(--dpma-color-danger-text);
+    --dpma-link-color: var(--dpma-color-danger-text);
+    --dpma-heading-color: var(--dpma-color-danger-text);
+}
+
+.dpma-access-denied.dpma-access-denied h2 {
+    margin: 0 0 var(--dpma-spacing-sm);
+    color: var(--dpma-heading-color);
+}
+
+.dpma-access-denied.dpma-access-denied p {
+    margin: 0 0 var(--dpma-spacing-md);
+    color: var(--dpma-color-danger-text);
+}
+
+/*
+ * 2E-004 — "Log in required" is an expected, normal state (e.g. a staff
+ * member arriving from a reminder email), not a genuine access failure.
+ * Overriding the shared danger/red styling above to the plugin's
+ * neutral/informational tokens (already used by .dpma-shortcode-hint)
+ * so the acknowledgement flow doesn't open with failure framing.
+ * Placed after the base rule so it wins the same-specificity cascade
+ * without needing a higher-specificity selector or !important.
+ *
+ * OOS-CSS-001 — "Not yet effective" is an informational future-dated state
+ * (render_not_yet_effective(), class-visibility.php), not a genuine access
+ * failure. Same defect class: the same neutral tint, text and ink.
+ */
+.dpma-access-denied.dpma-access-denied--login,
+.dpma-access-denied.dpma-not-yet-effective {
+    background-color: var(--dpma-color-primary-light);
+    border-color: var(--dpma-color-primary);
+
+    /* Journey F-2: the shared render_login_gate() emits a bare <p> container
+     * (no h2/p children), so the container itself needs the neutral text
+     * colour too. */
+    color: var(--dpma-color-text);
+    --dpma-link-color: var(--dpma-color-primary-text);
+    --dpma-heading-color: var(--dpma-color-text);
+}
+
+.dpma-access-denied.dpma-access-denied--login h2,
+.dpma-access-denied.dpma-not-yet-effective h2 {
+    color: var(--dpma-heading-color);
+}
+
+.dpma-access-denied.dpma-access-denied--login p,
+.dpma-access-denied.dpma-not-yet-effective p {
+    color: var(--dpma-color-text);
+}
+
+/* ==========================================================================
+   Utility Classes
+   ========================================================================== */
+
+.dpma-no-results {
+    padding: var(--dpma-spacing-lg);
+    text-align: center;
+    color: var(--dpma-color-text-muted);
+}
+
+/*
+ * Neutral guidance notice for the expected "shortcode needs an attribute" state
+ * (e.g. a bare [dpma_docs] / [dpma_faq] placement). This is helpful setup
+ * guidance, not an error, so it uses an informational tint rather than the
+ * theme-dependent (often red) .dpma-error styling. Genuine failures still use
+ * .dpma-error.
+ */
+.dpma-shortcode-hint {
+    padding: var(--dpma-spacing-md);
+    color: var(--dpma-color-text);
+    background: var(--dpma-color-primary-light);
+    border-inline-start: 4px solid var(--dpma-color-primary);
+    border-radius: var(--dpma-radius);
+    --dpma-link-color: var(--dpma-color-primary-text);
+}
+
+/* Links inside a notice take the ink their notice names, and are underlined
+   so they are not told apart by colour alone (WCAG 1.4.1). A .dpma-button in
+   a notice (the login gate's call to action) keeps its own ink and its
+   un-underlined button face. */
+.dpma-access-denied a:not(.dpma-button),
+.dpma-shortcode-hint a:not(.dpma-button) {
+    color: var(--dpma-link-color);
+    text-decoration: underline;
+}
+
+/*
+ * Genuine failure notice (e.g. "Document not found."). Referenced by the
+ * comment above and returned by several shortcodes as `<p class="dpma-error">`,
+ * but had no rule of its own — so those messages rendered as unstyled text and
+ * disagreed with the red JS-injected errors. Styled from the danger tokens; the
+ * message text carries the meaning, so this is not colour-only (WCAG 1.4.1).
+ */
+.dpma-error {
+    padding: var(--dpma-spacing-md);
+    color: var(--dpma-color-danger-text);
+    background: var(--dpma-color-danger-bg);
+    border-inline-start: 4px solid var(--dpma-color-danger);
+    border-radius: var(--dpma-radius);
+}
+
+/*
+ * The one frontend screen-reader utility. Scoped to plugin containers (a
+ * descendant of, or itself, an element carrying a dpma- class) so it can
+ * never restyle the host theme's own skip links or screen-reader text, and
+ * its :focus state can never repaint a theme's skip link in our colours.
+ * :where() keeps the specificity at (0,1,0), so a site's own override still
+ * wins. The roots and the host-hook post class are excluded
+ * (`:not(html, body, .dpma-document-entry)`, see the reset note at the top of
+ * this file) so a `dpma-*` class on <html>/<body> or on the theme's own entry
+ * <article> never turns the page or the theme's markup into a plugin container,
+ * and the theme's own .screen-reader-text nodes inside that article are left to
+ * the theme. `position`, `overflow-wrap`, `white-space` and
+ * `border` keep !important because the clip technique collapses when a theme's
+ * `.entry-content *` or form-control rule sets any of them.
+ */
+:where(:is([class^="dpma-"], [class*=" dpma-"]):not(html, body, .dpma-document-entry)) .screen-reader-text,
+:where(:is([class^="dpma-"], [class*=" dpma-"]):not(html, body, .dpma-document-entry)).screen-reader-text {
+
+    /* !important: a theme's `.entry-content *` / form-control rule would otherwise collapse the clip box (core's .screen-reader-text does the same). */
+    position: absolute !important;
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+
+    /* !important: a theme's overflow-wrap/white-space/border on `*` would re-wrap or grow the 1px box and leak the hidden text. */
+    overflow-wrap: normal !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+:where(:is([class^="dpma-"], [class*=" dpma-"]):not(html, body, .dpma-document-entry)) .screen-reader-text:focus,
+:where(:is([class^="dpma-"], [class*=" dpma-"]):not(html, body, .dpma-document-entry)).screen-reader-text:focus {
+    background-color: var(--dpma-color-bg-skip-link);
+    clip-path: none;
+    --dpma-link-color: var(--dpma-color-primary-skip);
+    color: var(--dpma-link-color);
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    height: auto;
+    inset-inline-start: 5px;
+    line-height: normal;
+    padding: 15px 23px 14px;
+    text-decoration: none;
+    top: 5px;
+    width: auto;
+    z-index: var(--dpma-z-overlay);
+}
+
+/*
+ * The portal's own skip link. Core's block-library `.screen-reader-text:focus` is
+ * (0,2,0), the same as the :where() chip above, and wins the tie on source order
+ * (grey #ddd background in every colour mode). a.dpma-skip-link.screen-reader-text:focus
+ * is (0,3,1), so the chip wins in any load order without !important.
+ */
+a.dpma-skip-link.screen-reader-text:focus,
+a.dpma-skip-link.screen-reader-text:focus-visible {
+    background-color: var(--dpma-color-bg-skip-link);
+    clip-path: none;
+    --dpma-link-color: var(--dpma-color-primary-skip);
+    color: var(--dpma-link-color);
+    font-weight: 600;
+    inset-inline-start: 5px;
+    z-index: var(--dpma-z-overlay);
+}
+
+/* ==========================================================================
+   Toast Notifications (D5)
+   ========================================================================== */
+
+.dpma-toast-container {
+    position: fixed;
+    bottom: var(--dpma-spacing-lg);
+    inset-inline-end: var(--dpma-spacing-lg);
+    z-index: var(--dpma-z-toast);
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--dpma-spacing-sm);
+    pointer-events: none;
+    max-width: 400px;
+    width: 100%;
+}
+
+.dpma-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--dpma-spacing-sm);
+    padding: var(--dpma-spacing-sm) var(--dpma-spacing-md);
+    border-radius: var(--dpma-radius);
+    background: var(--dpma-color-bg);
+    border: 1px solid var(--dpma-color-border);
+    box-shadow: var(--dpma-shadow-float);
+    pointer-events: auto;
+    animation: dpma-toast-in 0.3s ease forwards;
+    font-size: var(--dpma-font-size-sm);
+    line-height: 1.4;
+}
+
+.dpma-toast--exiting {
+    animation: dpma-toast-out 0.3s ease forwards;
+}
+
+.dpma-toast--success {
+    border-inline-start: 3px solid var(--dpma-color-success);
+}
+
+.dpma-toast--error {
+    border-inline-start: 3px solid var(--dpma-color-danger);
+}
+
+.dpma-toast--info {
+    border-inline-start: 3px solid var(--dpma-color-primary);
+}
+
+.dpma-toast__icon {
+    flex-shrink: 0;
+    font-size: 1.1em;
+    line-height: 1.4;
+}
+
+.dpma-toast--success .dpma-toast__icon {
+    color: var(--dpma-color-success); /* FILL-AS-ICON: status glyph beside the message text */
+}
+
+.dpma-toast--error .dpma-toast__icon {
+    color: var(--dpma-color-danger); /* FILL-AS-ICON: status glyph beside the message text */
+}
+
+.dpma-toast--info .dpma-toast__icon {
+    color: var(--dpma-color-primary);
+}
+
+.dpma-toast__message {
+    flex: 1;
+    color: var(--dpma-color-text);
+}
+
+.dpma-toast__close {
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    color: var(--dpma-color-text-muted);
+    cursor: pointer;
+    font-size: 1.2em;
+    line-height: 1;
+    padding: 0;
+    margin-inline-start: var(--dpma-spacing-sm);
+
+    /* H-6b: WCAG 2.5.8 touch target — minimum 24×24 CSS px. */
+    min-width: 32px;
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dpma-toast__close:hover {
+    color: var(--dpma-color-text);
+}
+
+.dpma-toast__close:focus-visible {
+    outline: 2px solid var(--dpma-color-primary-text);
+    outline-offset: 2px;
+}
+
+@keyframes dpma-toast-in {
+
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes dpma-toast-out {
+
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+}
+
+@media (max-width: 480px) {
+
+    .dpma-toast-container {
+        inset-inline-start: var(--dpma-spacing-sm);
+        inset-inline-end: var(--dpma-spacing-sm);
+        bottom: var(--dpma-spacing-sm);
+        width: auto;
+        max-width: none;
+    }
+}
+
+/* ==========================================================================
+   Skeleton Loading States (D6)
+   ========================================================================== */
+
+.dpma-skeleton {
+    position: relative;
+    overflow: hidden;
+    background: var(--dpma-color-bg-alt);
+    border-radius: var(--dpma-radius);
+}
+
+/*
+ * Shimmer runs on a ::after overlay animating `transform` (compositor-only)
+ * instead of animating `background-position` on the element itself, which
+ * forces a main-thread repaint every frame for the element's whole lifetime.
+ * Same visual sweep, GPU-composited. Animate only transform/opacity so the
+ * shimmer costs no layout or paint.
+ */
+.dpma-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg,
+        transparent 25%,
+        var(--dpma-skeleton-shimmer) 50%,
+        transparent 75%
+    );
+    transform: translateX(-100%);
+    animation: dpma-skeleton-pulse 1.5s ease-in-out infinite;
+}
+
+.dpma-skeleton-text {
+    height: 0.9em;
+    margin-bottom: var(--dpma-spacing-sm);
+}
+
+.dpma-skeleton-text--medium {
+    width: 70%;
+}
+
+.dpma-skeleton-text--long {
+    width: 90%;
+}
+
+.dpma-skeleton-title {
+    height: 1.2em;
+    width: 60%;
+    margin-bottom: var(--dpma-spacing-sm);
+}
+
+.dpma-skeleton-result {
+    padding: var(--dpma-spacing-md) 0;
+    border-bottom: 1px solid var(--dpma-color-border);
+}
+
+.dpma-skeleton-result:last-child {
+    border-bottom: none;
+}
+
+@keyframes dpma-skeleton-pulse {
+
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+/* The shimmer sweeps in reading direction. WordPress sets `dir` on <html>;
+   :where() keeps this at the base rule's specificity so the reduced-motion
+   block further down still wins by source order. */
+:where([dir="rtl"]) .dpma-skeleton::after {
+    transform: translateX(100%);
+    animation-name: dpma-skeleton-pulse-rtl;
+}
+
+@keyframes dpma-skeleton-pulse-rtl {
+
+    100% {
+        transform: translateX(-100%);
+    }
+}
+
+/* ==========================================================================
+   Print Styles
+   ========================================================================== */
+
+@media print {
+
+    .dpma-search,
+    .dpma-ack-form,
+    .dpma-suggest-edit,
+    .dpma-toast-container {
+        display: none;
+    }
+
+    /* Change-type badges are white text on a dark fill; browsers drop
+       backgrounds when printing, which would leave the label white-on-white.
+       The fill is what makes it legible, so print it. */
+    .dpma-badge-major,
+    .dpma-badge-minor,
+    .dpma-badge-patch {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .dpma-document-card,
+    .dpma-ack-banner {
+        break-inside: avoid;
+    }
+}
+
+/* ==========================================================================
+   Inline icons  (.dpma-icon, printed by dpma_icon())
+   --------------------------------------------------------------------------
+   Decorative SVG glyphs that replaced the dashicons font on the public pages,
+   so a logged-out visitor downloads no icon font. `fill="currentColor"` is on
+   the element, so a glyph follows the text colour and the system colours in
+   forced-colors mode. The element carries a 20px box of its own; the rule that
+   places an icon sets its width and height. Same box as the old font glyph:
+   top-aligned, never squeezed by a flex row.
+   ========================================================================== */
+
+.dpma-icon {
+    display: inline-block;
+    flex-shrink: 0;
+    vertical-align: top;
+}
+
+/* ==========================================================================
+   Status Badges  (.dpma-status / .dpma-status-*)
+   --------------------------------------------------------------------------
+   PERF-F16 step 3 — moved here from frontend-reports.css.
+
+   These are the plugin's shared status vocabulary, not a reports feature. The
+   hub's obligation band (added 2026-08-12) needed exactly two of these classes
+   and, rather than duplicate them, enqueued the whole 5.8 KB frontend-reports
+   bundle to get them — a sound DESIGN decision (no duplicated CSS) with an
+   unbudgeted DELIVERY cost, on the page every member lands on.
+
+   That the badges already belonged here is not a judgement call: this file's
+   own forced-colors block below has styled [class*="dpma-status-"] all along,
+   so the base stylesheet was already the owner of their accessibility
+   behaviour while the visual rules lived in a sub-bundle. Moving the rules
+   removes the hub's dependency on frontend-reports entirely, with no visual
+   change and no duplication.
+   ========================================================================== */
+
+.dpma-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: var(--dpma-font-size-sm);
+    font-weight: 600;
+    background: var(--dpma-color-bg-alt);
+    color: var(--dpma-color-text-muted);
+}
+
+.dpma-status-acknowledged::before,
+.dpma-status-pending::before,
+.dpma-status-expired::before,
+.dpma-status-outdated::before {
+    font-weight: 700;
+    margin-inline-end: 0.3em;
+}
+
+/* Decorative glyphs: the badge text already names the state, so the alt-text
+   form (`/ ''`) keeps them out of the accessible name. Engines without it
+   ignore that declaration and use the plain one above it. */
+.dpma-status-acknowledged::before {
+    content: '✓';
+    content: '✓' / '';
+}
+
+.dpma-status-pending::before {
+    content: '…';
+    content: '…' / '';
+}
+
+.dpma-status-expired::before,
+.dpma-status-outdated::before {
+    content: '!';
+    content: '!' / '';
+}
+
+/* Contrast of the resolved default tokens (WCAG 2.2, AA text = 4.5:1):
+ *  - Acknowledged: #155724 on #d4edda  ≈ 6.99 : 1   (via the -on-tint alias)
+ *  - Pending:      #6d5100 on #fff3cd  ≈ 6.70 : 1
+ *  - Expired/-d:   #721c24 on #f8d7da  ≈ 8.25 : 1
+ * All themable via the --dpma-color-*-{bg,text} CSS variables.
+ */
+.dpma-status-acknowledged {
+    background: var(--dpma-color-success-bg);
+    color: var(--dpma-color-success-text);
+}
+
+.dpma-status-pending {
+    background: var(--dpma-color-warning-bg);
+    color: var(--dpma-color-warning-text);
+}
+
+.dpma-status-expired,
+.dpma-status-outdated {
+    background: var(--dpma-color-danger-bg);
+    color: var(--dpma-color-danger-text);
+}
+
+/* ==========================================================================
+   Windows High Contrast Mode (forced-colors)
+   ========================================================================== */
+
+@media (forced-colors: active) {
+
+    /* Badges and status pills: their meaning is in their text and glyph, so they
+       take the user's palette and only gain an outline to keep their shape. No
+       colour opt-out here: it inherits, and the banner row that names a
+       dpma-status-* class would have kept its author link colours. */
+    .dpma-badge,
+    [class*="dpma-badge--"],
+    .dpma-status,
+    .dpma-status-badge,
+    .dpma-ack-badge {
+        outline: 1px solid ButtonText;
+    }
+
+    /* The current TOC entry is carried by a colour and a wash, both of which
+       forced colours strip; mark it with the system selected-item pair. */
+    .dpma-toc-wrapper .dpma-toc-list li a.active {
+        forced-color-adjust: none;
+        background: Highlight;
+        --dpma-link-color: HighlightText;
+        color: var(--dpma-link-color);
+    }
+
+    /* Search result highlight mark must remain visible. The results list renders
+       a classless <mark>, the document page a .dpma-search-highlight one. */
+    .dpma-search-result-item mark,
+    mark.dpma-search-highlight {
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+    }
+
+    /* Loading skeleton loses shimmer — provide a border fallback */
+    .dpma-skeleton {
+        outline: 1px solid GrayText;
+        background: ButtonFace;
+    }
+
+    /* Shimmer overlay lives on ::after now — it doesn't inherit the solid
+       ButtonFace fallback above, so it must be suppressed explicitly or a
+       non-system-colour animated gradient shows through in high-contrast
+       mode. */
+    .dpma-skeleton::after {
+        display: none;
+    }
+
+    /* Toast notifications: keep border for visibility */
+    .dpma-toast {
+        outline: 1px solid ButtonText;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .dpma-toast {
+        animation: none;
+        opacity: 1;
+    }
+
+    .dpma-toast--exiting {
+        animation: none;
+        display: none;
+    }
+
+    .dpma-skeleton {
+        animation: none;
+        background: var(--dpma-color-bg-alt);
+    }
+
+    .dpma-skeleton::after {
+        animation: none;
+        display: none;
+    }
+
+    .dpma-hub *,
+    .dpma-hub *::before,
+    .dpma-hub *::after,
+    .dpma-document *,
+    .dpma-document *::before,
+    .dpma-document *::after,
+    :is([class^="dpma-"], [class*=" dpma-"]):not(html, body, .dpma-document-entry),
+    :is([class^="dpma-"], [class*=" dpma-"]):not(html, body, .dpma-document-entry)::before,
+    :is([class^="dpma-"], [class*=" dpma-"]):not(html, body, .dpma-document-entry)::after {
+
+        /* !important: this universal reset must beat every component's own animation/transition, whatever its specificity, source order or bundle. */
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ==========================================================================
+   Bookmarks & Saved Searches
+   [dpma_bookmarks] / [dpma_saved_searches] + the per-document bookmark
+   toggle and the search "Save Search" control.
+   ========================================================================== */
+
+/* The toggle is the submit button of an admin-post form (the no-JS path).
+   The form takes the button's place as the flex item in .dpma-document-meta /
+   .dpma-document-form-actions, so it lays out as the bare button did; the
+   return notice sits beside it. */
+.dpma-bookmark-form {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin: 0;
+}
+
+.dpma-bookmark-notice {
+    font-size: var(--dpma-font-size-sm);
+    color: var(--dpma-color-text-muted);
+}
+
+.dpma-bookmark-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    border: none;
+    background: transparent;
+    color: var(--dpma-color-text-muted);
+    cursor: pointer;
+    border-radius: 3px;
+    min-width: 44px;
+    min-height: 44px;
+}
+
+.dpma-bookmark-toggle:hover {
+    color: var(--dpma-color-primary-text);
+    background: var(--dpma-color-primary-wash);
+}
+
+.dpma-bookmark-toggle:focus-visible {
+    outline: 2px solid var(--dpma-color-primary-text);
+    outline-offset: 2px;
+}
+
+.dpma-bookmark-toggle .dpma-icon {
+    width: 1.1rem;
+    height: 1.1rem;
+}
+
+/* Both stars are printed; the one that matches the bound state shows. The
+   server prints data-bookmarked, so the right star is there with no script. */
+.dpma-bookmark-toggle[data-bookmarked="true"] .dpma-icon--star-empty,
+.dpma-bookmark-toggle:not([data-bookmarked="true"]) .dpma-icon--star-filled {
+    display: none;
+}
+
+.dpma-bookmark-toggle[data-bookmarked="true"] {
+    color: var(--dpma-color-bookmark-active);
+}
+
+.dpma-bookmark-toggle[data-bookmarked="true"]:hover {
+    color: var(--dpma-color-bookmark-active-hover);
+    background: var(--dpma-color-bookmark-active-tint);
+}
+
+.dpma-save-search-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--dpma-spacing-xs);
+    padding: var(--dpma-spacing-sm) var(--dpma-spacing-md);
+    border-radius: var(--dpma-radius);
+    border: 1px solid var(--dpma-color-border);
+    background: var(--dpma-color-bg);
+    color: var(--dpma-color-text);
+    cursor: pointer;
+    font-size: var(--dpma-font-size-base);
+}
+
+.dpma-save-search-btn:hover {
+    border-color: var(--dpma-color-primary);
+    color: var(--dpma-color-primary-text);
+}
+
+.dpma-save-search-btn:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: 2px;
+}
+
+/* Live status line under the search form (hub + [dpma_search]); saved-searches.js
+   adds the success/error colour classes below. No light-mode colour of its
+   own: it inherits the theme's text colour (the dark layer sets one). */
+.dpma-search-message {
+    margin-block: var(--dpma-spacing-sm) 0;
+    font-size: var(--dpma-font-size-base);
+}
+
+.dpma-message-success {
+    color: var(--dpma-color-success-text);
+}
+
+.dpma-message-error {
+    color: var(--dpma-color-danger-text);
+}
+
+/* Saved Searches — minimal list style */
+.dpma-saved-searches-list {
+    list-style: none;
+    margin: var(--dpma-spacing-lg) 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--dpma-spacing-sm);
+}
+
+.dpma-saved-search-item {
+    display: flex;
+    align-items: center;
+    gap: var(--dpma-spacing-sm);
+    background-color: var(--dpma-color-bg);
+    border: 1px solid var(--dpma-color-border);
+    border-radius: var(--dpma-radius);
+
+    /* No block padding: the apply link below owns the row's height, so the
+       whole row (not a text-height strip of it) is the primary hit area. */
+    padding: 0 var(--dpma-spacing-md);
+}
+
+.dpma-saved-search-item:hover {
+    border-color: var(--dpma-color-primary);
+}
+
+.dpma-saved-search-apply {
+    flex: 1;
+    display: flex;
+    align-items: center;
+
+    /* Fills the row and meets the 44px recommended target for the row's
+       primary action (WCAG 2.5.8 floor is 24px). */
+    align-self: stretch;
+    min-block-size: 44px;
+    gap: var(--dpma-spacing-sm);
+    background: none;
+    border: none;
+    color: var(--dpma-color-text);
+    cursor: pointer;
+    padding: 0;
+    font-size: var(--dpma-font-size-sm);
+    text-align: start;
+}
+
+.dpma-saved-search-apply .dpma-icon {
+    color: var(--dpma-color-primary);
+    width: 18px;
+    height: 18px;
+}
+
+.dpma-saved-search-apply:hover .dpma-saved-search-query {
+    color: var(--dpma-color-primary-text);
+}
+
+.dpma-saved-search-apply:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: 2px;
+}
+
+.dpma-saved-search-remove {
+    background: none;
+    border: none;
+    color: var(--dpma-color-text-muted);
+    cursor: pointer;
+    padding: var(--dpma-spacing-xs);
+    line-height: 1;
+    border-radius: var(--dpma-radius-sm);
+
+    /* WCAG 2.5.8 — minimum touch target. */
+    min-width: 32px;
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dpma-saved-search-remove .dpma-icon {
+    width: 18px;
+    height: 18px;
+}
+
+.dpma-saved-search-remove:hover {
+    background-color: var(--dpma-color-danger);
+    color: var(--dpma-color-text-inverse);
+}
+
+.dpma-saved-search-remove:focus-visible {
+
+    /* Explicit ring colour, not currentcolor: hover turns the label white on a
+       danger fill, so a currentcolor ring became white-on-white whenever hover
+       and keyboard focus coincided. The danger-dark step measures 5.91:1 on the
+       white row, 5.60:1 on Warm's cream and 5.42:1 on Corporate's grey. */
+    outline: 2px solid var(--dpma-color-danger-dark);
+    outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+
+    .dpma-bookmark-toggle,
+    .dpma-save-search-btn,
+    .dpma-saved-search-item {
+        border: 1px solid ButtonText;
+    }
+}
+
+@media print {
+
+    /* Status pills: strip background, show border so status reads in BW print.
+       Same specificity as the .dpma-status-* fills above and later in the file,
+       so source order wins without !important. Moved with the badge rules above
+       (PERF-F16 step 3) — a print override stranded in a bundle the page no
+       longer loads is an override that never applies. The ::before markers
+       (✓ … !) are already text and print fine. */
+    .dpma-status {
+        background: var(--dpma-color-bg);
+        border: 1px solid var(--dpma-color-text);
+        color: var(--dpma-color-text);
+    }
+
+    .dpma-bookmark-form,
+    .dpma-bookmark-toggle,
+    .dpma-save-search-btn,
+    .dpma-saved-search-remove {
+        display: none;
+    }
+
+    .dpma-saved-search-item {
+        border-color: #000;
+    }
+
+    /* Browsers drop backgrounds when printing, which would leave the light
+       label on bare paper. Print the action as an outlined button in the body
+       ink instead of spending ink on a fill. The hover/focus states are listed
+       so they cannot outrank this in source order. */
+    .dpma-button-primary,
+    .dpma-button-primary:hover,
+    .dpma-button-primary:focus,
+    .dpma-button-danger,
+    .dpma-button-danger:hover,
+    .dpma-button-danger:focus {
+        background: transparent;
+        border-color: currentcolor;
+        --dpma-link-color: var(--dpma-color-text);
+        color: var(--dpma-link-color);
+    }
+}
+
+/* NWA-10 progress width classes replaced by CSS custom property --dpma-progress
+   on the element (PERF-F3); .dpma-progress-width-N rules removed; width now
+   driven by style="--dpma-progress: N%". */
+
+/* ==========================================================================
+   Knowledge Base ([dpma_kb])
+   ========================================================================== */
+
+.dpma-kb-filter {
+    margin-bottom: var(--dpma-spacing-xl);
+}
+
+.dpma-kb-filter__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--dpma-spacing-sm);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.dpma-kb-filter__item {
+    margin: 0;
+}
+
+.dpma-kb-filter__link {
+    display: inline-block;
+    padding: var(--dpma-spacing-xs) var(--dpma-spacing-md);
+    border: 1px solid var(--dpma-color-border);
+    border-radius: 2rem;
+    background-color: var(--dpma-color-bg);
+    --dpma-link-color: var(--dpma-color-text);
+    color: var(--dpma-link-color);
+    font-size: var(--dpma-font-size-sm);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.dpma-kb-filter__link:hover {
+    background-color: var(--dpma-color-primary);
+    border-color: var(--dpma-color-primary);
+    --dpma-link-color: var(--dpma-color-text-on-primary, var(--dpma-color-text-inverse));
+    color: var(--dpma-link-color);
+}
+
+.dpma-kb-filter__link:focus-visible {
+    outline: 2px solid var(--dpma-color-primary-text);
+    outline-offset: 2px;
+}
+
+/* "View all N documents in {category}" under a bounded KB section. Matches the
+   hub's .dpma-hub-view-all: small, muted, underlined. Dark mode remaps the link
+   colour in frontend-dark-mode.css. */
+.dpma-kb-view-all {
+    margin: var(--dpma-spacing-md) 0 0;
+    font-size: var(--dpma-font-size-sm);
+}
+
+.dpma-kb-view-all a {
+    --dpma-link-color: var(--dpma-color-text-muted);
+    color: var(--dpma-link-color);
+    text-decoration: underline;
+}
+
+.dpma-kb-view-all a:hover {
+    --dpma-link-color: var(--dpma-color-text);
+    color: var(--dpma-link-color);
+}
+
+.dpma-kb-view-all a:focus-visible {
+    outline: 2px solid var(--dpma-color-primary-text);
+    outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+
+    .dpma-kb-filter__link {
+        border: 1px solid ButtonText;
+        background: ButtonFace;
+        --dpma-link-color: ButtonText;
+        color: var(--dpma-link-color);
+        forced-color-adjust: none;
+    }
+
+    .dpma-kb-filter__link:hover {
+        background: Highlight;
+        border-color: Highlight;
+        --dpma-link-color: HighlightText;
+        color: var(--dpma-link-color);
+    }
+
+    .dpma-kb-view-all a {
+        color: LinkText;
+    }
+}
+
+/* ==========================================================================
+   Acknowledgement-record utilities
+   ==========================================================================
+   The frontend remnant of the generated .dpma-inline-x10NN block. Of the 50
+   classes that block defined in this bundle, exactly ONE is emitted on a
+   frontend surface — the empty-reading-record dash in the
+   [dpma_my_acknowledgements] shortcode. The other 49 were shipped to every
+   member-facing page and never matched anything here.
+   ========================================================================== */
+
+.dpma-ack-record-empty { color:var(--dpma-color-text-muted); } /* FREE-5: #999 (~2.8:1) → muted token (AA-passing) */

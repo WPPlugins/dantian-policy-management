@@ -1,0 +1,302 @@
+/* ==========================================================================
+   CSS Custom Properties
+   ========================================================================== */
+:root {
+
+	/* Bundle-local colour tokens (OOS-CSS-05). */
+	--dpma-admin-overview-sent-bg: rgb(0, 163, 42, 0.08); /* "Reminder sent" confirmation wash. */
+}
+
+/* ==========================================================================
+   Dpma — Admin Compliance Overview (G3 KPI landing page)
+   --------------------------------------------------------------------------
+   Loaded only on the top-level Compliance Overview page hook
+   (toplevel_page_dpma-overview / dpma_page_dpma-overview). The submenu band
+   styles are NOT here: Admin::print_menu_band_styles() is their single source.
+   Extracted from the monolithic assets/css/admin.css in the
+   2026-05-07 perf refactor (audit finding H-1). The original
+   bundle is no longer enqueued — Plugin::enqueue_admin_assets()
+   loads the per-context bundles conditionally per page hook.
+   ========================================================================== */
+
+/* =========================================================================
+   G3 Compliance Overview — top-level KPI landing page
+   ========================================================================= */
+
+.dpma-overview-wrap {
+    max-width: 1200px;
+}
+
+/* 2E-017: wraps the nonce-protected Export CSV <form> so the
+ * .page-title-action button inside it sits inline in the header row next to
+ * .wp-heading-inline, matching WP core's native page-title-action slot
+ * without converting the export to a GET link. */
+.dpma-overview-title-action-form {
+    display: inline-block;
+}
+
+/* UX review 2026-05-19 Pass 4 — 2E-D2: 1+4 grid restored hierarchy. Hero
+ * card spans full width with a dominant headline number; the secondary
+ * cards live in their own 4-column row so they do not compete with the
+ * headline at production scale. Campaign-completion table moved into a
+ * <details> wrapper further down the page. */
+.dpma-overview-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin: 20px 0 24px;
+}
+
+.dpma-overview-grid__secondary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+    gap: 16px;
+}
+
+.dpma-overview-card {
+    background: var(--dpma-admin-color-bg);
+    border: 1px solid var(--dpma-admin-overview-card-border);
+    border-radius: 4px;
+    padding: 18px 20px;
+}
+
+.dpma-overview-card-headline {
+    background: var(--dpma-admin-wp-bg-highlight);
+    border-color: var(--dpma-admin-wp-blue);
+    padding: 28px 32px;
+
+    /* Start-aligned: the headline number and its label read from the inline-start edge. */
+    text-align: start;
+}
+
+.dpma-overview-card h2 {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--dpma-admin-wp-text-faint);
+    margin: 0 0 10px;
+}
+
+.dpma-overview-card-headline h2 {
+    font-size: 14px;
+}
+
+.dpma-overview-headline-number {
+
+    /* Scale the headline so it dominates at every viewport. 72px floor,
+     * 12vw fluid sweet-spot, 128px ceiling — well above the 32px of the
+     * secondary cards so the visual hierarchy is unambiguous. The floor itself
+     * yields to 18vw below 400px so the figure still fits a 320px card. */
+    --dpma-overview-headline-size: clamp(min(72px, 18vw), 12vw, 128px);
+    font-size: var(--dpma-overview-headline-size);
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+}
+
+.dpma-overview-pct-text {
+
+    /* The sign (and any locale spacing) sits at 0.4em of the headline figure,
+     * never below the 12px text floor; the figure itself is restored to the
+     * full headline size below. */
+    font-size: max(12px, calc(var(--dpma-overview-headline-size) * 0.4));
+    font-weight: 400;
+    letter-spacing: 0;
+}
+
+.dpma-overview-pct-number {
+    font-size: var(--dpma-overview-headline-size);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.dpma-overview-secondary-number {
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 1;
+    margin-bottom: 8px;
+    color: var(--dpma-admin-wp-text-dark);
+}
+
+.dpma-overview-card-meta {
+    margin: 0;
+    font-size: 13px;
+    color: var(--dpma-admin-wp-text-faint);
+}
+
+/* The headline card's drill-down link, under the "x of y" count. */
+.dpma-overview-card-action {
+    margin: 8px 0 0;
+    font-size: 13px;
+}
+
+/* The status bands (good/warn/bad/no data) and their glyphs are the shared
+ * .dpma-rate-band--* vocabulary in admin-core.css (FREE-L16), emitted by
+ * Dpma\Compliance_Rate — the Acknowledgements screen uses the same one. */
+
+/* FREE-M11: the headline figure takes the band's colour only. Its status is the
+ * labelled chip below it (.dpma-overview-headline-status), at body size — a glyph
+ * inherited at the 72–128px headline size read as a loading indicator. */
+.dpma-overview-headline-number.dpma-rate-band::before {
+    content: none;
+}
+
+.dpma-overview-headline-status {
+    margin: 0 0 8px;
+}
+
+.dpma-overview-section-heading {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid var(--dpma-admin-wp-border);
+}
+
+/* Last-refreshed timestamp demoted from above the headline to a small
+ * footnote at the bottom of the page. UX review 2026-05-19 Pass 4 — 2E-D2. */
+.dpma-overview-footer-meta {
+    margin: 24px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--dpma-admin-wp-border);
+    font-size: 12px;
+    color: var(--dpma-admin-wp-text-faint);
+}
+
+/* Collapsible campaign-completion section. Long campaign lists used to
+ * swamp the page; now the data is one click away. UX review 2026-05-19
+ * Pass 4 — 2E-D2. */
+.dpma-overview-collapsible {
+    margin-top: 28px;
+}
+
+.dpma-overview-collapsible > summary {
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: 600;
+    padding: 12px 0;
+    border-top: 1px solid var(--dpma-admin-wp-border);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dpma-overview-collapsible > summary::-webkit-details-marker {
+    display: none;
+}
+
+.dpma-overview-collapsible > summary::before {
+    content: "▸";
+    content: "▸" / "";
+    display: inline-block;
+    font-size: 14px;
+    transition: transform 0.15s ease;
+    color: var(--dpma-admin-wp-text-faint);
+}
+
+.dpma-overview-collapsible[open] > summary::before {
+    transform: rotate(90deg);
+}
+
+/* The closed marker is a direction-bearing glyph: mirror it for RTL, and keep
+   the open state pointing down (the rotation applies first). */
+.dpma-overview-collapsible > summary:dir(rtl)::before {
+    transform: scaleX(-1);
+}
+
+.dpma-overview-collapsible[open] > summary:dir(rtl)::before {
+    transform: scaleX(-1) rotate(90deg);
+}
+
+.dpma-overview-collapsible__count {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--dpma-admin-wp-text-faint);
+    margin-inline-start: 4px;
+}
+
+.dpma-overview-collapsible > summary:focus-visible {
+    outline: 2px solid var(--dpma-admin-color-primary-text);
+    outline-offset: 2px;
+}
+
+/* Page-root scope (0,2,0) so it outranks core's `.widefat thead th` (0,1,2) in
+   every overview table, not just the role table. */
+.dpma-overview-wrap .dpma-overview-num {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Send-reminder per-row action states. UX review 2026-05-19 Pass 4 — 2E-004. */
+.wp-core-ui .button.dpma-overview-send-reminder.is-sent[aria-disabled="true"] {
+    color: var(--dpma-admin-overview-kpi-good);
+    border-color: var(--dpma-admin-overview-kpi-good);
+    background: var(--dpma-admin-overview-sent-bg);
+}
+
+.dpma-overview-reminder-error {
+    display: inline-block;
+    margin-inline-start: 6px;
+    color: var(--dpma-admin-overview-kpi-bad);
+    font-size: 12px;
+}
+
+@media (forced-colors: active) {
+
+    .dpma-overview-card {
+        outline: 1px solid CanvasText;
+        border-color: CanvasText;
+    }
+
+    .dpma-overview-card-headline {
+        outline: 2px solid CanvasText;
+    }
+
+    .wp-core-ui .button.dpma-overview-send-reminder.is-sent[aria-disabled="true"] {
+        color: CanvasText;
+        border-color: CanvasText;
+    }
+}
+
+/* ==========================================================================
+   Print Styles
+   ========================================================================== */
+
+/* The Export CSV form and the per-row Send reminder buttons are controls, not
+   report content. The button selector is compounded with core's .wp-core-ui
+   .button so it clears core's display rule on specificity, not on source order. */
+@media print {
+
+    .dpma-overview-title-action-form,
+    .wp-core-ui .button.dpma-overview-send-reminder {
+        display: none;
+    }
+}
+
+/* WS6-B2 — risk-tier segmentation table + exposure line. */
+.dpma-overview-risk-exposure {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 8px 12px;
+	border-inline-start: 4px solid var(--dpma-admin-overview-kpi-bad);
+	background: var(--dpma-admin-overview-risk-bg);
+	font-weight: 600;
+}
+
+.dpma-overview-risk-table {
+	margin-block-end: 24px;
+}
+
+.dpma-overview-risk-row--critical td {
+	background: var(--dpma-admin-overview-risk-bg);
+	font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .dpma-overview-collapsible > summary::before {
+        transition: none;
+    }
+}

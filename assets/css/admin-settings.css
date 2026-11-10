@@ -1,0 +1,1201 @@
+/* ==========================================================================
+   Dpma — Admin Settings page styles
+   --------------------------------------------------------------------------
+   Loaded only on `dpma_page_dpma-settings` and the Page Gating screen, which
+   renders the same settings sections. The shared tab shell (tabs nav, panels,
+   page wrap, vertical rail, section description) is admin-tabs.css, declared
+   as this sheet's dependency so it always loads first. Extracted
+   from the previous inline \3c style> blocks in includes/admin/class-settings.php
+   in the 2026-05-07 perf refactor (M-1) so the payload is statically
+   cacheable and deduped across requests.
+   ========================================================================== */
+
+/* ==========================================================================
+   CSS Custom Properties (Settings)
+   ========================================================================== */
+
+:root {
+	/* Bundle-local colour tokens (OOS-CSS-05). */
+	--dpma-settings-shadow-section: rgb(0,0,0,.04); /* Settings section elevation. */
+	--dpma-settings-shadow-modal: rgb(0,0,0,.25); /* Gating modal elevation. */
+
+	/* Destructive-button edge steps, darker than the core delete red they sit beside.
+	   Every other colour here reads a role token from the always-loaded admin-core shell
+	   (--dpma-admin-wp-*) or the tab shell (--dpma-admin-tabs-*, admin-tabs.css, a
+	   dependency): a bundle never re-declares a core role by value. */
+	--dpma-settings-delete-red-dark: #8c2324;
+	--dpma-settings-delete-red-hover-border: #7c1b1c;
+}
+
+/* ===== Settings Sections ===== */
+/* A size container: the panel-content layouts below (stacked labels, the Features
+   rows, owner-role rows) follow the section's own width, not the viewport. On Settings
+   the section sits beside the admin menu, the page padding and a 180px tab rail, so its
+   width is far below the viewport's and a viewport query fires hundreds of pixels late.
+   The section is the container because it is emitted on both screens that load this
+   sheet (Settings and Page Gating) and wraps Pro's re-homed rows; Page Gating has no
+   tab-panel wrapper. Inline-size containment only: the position:fixed gating modal
+   still sizes to the viewport. The tab-rail collapse stays on the viewport (chrome). */
+.dpma-settings-section {
+	container: dpma-settings-section / inline-size;
+	background: var(--dpma-admin-color-bg);
+	border: 1px solid var(--dpma-admin-tabs-border);
+	padding: 0 0 var(--dpma-admin-spacing-20) 0;
+	margin-bottom: var(--dpma-admin-spacing-24);
+	border-radius: var(--dpma-admin-radius);
+	box-shadow: 0 1px 1px var(--dpma-settings-shadow-section);
+}
+
+.dpma-settings-section__title {
+	margin: 0;
+	padding: var(--dpma-admin-spacing-md) var(--dpma-admin-spacing-24);
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.4;
+	border-bottom: 1px solid var(--dpma-admin-color-border-subtle);
+	background: var(--dpma-admin-tabs-bg-section);
+	color: var(--dpma-admin-wp-text-dark);
+}
+
+/* Content that must never exceed its section, down to a 320px phone (OOS-004).
+   - The logo / image preview is a `medium` attachment: its width attribute is 300px,
+     wider than the ~288px a 320px viewport leaves inside the section. Cap it to the
+     box it sits in; `block-size: auto` keeps the ratio the width/height attributes set.
+   - Maintenance > Data Management lays a select, a confirm label and the Purge
+     button on one nowrap flex row (`.dpma-form-flex-end`, admin-core). Let that row
+     wrap inside a section; the scoped selector leaves the class alone elsewhere. */
+.dpma-image-preview-img {
+	max-inline-size: 100%;
+	block-size: auto;
+}
+
+.dpma-settings-section .dpma-form-flex-end {
+	flex-wrap: wrap;
+}
+
+/* ===== Collapsible Section Accordion ===== */
+.dpma-settings-section__collapsible {
+	border: none;
+}
+
+.dpma-settings-section__collapsible summary.dpma-settings-section__title {
+	cursor: pointer;
+	list-style: none;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+/* Remove Webkit's default disclosure triangle */
+.dpma-settings-section__collapsible summary.dpma-settings-section__title::-webkit-details-marker {
+	display: none;
+}
+
+.dpma-settings-section__collapsible summary.dpma-settings-section__title::after {
+	content: "▼"; /* fallback for engines without the alt-text form */
+	content: "▼" / ""; /* decorative: <details> already exposes its open state */
+	font-size: 12px;
+	opacity: 0.5;
+	flex-shrink: 0;
+	transition: transform 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.dpma-settings-section__collapsible summary.dpma-settings-section__title::after {
+		transition: none;
+	}
+}
+
+.dpma-settings-section__collapsible[open] summary.dpma-settings-section__title::after {
+	transform: rotate(-180deg);
+}
+
+.dpma-settings-section__collapsible summary.dpma-settings-section__title:focus-visible {
+	outline: 2px solid currentcolor;
+	outline-offset: -2px;
+}
+
+/* ===== Section Content Wrapper ===== */
+.dpma-settings-section__content {
+	padding: var(--dpma-admin-spacing-24);
+	background: var(--dpma-admin-color-bg);
+}
+
+/* ===== Form Table - Spacious Layout ===== */
+.dpma-settings-section .form-table {
+	margin: 0;
+	padding: 0;
+	background: var(--dpma-admin-color-bg);
+	border-collapse: separate;
+	border-spacing: 0;
+
+	/* Fixed layout: the label column is the 260px th and the control column takes the
+	   rest, whatever is inside. With the default auto layout the table is floored at its
+	   content's min-content width (the PDF template grid's percentage track minimum is
+	   treated as unbounded there, long descriptions), so one wide control stretched the
+	   whole table past its section at any panel width. */
+	table-layout: fixed;
+}
+
+/* Use direct-child combinators so these rules do NOT bleed into
+   widefat tables nested inside form-table cells. */
+.dpma-settings-section .form-table > tbody > tr > th,
+.dpma-settings-section .form-table > tbody > tr > td {
+	padding: var(--dpma-admin-spacing-24) 0;
+	border-bottom: 1px solid var(--dpma-admin-wp-border-faint);
+	vertical-align: top;
+}
+
+.dpma-settings-section .form-table > tbody > tr > th {
+	padding-inline-end: var(--dpma-admin-spacing-32);
+	width: 260px; /* Restrict label-column width to form-table label cells only. */
+}
+
+.dpma-settings-section .form-table > tbody > tr:where(:first-child) > th,
+.dpma-settings-section .form-table > tbody > tr:where(:first-child) > td {
+	padding-top: var(--dpma-admin-spacing-32);
+}
+
+/* :where() keeps the structural pseudo-class at zero weight, so these edge rows
+   tie with the base cell rule above and every per-section padding reset below
+   (features, meta display, page gating) overrides them by source order. */
+.dpma-settings-section .form-table > tbody > tr:where(:last-child) > th,
+.dpma-settings-section .form-table > tbody > tr:where(:last-child) > td {
+	border-bottom: none;
+	padding-bottom: var(--dpma-admin-spacing-32);
+}
+
+/* Stacked-label layout. Declared here, right after the base cell rules and before
+   the per-section resets, so it ties the base rules' specificity and beats them by
+   order while the section resets (features cards, meta display, page gating) still
+   beat it by order. Written after those resets it cancelled their padding at 320px. */
+@media screen and (max-width: 782px) {
+
+	.dpma-settings-section .form-table > tbody > tr > th,
+	.dpma-settings-section .form-table > tbody > tr > td {
+		display: block;
+		width: 100%;
+		padding-block: var(--dpma-admin-spacing-20);
+		padding-inline: 0;
+	}
+
+	.dpma-settings-section .form-table > tbody > tr > th {
+		padding-block-end: var(--dpma-admin-spacing-10);
+	}
+
+	.dpma-settings-section .form-table > tbody > tr > td {
+		padding-block-start: 0;
+	}
+}
+
+/* The same stacked layout when the SECTION is narrow. WP core stacks .form-table cells
+   on the viewport (the block above mirrors it), but beside the menu and the tab rail a
+   section is this narrow long before the viewport reaches 782px. Threshold: label
+   column 260px + 32px end padding = 292px, plus a 300px usable control, plus the
+   section content's 24px padding either side and its 2px border = 642px, rounded
+   to 640px. Kept in this source position so the order note above stays true. */
+@container dpma-settings-section (max-width: 640px) {
+
+	.dpma-settings-section .form-table > tbody > tr > th,
+	.dpma-settings-section .form-table > tbody > tr > td {
+		display: block;
+		width: 100%;
+		padding-block: var(--dpma-admin-spacing-20);
+		padding-inline: 0;
+	}
+
+	.dpma-settings-section .form-table > tbody > tr > th {
+		padding-block-end: var(--dpma-admin-spacing-10);
+	}
+
+	.dpma-settings-section .form-table > tbody > tr > td {
+		padding-block-start: 0;
+	}
+}
+
+/* ===== Labels - Small & Bold ===== */
+
+.dpma-settings-section th {
+	font-weight: 600;
+	font-size: 13px;
+	color: var(--dpma-admin-tabs-text-dark);
+	line-height: 1.5;
+	letter-spacing: 0.01em;
+}
+
+/* Anchored on :where() so this carries element weight only: a classed label
+   (.dpma-col-toggle-label, …) then wins on its own class instead of losing to it. */
+:where(.dpma-settings-section) th label {
+	display: block;
+	font-weight: 600;
+	font-size: 13px;
+	color: var(--dpma-admin-tabs-text-dark);
+	margin: 0;
+	line-height: 1.5;
+}
+
+/* ===== Input Fields - Smaller, Tighter ===== */
+
+/* Scope to direct form-table children so widefat data tables inside
+   section callbacks keep their default cell padding. */
+.dpma-settings-section .form-table > tbody > tr > td {
+	padding-inline-start: 0;
+}
+
+/* The control boundary is the WP core form-control border (3.24:1 on white,
+   WCAG 1.4.11), not the decorative card-border token (1.37:1). The section anchor
+   sits in :where() so these base sizes carry element weight only and a component
+   class (the owner-roles repeater's 260px cap, …) overrides them without a bump. */
+:where(.dpma-settings-section) input[type="text"],
+:where(.dpma-settings-section) input[type="email"],
+:where(.dpma-settings-section) input[type="url"],
+:where(.dpma-settings-section) input[type="number"] {
+	width: 350px;
+	max-width: 100%;
+	padding: 6px var(--dpma-admin-spacing-10);
+	font-size: 13px;
+	line-height: 1.4;
+	border: 1px solid var(--dpma-admin-wp-border-control);
+	border-radius: var(--dpma-admin-radius);
+}
+
+.dpma-settings-section input[type="text"].small-text,
+.dpma-settings-section input[type="number"].small-text {
+	width: 80px;
+}
+
+.dpma-settings-section textarea {
+	width: 100%;
+	max-width: 550px;
+	min-height: 90px;
+	padding: var(--dpma-admin-spacing-sm) var(--dpma-admin-spacing-10);
+	font-size: 13px;
+	line-height: 1.5;
+	border: 1px solid var(--dpma-admin-wp-border-control);
+	border-radius: var(--dpma-admin-radius);
+}
+
+.dpma-settings-section textarea.large-text {
+	min-height: 140px;
+}
+
+.dpma-settings-section select {
+	min-width: min(220px, 100%);
+	padding-block: 6px;
+	padding-inline: var(--dpma-admin-spacing-sm) var(--dpma-admin-spacing-24); /* the end side clears the select's arrow in either direction */
+	font-size: 13px;
+	border: 1px solid var(--dpma-admin-wp-border-control);
+	border-radius: var(--dpma-admin-radius);
+}
+
+.dpma-settings-section select[multiple] {
+	min-width: min(280px, 100%);
+	min-height: 100px;
+	padding: var(--dpma-admin-spacing-4);
+	line-height: 1.5;
+}
+
+.dpma-settings-section select[multiple] option {
+	padding: var(--dpma-admin-spacing-4) var(--dpma-admin-spacing-sm);
+}
+
+.dpma-settings-section select[multiple] option:checked {
+	background: var(--dpma-admin-wp-blue);
+	color: var(--dpma-admin-color-text-inverse);
+}
+
+/* ===== Field Wrapper Structure ===== */
+.dpma-field-wrap {
+	display: block;
+}
+
+.dpma-field-input {
+	margin-bottom: 0;
+}
+
+/* Field descriptions and hints sit flush with the control's start edge, in roman type at
+   core's 13px: WP core's own .description is roman, and a 20px indent aligned with
+   nothing under a text input or select. Label grey on white is 5.54:1. */
+.dpma-field-description {
+	margin-top: var(--dpma-admin-spacing-sm);
+	margin-bottom: var(--dpma-admin-spacing-sm);
+	margin-inline-start: 0;
+	padding: 0;
+	color: var(--dpma-admin-wp-text-label);
+	font-size: 13px;
+	line-height: 1.5;
+	font-style: normal;
+	max-width: 450px;
+}
+
+.dpma-field-hint {
+	margin-top: var(--dpma-admin-spacing-sm);
+	margin-inline-start: 0;
+	font-size: 13px;
+	color: var(--dpma-admin-wp-text-label);
+	font-style: normal;
+}
+
+/* Checkbox toggle style — class-only specificity is sufficient; no
+ * theme/admin-core rule overrides plain `.dpma-toggle-label`, so
+ * `!important` is unnecessary. See dev/docs/audits/2026-05-09-css-audit.md
+ * (C-4). */
+.dpma-toggle-label {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--dpma-admin-spacing-sm);
+	cursor: pointer;
+}
+
+.dpma-toggle-text {
+	font-size: 13px;
+	color: var(--dpma-admin-tabs-text-body);
+}
+
+/* ===== Contextual feature action links (appear when a toggle is enabled) ===== */
+.dpma-feature-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--dpma-admin-spacing-sm) var(--dpma-admin-spacing-md);
+	margin-block-start: var(--dpma-admin-spacing-10);
+	padding-block-start: var(--dpma-admin-spacing-10);
+	border-block-start: 1px solid var(--dpma-admin-tabs-border-faint);
+}
+
+.dpma-feature-link {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--dpma-admin-spacing-4);
+	font-size: 12px;
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.dpma-feature-link::after {
+	content: "\2192"; /* → ; fallback for engines without the alt-text form */
+	content: "\2192" / ""; /* decorative: the link text is the name */
+	font-size: 13px;
+}
+
+.dpma-feature-link:focus-visible {
+	outline: 2px solid currentcolor;
+	outline-offset: 2px;
+}
+
+/* ===== Description Text - Very Subtle ===== */
+.dpma-settings-section td .description,
+.dpma-settings-section td p.description {
+	margin-block: var(--dpma-admin-spacing-sm);
+	margin-inline: 0;
+	padding: 0;
+	color: var(--dpma-admin-wp-text-label);
+	font-size: 13px;
+	line-height: 1.6;
+	font-style: normal;
+	font-weight: 400;
+	max-width: 550px;
+}
+
+/* ===== Document Owner Roles repeater ===== */
+.dpma-owner-roles-repeater__rows {
+	display: flex;
+	flex-direction: column;
+	gap: var(--dpma-admin-spacing-sm);
+	margin-block-end: var(--dpma-admin-spacing-10);
+}
+
+.dpma-owner-roles-repeater__row {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: var(--dpma-admin-spacing-sm);
+}
+
+.dpma-owner-roles-repeater__row .dpma-owner-roles-repeater__slug,
+.dpma-owner-roles-repeater__row .dpma-owner-roles-repeater__label {
+
+	/* Override the section-wide 350px input width so both fields share
+	   the row rather than each claiming a fixed width. */
+	width: 100%;
+	max-width: 260px;
+	flex: 1 1 200px;
+}
+
+/* The assignee select (regular-text, 25em) or its read-only text stays inside a narrow row. */
+.dpma-owner-roles-repeater__row .dpma-owner-roles-repeater__owner {
+	max-width: 100%;
+}
+
+.dpma-owner-roles-repeater__remove {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	min-inline-size: 24px;
+	min-block-size: 24px;
+	padding-inline: var(--dpma-admin-spacing-4);
+	color: var(--dpma-admin-wp-red);
+	font-size: 18px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.dpma-owner-roles-repeater__remove:hover,
+.dpma-owner-roles-repeater__remove:focus-visible {
+	color: var(--dpma-admin-wp-red-hover);
+}
+
+.dpma-owner-roles-repeater__remove:focus-visible {
+	outline: 2px solid currentcolor;
+	outline-offset: 2px;
+}
+
+.dpma-owner-roles-repeater__add {
+	margin-block-start: var(--dpma-admin-spacing-4);
+}
+
+.dpma-owner-roles-repeater__template {
+	display: none;
+}
+
+/* One field per line once the pair cannot share a row. A row needs two 200px fields,
+   the 24px remove button and two 8px gaps = 440px. Side by side the cell is the section
+   less 342px (24+24 content padding, 2 border, 260 label, 32 label padding), so the pair
+   fits from 782px; stacked, the cell is the section less 50px and fits from 490px. 782px
+   is the larger bound, and over-stacking the 490-640px band only widens the inputs. */
+@container dpma-settings-section (max-width: 782px) {
+
+	.dpma-owner-roles-repeater__row .dpma-owner-roles-repeater__slug,
+	.dpma-owner-roles-repeater__row .dpma-owner-roles-repeater__label {
+		max-width: 100%;
+		flex-basis: 100%;
+	}
+}
+
+/* ===== Schedule Table (Expiry Schedules repeater) ===== */
+
+/* The widefat table renders inside a form-table TD that has padding-inline-start:0,
+   so add a small top gap to separate it from the row boundary. */
+.dpma-ack-schedules-table {
+	margin-top: 6px;
+}
+
+/* Explicit cell padding — WP's default widefat cell padding can be
+   overridden by section-level rules; define it explicitly here. */
+.dpma-ack-schedules-table > thead > tr > th,
+.dpma-ack-schedules-table > tbody > tr > td {
+	padding: var(--dpma-admin-spacing-10) var(--dpma-admin-spacing-12);
+}
+
+/* The section-wide input rule sets width:350px — override for schedule
+   table columns so inputs fill their column naturally. */
+.dpma-ack-schedules-table td input[type="text"] {
+	width: 100%;
+	max-width: 100%;
+	box-sizing: border-box;
+}
+
+/* ===== Field group-end separators ===== */
+
+/* Logical grouping in sections — extra spacing + a fading rule after a
+   group-ending field.
+
+   2026-07-17: was twelve `.dpma-section--<section> .form-table tr:has(#<field-id>)`
+   selectors naming four fields. Three of the four were DEAD — they had been
+   silently broken by field/section moves that the CSS never followed:
+     · #dpma_ack_reminder_body      → lives in dpma_reminders_section, not dpma_ack_section
+     · #dpma_document_owner_roles   → lives in dpma_user_roles_section, not dpma_document_section
+     · #dpma_kb_hub_page            → no such element; the option is dpma_hub_page
+   Only the dpma_reack_trigger_level row ever rendered a separator.
+
+   Coupling CSS to a section slug AND a field id is what let that rot go
+   unseen. The row now carries its own class, declared at the
+   add_settings_field() registration via the `class` arg (WP core reads it in
+   do_settings_fields(); @since 4.2.0) — so the marker travels with the field
+   wherever it moves, and the selector survives a rename. It also drops the
+   `:has()` dependency and the section coupling entirely.
+
+   Restoring the three lost separators is a deliberate UI decision, not a
+   lint fix: add the same `class` arg to those fields' registrations. */
+.form-table tr.dpma-field--group-end {
+	position: relative;
+}
+
+.form-table tr.dpma-field--group-end::after {
+	content: '';
+	position: absolute;
+	bottom: 0;
+	inset-inline-start: 0;
+	inset-inline-end: 0;
+	height: 1px;
+
+	/* L5: symmetric fade — direction-agnostic, RTL-safe (was `to right … 0%→50%`). */
+	background: linear-gradient(to right, transparent 0%, var(--dpma-admin-color-border-subtle) 25%, var(--dpma-admin-color-border-subtle) 75%, transparent 100%);
+}
+
+.form-table tr.dpma-field--group-end th,
+.form-table tr.dpma-field--group-end td {
+	padding-bottom: var(--dpma-admin-spacing-32);
+}
+
+/* ===== Grid Layouts ===== */
+
+/* Features section - one row per feature with clear label/control grouping */
+.dpma-section--dpma-features-section .dpma-settings-section__content {
+	padding: 0;
+}
+
+.dpma-section--dpma-features-section .form-table {
+	width: 100%;
+	margin: 0;
+}
+
+/* The rows are grid boxes, so the card separation is the tbody grid's gap; a table
+   `border-spacing` does nothing to non-table rows. */
+.dpma-section--dpma-features-section .form-table > tbody {
+	display: grid;
+	gap: var(--dpma-admin-spacing-10);
+}
+
+/* :not([hidden]): a conditional row (settings-fields.js sets `hidden`) must stay
+   display:none, and an author display on it would outrank the UA [hidden] rule. The
+   server tags a row it expects collapsed `dpma-pre-collapsed` until the module takes
+   over; that tag is hidden by the rule after this one, which needs the disclosure
+   marker, so a row the marker does not hide (no JavaScript, marker withdrawn) keeps
+   its card instead of falling back to a bare table row in this grid. */
+.dpma-section--dpma-features-section .form-table > tbody > tr:not([hidden]) {
+	display: grid;
+	grid-template-columns: minmax(min(220px, 100%), 1fr) minmax(min(300px, 100%), 1.2fr);
+	gap: var(--dpma-admin-spacing-md);
+	align-items: start;
+	background: var(--dpma-admin-color-bg);
+	border: 1px solid var(--dpma-admin-color-border-subtle);
+	border-radius: var(--dpma-admin-radius-lg);
+	padding: var(--dpma-admin-spacing-12) var(--dpma-admin-spacing-md);
+}
+
+/* Specificity (0,4,3) outranks the card rule above (0,3,2). */
+html.dpma-admin-disclosure-js .dpma-section--dpma-features-section .form-table > tbody > tr.dpma-pre-collapsed {
+	display: none;
+}
+
+.dpma-section--dpma-features-section .form-table > tbody > tr > th {
+	padding: 0;
+	width: auto;
+	border: none;
+	margin: 0;
+}
+
+.dpma-section--dpma-features-section .form-table > tbody > tr > td {
+	padding: 0;
+	border: none;
+}
+
+/* min-width folded in from admin-core.css (OOS-CSS-02): both bundles load on
+   this screen and this class is emitted only here, so the two declarations were
+   a cascade-order coin-flip for no reason. */
+.dpma-meta-fields-table {
+	min-width: 700px;
+	border-collapse: collapse;
+	table-layout: fixed;
+}
+
+.dpma-meta-fields-table th,
+.dpma-meta-fields-table td {
+	padding: var(--dpma-admin-spacing-sm) var(--dpma-admin-spacing-12);
+	font-size: 13px;
+	vertical-align: middle;
+}
+
+.dpma-meta-fields-table thead th {
+	vertical-align: bottom;
+}
+
+/* Column title sits on its own line above the select-all control. */
+.dpma-col-title {
+	display: block;
+	font-weight: 600;
+}
+
+/* Select-all control: checkbox + "All" caption as a centred inline group,
+ * clearly separated from the column title above it. */
+.dpma-col-toggle-label {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--dpma-admin-spacing-4);
+	margin-block-start: var(--dpma-admin-spacing-10);
+	font-weight: 400;
+	font-size: 12px;
+	color: var(--dpma-admin-wp-text-label);
+	cursor: pointer;
+}
+
+.dpma-col-toggle-label input[type="checkbox"] {
+	margin: 0;
+	vertical-align: middle;
+}
+
+.dpma-meta-fields-table select[multiple] {
+	min-width: 0;
+	min-height: 0;
+}
+
+.dpma-section--dpma-features-section .form-table .dpma-toggle-label {
+	margin: 0;
+}
+
+/* Meta display section — full-width single-field layout */
+.dpma-section--dpma-meta-display-section .dpma-settings-section__content {
+	padding: 0 var(--dpma-admin-spacing-24) var(--dpma-admin-spacing-24);
+}
+
+.dpma-section--dpma-meta-display-section .form-table > tbody > tr {
+	display: block;
+}
+
+.dpma-section--dpma-meta-display-section .form-table > tbody > tr > th {
+	display: none;
+}
+
+.dpma-section--dpma-meta-display-section .form-table > tbody > tr > td {
+	display: block;
+	padding: 0;
+}
+
+/* Page gating — remove label column, table spans full card width */
+.dpma-section--dpma-page-gating-section .dpma-settings-section__content {
+	padding: 0;
+}
+
+.dpma-section--dpma-page-gating-section .form-table > tbody > tr > th {
+	display: none;
+}
+
+.dpma-section--dpma-page-gating-section .form-table > tbody > tr > td {
+	display: block;
+	padding: var(--dpma-admin-spacing-md) var(--dpma-admin-spacing-24) var(--dpma-admin-spacing-24);
+}
+
+.dpma-section--dpma-page-gating-section .dpma-gating-table {
+	width: 100%;
+	margin-bottom: var(--dpma-admin-spacing-12);
+}
+
+/* One column once the two tracks cannot sit side by side. The row is a direct child of
+   the section's content (padding 0 here), so it is as wide as the section: 220px label
+   track + 16px gap + 300px control track = 536px, plus the row's 2 x 16px padding and
+   2px border = 570px. */
+@container dpma-settings-section (max-width: 570px) {
+
+	.dpma-section--dpma-features-section .form-table > tbody > tr:not([hidden]) {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* ===== Checkboxes & Radio Buttons ===== */
+.dpma-settings-section input[type="checkbox"],
+.dpma-settings-section input[type="radio"] {
+	margin-block: 0;
+	margin-inline: 0 6px;
+	vertical-align: middle;
+}
+
+/* :where() anchor, as for th label above (a card's own label must win its margin). */
+:where(.dpma-settings-section) td label {
+	display: inline-flex;
+	align-items: center;
+	margin-bottom: 6px;
+	font-size: 13px;
+	line-height: 1.4;
+	color: var(--dpma-admin-tabs-text-body);
+}
+
+/* Fieldset boxes. Scoped to fieldsets with no component class, plus the role
+   checklists: a classed fieldset (role group, relevance thresholds, no-JS add-rule box)
+   styles itself, and these element-qualified rules would otherwise out-rank it. The
+   checklist opts back in by name so it shares the box without the descendant-label
+   rules reaching other plugins' unclassed fieldsets (Pro's webhook and AI sections). */
+.dpma-settings-section fieldset:not([class]),
+.dpma-settings-section fieldset.dpma-role-checklist {
+	padding: var(--dpma-admin-spacing-12) var(--dpma-admin-spacing-md);
+	margin: 0;
+	background: var(--dpma-admin-tabs-bg-section);
+	border: 1px solid var(--dpma-admin-color-border-subtle);
+	border-radius: var(--dpma-admin-radius);
+	max-width: 700px;
+}
+
+.dpma-settings-section fieldset:not([class]) legend,
+.dpma-settings-section fieldset.dpma-role-checklist legend {
+	padding: 0 var(--dpma-admin-spacing-sm);
+	font-weight: 600;
+	font-size: 12px;
+	color: var(--dpma-admin-tabs-text-label);
+}
+
+/* Role checklist: an auto-fill grid of equal cells. The old rule gave each label
+   33% width and zeroed the margin on :nth-child(3n), but the fieldset also holds the
+   legend, a hidden sentinel input and <br> siblings, so 3n landed on the wrong labels
+   and the rows wrapped unevenly. A grid needs no child arithmetic, and the track
+   minimum is clamped to the container so a narrow cell can never overflow. */
+.dpma-settings-section fieldset.dpma-role-checklist {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr));
+	gap: var(--dpma-admin-spacing-10) var(--dpma-admin-spacing-12);
+}
+
+.dpma-settings-section fieldset.dpma-role-checklist label {
+	display: block;
+	margin: 0;
+	padding: 0;
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--dpma-admin-tabs-text-body);
+}
+
+.dpma-settings-section fieldset:not([class]) br {
+	display: none;
+}
+
+/* Doctype suggestion roles - multi-select per document type */
+.dpma-doctype-suggestion-roles-disclosure > summary {
+	cursor: pointer;
+	font-weight: 600;
+	min-block-size: 24px;
+	margin-block-end: var(--dpma-admin-spacing-12);
+}
+
+.dpma-doctype-suggestion-roles-disclosure > summary:focus-visible {
+	outline: 2px solid currentcolor;
+	outline-offset: 2px;
+}
+
+.dpma-doctype-suggestion-roles {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--dpma-admin-spacing-20);
+	max-width: 100%;
+}
+
+/* OOS-SUGGEST-CTRLCLICK: this group is now a <fieldset> of checkboxes
+ * (was a <select multiple>). Reset the fieldset's default margin/min-width so
+ * it still behaves as a flex item in the wrapping row. */
+.dpma-doctype-role-group {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	flex: 0 1 220px;
+	min-inline-size: min(200px, 100%);
+	margin: 0;
+	padding: var(--dpma-admin-spacing-12);
+	background: var(--dpma-admin-tabs-bg-section);
+	border: 1px solid var(--dpma-admin-color-border-subtle);
+	border-radius: var(--dpma-admin-radius);
+}
+
+/* The group title is now a <legend>; reset its float/width so it sits above
+ * the checkbox rows across browsers. */
+.dpma-doctype-role-group__title {
+	float: none;
+	inline-size: 100%;
+	padding: 0;
+	margin: 0 0 2px;
+	font-weight: 600;
+	font-size: 13px;
+	color: var(--dpma-admin-tabs-text-dark);
+}
+
+/* Raised to (0,2,0): core's `.form-table td fieldset label` (0,1,3) otherwise wins. */
+.dpma-doctype-role-group .dpma-doctype-role-option {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 13px;
+	color: var(--dpma-admin-tabs-text-dark);
+}
+
+/* ===== Buttons ===== */
+.dpma-settings-wrap .submit {
+	padding: var(--dpma-admin-spacing-24) 0 0;
+	margin: 0;
+}
+
+.dpma-settings-wrap .submit .button-primary {
+	padding: var(--dpma-admin-spacing-sm) var(--dpma-admin-spacing-20);
+	font-size: 13px;
+}
+
+/* ===== Responsive ===== */
+
+/* The stacked-label cell layout lives with the base cell rules above (see there). */
+@media screen and (max-width: 782px) {
+
+	.dpma-settings-section input[type="text"],
+	.dpma-settings-section input[type="email"],
+	.dpma-settings-section input[type="url"],
+	.dpma-settings-section textarea,
+	.dpma-settings-section select {
+		max-width: 100%;
+	}
+}
+
+/* ===== Document Types Management ===== */
+
+/* OOS-DEAD-CSS: a "hide Save on the Document Types tab" rule targeting
+ * `.dpma-tab-panels ... > form > .submit` was removed here — it could never
+ * match, and the Save button is no longer outside the form either. The Save
+ * wrapper is printed inside the shared settings form, under its fields and
+ * before the companion panels, so one Save Changes button covers the tab. */
+
+.dpma-doc-types-table {
+	margin-bottom: var(--dpma-admin-spacing-24);
+}
+
+/* The three data tables on this screen share one cell rhythm and the first two share
+   the bold header, declared once. The user-lists header keeps the widefat weight. */
+.dpma-doc-types-table th,
+.dpma-doc-types-table td,
+.dpma-user-lists-table th,
+.dpma-user-lists-table td,
+.dpma-gating-table th,
+.dpma-gating-table td {
+	padding: var(--dpma-admin-spacing-sm) var(--dpma-admin-spacing-12);
+}
+
+.dpma-doc-types-table th,
+.dpma-gating-table th {
+	font-weight: 600;
+}
+
+.dpma-doc-types-table code {
+	font-size: 12px;
+	padding: 2px 6px;
+	background: var(--dpma-admin-wp-bg-medium);
+	border-radius: var(--dpma-admin-radius);
+}
+
+/* The settings screen's own badge. It used to RE-DECLARE .dpma-badge, which is
+   admin-core.css's shared base used on moderation, acknowledgements, metaboxes,
+   the document template and the shortcodes — so on this screen the two rules
+   merged by cascade order and everywhere else only the base applied. These
+   declarations are the exact merged result, under a name that cannot collide.
+   (OOS-CSS-02) The base is a complete fill + label pair on its own, so a bare
+   badge is never white-on-white. The --default class the emitters add is now a
+   no-op marker (it used to carry the fill). */
+.dpma-settings-badge {
+	display: inline-block;
+	padding: 1px var(--dpma-admin-spacing-sm);
+	font-size: 12px;
+	font-weight: 600;
+	background: var(--dpma-admin-wp-bg-medium);
+	color: var(--dpma-admin-tabs-text-label);
+	border-radius: var(--dpma-admin-radius);
+	vertical-align: middle;
+}
+
+.dpma-delete-link {
+	color: var(--dpma-admin-wp-red);
+}
+
+.dpma-delete-link:hover,
+.dpma-delete-link:focus {
+	color: var(--dpma-admin-wp-red-hover);
+}
+
+.dpma-delete-confirm {
+	padding: var(--dpma-admin-spacing-md) var(--dpma-admin-spacing-20);
+	margin-bottom: var(--dpma-admin-spacing-24);
+}
+
+.dpma-delete-confirm h3 {
+	margin: 0 0 var(--dpma-admin-spacing-sm);
+}
+
+.dpma-delete-confirm .button.dpma-delete-link {
+	color: var(--dpma-admin-color-text-inverse);
+	background: var(--dpma-admin-wp-red);
+	border-color: var(--dpma-settings-delete-red-dark);
+}
+
+.dpma-delete-confirm .button.dpma-delete-link:hover,
+.dpma-delete-confirm .button.dpma-delete-link:focus {
+	background: var(--dpma-admin-wp-red-hover);
+	border-color: var(--dpma-settings-delete-red-hover-border);
+}
+
+.dpma-inline-edit {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: var(--dpma-admin-spacing-sm);
+}
+
+.dpma-inline-edit__actions {
+	display: inline-flex;
+	gap: var(--dpma-admin-spacing-4);
+}
+
+.dpma-add-type-form {
+	margin-top: var(--dpma-admin-spacing-24);
+	padding: var(--dpma-admin-spacing-20) var(--dpma-admin-spacing-24);
+	background: var(--dpma-admin-tabs-bg-section);
+	border: 1px solid var(--dpma-admin-tabs-border);
+	border-radius: var(--dpma-admin-radius);
+}
+
+.dpma-add-type-form h3 {
+	margin: 0 0 var(--dpma-admin-spacing-md);
+	font-size: 14px;
+}
+
+.dpma-add-type-fields {
+	display: flex;
+	flex-direction: column;
+	gap: var(--dpma-admin-spacing-12);
+	margin-bottom: var(--dpma-admin-spacing-md);
+}
+
+.dpma-add-type-field label {
+	font-weight: 600;
+	font-size: 13px;
+}
+
+.dpma-add-type-field .description {
+	margin-top: var(--dpma-admin-spacing-4);
+	font-size: 12px;
+	color: var(--dpma-admin-tabs-text-label);
+}
+
+/* ==========================================================================
+   Page Gating Modal
+   --------------------------------------------------------------------------
+   Co-located here because Page Gating is rendered under the same Settings
+   parent page hook (dpma_page_dpma-page-gating). Splitting into a
+   separate handle would add a second HTTP round-trip for ~20 lines of CSS.
+   ========================================================================== */
+
+/* ===== Gating table ===== */
+
+/* Its cell rhythm and header weight are declared with the other data tables above; its
+   bottom margin is the section-scoped rule in the grid layouts (the table is only ever
+   emitted inside the page-gating section, so a bare margin here could never apply). */
+.dpma-gating-table .dashicons { font-size: 16px; width: 16px; height: 16px; vertical-align: text-bottom; }
+
+/* F-S4-11: progressive enhancement. The modal's Add / Edit / Delete controls
+   only work once page-gating.js has marked the field `.is-enhanced`; until then
+   (no JavaScript, or the module failed) the server-rendered `.dpma-gating-nojs`
+   controls do the job, and the script removes those when it takes over. Add is
+   one link until it is followed (`?dpma_gating_add=1`), which prints the
+   `.dpma-gating-nojs-add` form, so the form's page query is not paid on every
+   load (S11-01). The selector outranks WP core's `.wp-core-ui .button` display
+   rule. */
+.dpma-page-gating-field:not(.is-enhanced) .dpma-gating-js-only { display: none; }
+
+.dpma-gating-nojs-add {
+	margin-block-start: var(--dpma-admin-spacing-md);
+	padding: var(--dpma-admin-spacing-4) var(--dpma-admin-spacing-md) var(--dpma-admin-spacing-sm);
+	border: 1px solid var(--dpma-admin-color-border);
+	border-radius: var(--dpma-admin-radius);
+	max-inline-size: 520px;
+}
+
+.dpma-gating-nojs-add legend { padding-inline: var(--dpma-admin-spacing-4); font-weight: 600; }
+
+.dpma-gating-nojs-add label { font-weight: 600; }
+
+.dpma-gating-nojs-add select { inline-size: 100%; }
+
+.dpma-gating-nojs-add .description { display: block; }
+
+/* JS-inserted unsaved-changes notice: compact padding vs WP's default .notice. */
+.dpma-gating-unsaved { padding: var(--dpma-admin-spacing-sm) var(--dpma-admin-spacing-12); }
+
+/* Inline validation message under a modal field. The danger text token
+   measures 6.3:1 on the white modal body (needs 4.5:1). The message is plain
+   text, so forced-colors mode recolours it to CanvasText on its own. */
+.dpma-gating-validation-error {
+	display: block;
+	margin-block-start: var(--dpma-admin-spacing-4);
+	color: var(--dpma-admin-wp-red);
+}
+
+/* ===== Modal ===== */
+.dpma-gating-modal { position: fixed; inset: 0; z-index: var(--dpma-admin-z-modal); display: flex; align-items: center; justify-content: center; }
+
+/* modal.js opens/closes with the `hidden` attribute only; the author display above would otherwise outrank the UA [hidden] rule. */
+.dpma-gating-modal[hidden] { display: none; }
+
+.dpma-gating-modal__overlay { position: absolute; inset: 0; background: var(--dpma-admin-color-overlay); }
+
+/* The transparent border is the dialog's only edge in forced colours, which drop the shadow. */
+.dpma-gating-modal__dialog { position: relative; background: var(--dpma-admin-color-bg); border: 1px solid transparent; border-radius: var(--dpma-admin-radius-lg); width: 520px; max-width: 95vw; max-height: 85vh; overflow-y: auto; box-shadow: 0 4px 20px var(--dpma-settings-shadow-modal); }
+
+.dpma-gating-modal__header { display: flex; justify-content: space-between; align-items: center; padding: var(--dpma-admin-spacing-12) var(--dpma-admin-spacing-20); border-bottom: 1px solid var(--dpma-admin-color-border); }
+
+.dpma-gating-modal__header h3 { margin: 0; font-size: 15px; }
+
+.dpma-gating-modal__close { display: inline-flex; align-items: center; justify-content: center; min-inline-size: 44px; min-block-size: 44px; background: none; border: none; font-size: 22px; cursor: pointer; padding: 0 var(--dpma-admin-spacing-4); line-height: 1; color: var(--dpma-admin-color-text-muted); }
+
+.dpma-gating-modal__close:hover { color: var(--dpma-admin-wp-red); }
+
+.dpma-gating-modal__close:focus-visible { outline: 2px solid currentcolor; outline-offset: -4px; }
+
+.dpma-gating-modal__body { padding: var(--dpma-admin-spacing-20); }
+
+.dpma-gating-modal__field { margin-bottom: var(--dpma-admin-spacing-md); }
+
+.dpma-gating-modal__field label { display: block; margin-bottom: 5px; font-weight: 600; }
+
+.dpma-gating-modal__field select { width: 100%; }
+
+/* Required-document search (F05-09): the box sits above the list it filters. The
+   status line stays rendered while empty so its live region is already in the page
+   when the first message is written. */
+.dpma-gating-modal__search { width: 100%; margin-bottom: 6px; }
+
+/* `.button` sets display, which beats the UA rule behind the `hidden` attribute. */
+.dpma-gating-modal__field .button[hidden] { display: none; }
+
+.dpma-gating-modal__footer { display: flex; justify-content: flex-end; gap: var(--dpma-admin-spacing-sm); padding: var(--dpma-admin-spacing-12) var(--dpma-admin-spacing-20); border-top: 1px solid var(--dpma-admin-color-border); }
+
+/* PDF template card — the template the exports use */
+.dpma-tpl-card { position: relative; display: flex; flex-direction: column; border: 1px solid var(--dpma-admin-color-border); border-radius: var(--dpma-admin-radius-lg); background: var(--dpma-admin-color-bg); padding: var(--dpma-admin-spacing-10); }
+
+.dpma-tpl-card--active { max-width: 260px; margin-block: 6px var(--dpma-admin-spacing-4); }
+
+.dpma-tpl-card__thumbs { display: flex; gap: var(--dpma-admin-spacing-4); width: 100%; }
+
+.dpma-tpl-card__thumbs .dpma-tpl-card__thumb { flex: 1 1 0; min-width: 0; width: auto; }
+
+.dpma-tpl-card__thumb { display: block; width: 100%; aspect-ratio: 210 / 297; object-fit: cover; object-position: top center; border: 1px solid var(--dpma-admin-color-border); border-radius: var(--dpma-admin-radius); background: var(--dpma-admin-wp-bg-lighter); }
+
+.dpma-tpl-card__thumb--empty { display: flex; align-items: center; justify-content: center; }
+
+.dpma-tpl-card__thumb--empty::after { content: "PDF"; color: var(--dpma-admin-color-text-muted); font-size: 12px; letter-spacing: 1px; }
+
+.dpma-tpl-card__name { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 600; font-size: 13px; margin-block-start: var(--dpma-admin-spacing-10); color: var(--dpma-admin-color-text); }
+
+.dpma-tpl-card__desc { font-size: 12px; line-height: 1.45; color: var(--dpma-admin-color-text-muted); margin-block-start: 6px; text-align: start; }
+
+.dpma-tpl-preview { margin-block-start: var(--dpma-admin-spacing-12); align-self: start; }
+
+/* ==========================================================================
+   Human-eye pass 2026-06-12 — settings field-spacing polish
+   ========================================================================== */
+
+/* Radio option groups in settings (version-history mode, PDF options, …) were
+   rendered as adjacent inline labels with no gap. Stack them onto their own
+   lines so adjacent options aren't cramped. */
+.dpma-settings-section .form-table td label:has( > input[type="radio"] ) {
+	display: block;
+	margin-block-end: 0.4rem;
+}
+
+/* Email tab: a touch more breathing room between the From-Name / From-Email
+   rows so the label of one field doesn't read as crowding the field above.
+   Side-by-side layout only: below 783px the labels stack over their inputs and the
+   stacked-label spacing above must stay, or the label drifts 32px from its field. */
+@media screen and (min-width: 783px) {
+
+	/* The labels are side by side only above the section's own stacking threshold
+	   (640px, see the stacked-label container query above). */
+	@container dpma-settings-section (width > 640px) {
+
+		.dpma-section--dpma-email-section .form-table > tbody > tr > th,
+		.dpma-section--dpma-email-section .form-table > tbody > tr > td {
+			padding-block: var(--dpma-admin-spacing-32);
+		}
+	}
+}
+
+/* Progressive-disclosure rows and sections (`.dpma-conditional`): settings-fields.js
+   hides them with the `hidden` attribute alone, so no rule here hides them (before it
+   runs, the server's `dpma-pre-collapsed` tag is hidden by the admin-core.css rule
+   under the disclosure marker). That only works while no author rule sets `display`
+   on a conditional element without `:not([hidden])` (an author display outranks the
+   UA [hidden] rule) -- the Features toggle-grid row above is written that way for
+   this reason. Keep any new structural `display` on a conditional row or section
+   behind `:not([hidden])`. A rule that styles the row must not exclude
+   `dpma-pre-collapsed`: the tag hides nothing without the marker, so the row would
+   lose its styling there. Hide the tag under the marker instead, as the Features
+   row does above. */
+
+/* Uninstall options grouped into labelled fieldsets (2026-06-12 human-eye pass). */
+
+/* Uninstall toggles render as standard settings-field rows (parity with
+   Pro's "Remove Pro data" row) — no bespoke fieldset styling needed. */
+
+/* Upgrade tab — Pro benefits rendered as a card grid rather than a plain
+   bulleted list (2026-06-12 human-eye pass). Copy unchanged; presentation only. */
+.dpma-upgrade-heading {
+	margin-block: var(--dpma-admin-spacing-20) var(--dpma-admin-spacing-4);
+	font-weight: 600;
+	font-size: 14px;
+}
+
+.dpma-upgrade-list {
+	list-style: none;
+	margin-block: var(--dpma-admin-spacing-12) var(--dpma-admin-spacing-24);
+	padding: 0;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+	gap: var(--dpma-admin-spacing-md);
+}
+
+.dpma-upgrade-list li {
+	margin: 0;
+	padding: var(--dpma-admin-spacing-md);
+	border: 1px solid var(--dpma-admin-color-border-subtle);
+	border-inline-start: 4px solid var(--dpma-admin-wp-blue);
+	border-radius: var(--dpma-admin-radius-lg);
+	background: var(--dpma-admin-color-bg);
+	line-height: 1.55;
+}
+
+.dpma-upgrade-list li strong {
+	display: block;
+	margin-block-end: 6px;
+	font-size: 14px;
+	color: var(--dpma-admin-wp-text-dark);
+}
+
+@media print {
+
+	.dpma-settings-wrap .submit {
+		display: none;
+	}
+}
+
+/* OOS-CSS-04 (routed to the PHP pass from /refactor css 2026-08-14, resolved
+   there as a coupled cross-domain touch). The version-approval guidance
+   notice indented its <ol> with an inline style attribute, which Stylelint
+   cannot see and which no theme or user stylesheet can override. The wrapper
+   already carried .dpma-approvals-guidance, so the rule has a home here.
+   Logical property, so it mirrors under [dir="rtl"]. */
+.dpma-approvals-guidance ol {
+	margin-inline-start: 1.5em;
+}
+
+/* The inline confirm prompt shown next to a settings action (settings-tabs.js).
+   Layout (inline-flex, centred, 8px start margin) comes from the shared
+   .dpma-inline-confirm rule in admin-core.css; only the tighter gap is local. */
+.dpma-settings-confirm {
+	gap: var(--dpma-admin-spacing-4);
+}
+
+/* Hub page picker (F-S22-02): the label and search box stack above the bounded select. */
+.dpma-page-picker__label {
+	display: block;
+	margin-block-end: var(--dpma-admin-spacing-4);
+}
+
+.dpma-page-picker__search {
+	display: block;
+	margin-block-end: 6px;
+}
+
+.dpma-page-picker__status {
+	margin-block-start: var(--dpma-admin-spacing-4);
+}

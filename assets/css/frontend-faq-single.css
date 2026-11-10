@@ -1,0 +1,68 @@
+/**
+ * Dpma - Frontend FAQ Page Styles
+ *
+ * A FAQ's own page only. Split from frontend-faq.css so the [dpma_faqs] list,
+ * which never renders a single FAQ, does not carry the card and breadcrumb rules
+ * (UXR-002). Registered after frontend-faq.css, which styles the answer, the
+ * source link and the feedback widget this page also prints.
+ *
+ * @package Dpma
+ */
+
+/* A FAQ's own page (Document_Template::render_faq_single()). The root is the
+   constrained child of the theme's post-content block, so it carries the
+   document's measure and centres itself; the breadcrumb is the document view's,
+   restated here because document.css does not load on a FAQ page. */
+.dpma-faq-single {
+    box-sizing: border-box;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding: var(--dpma-spacing-lg);
+    border: 1px solid var(--dpma-color-border);
+    border-radius: var(--dpma-radius);
+    background: var(--dpma-color-bg);
+    color: var(--dpma-color-text);
+}
+
+.dpma-faq-single .dpma-faq-question {
+    margin: 0 0 var(--dpma-spacing-md);
+    font-size: var(--dpma-font-size-xl);
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    color: var(--dpma-color-text);
+}
+
+.dpma-faq-single .dpma-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--dpma-spacing-sm);
+    margin-block-end: var(--dpma-spacing-lg);
+    font-size: var(--dpma-font-size-sm);
+    color: var(--dpma-color-text-muted);
+}
+
+.dpma-faq-single .dpma-breadcrumb a,
+.dpma-faq-single-back a {
+    --dpma-link-color: var(--dpma-color-primary-text);
+    color: var(--dpma-link-color);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
+.dpma-faq-single .dpma-breadcrumb a:hover,
+.dpma-faq-single-back a:hover {
+    text-decoration-thickness: 2px;
+}
+
+.dpma-faq-single .dpma-breadcrumb-current {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+    color: var(--dpma-color-text);
+}
+
+.dpma-faq-single-back {
+    margin: var(--dpma-spacing-lg) 0 0;
+    font-size: var(--dpma-font-size-sm);
+}

@@ -1,0 +1,315 @@
+/* ==========================================================================
+   Dpma — Admin Analytics page
+   --------------------------------------------------------------------------
+   Loaded only on dpma_page_dpma-analytics. Analytics filters,
+   cards, charts, stats grid.
+   Extracted from the monolithic assets/css/admin.css in the
+   2026-05-07 perf refactor (audit finding H-1). The original
+   bundle is no longer enqueued — Plugin::enqueue_admin_assets()
+   loads the per-context bundles conditionally per page hook.
+   ========================================================================== */
+
+/* ==========================================================================
+   Analytics Page
+   ========================================================================== */
+
+.dpma-analytics-filters {
+    margin-bottom: var(--dpma-admin-spacing-20);
+}
+
+.dpma-analytics-grid {
+
+    /* Chart series colours, read by assets/js/admin/analytics.js through
+       getComputedStyle (canvas pixels cannot use var(), but the computed value
+       of a custom property is already substituted, so a token that aliases
+       another resolves to its hex). Series 1 is the plugin's fixed-contrast
+       admin primary (#2271b1, the same blue as every other admin primary); 2
+       and 3 are darker than the old #46b450 / #f56e28 (2.66:1 and 2.94:1) so
+       lines, points and legend swatches clear the 3:1 non-text minimum on
+       white (WCAG 1.4.11): series 2 measures 4.51:1, series 3 4.76:1, series 1
+       5.17:1, and the three hues stay apart (blue / green / orange). A canvas
+       is not recoloured by forced-colors mode; each chart's "View as Table"
+       alternative covers that case. */
+    --dpma-admin-chart-series-1: var(--dpma-admin-color-primary-text);
+    --dpma-admin-chart-series-2: #008a20;
+    --dpma-admin-chart-series-3: #c74a00;
+
+    /* Area fill under each series line, the bar colours and the neutral
+       grid / bar-track tones, and the canvas text colours (axis and bar
+       labels, legend and value labels, the opaque plate a value label sits on
+       when it does not fit beside its bar). They are the same hues as the
+       series tokens above at the alpha the canvas draws them with, kept here
+       so the CSS file is the one owner of the chart palette. */
+    --dpma-admin-chart-series-1-fill: rgba(34, 113, 177, 0.12);
+    --dpma-admin-chart-series-2-fill: rgba(0, 138, 32, 0.1);
+    --dpma-admin-chart-series-3-fill: rgba(199, 74, 0, 0.1);
+    --dpma-admin-chart-bar-views: rgba(34, 113, 177, 0.8);
+    --dpma-admin-chart-bar-downloads: rgba(34, 113, 177, 0.75);
+    --dpma-admin-chart-grid: rgba(0, 0, 0, 0.08);
+    --dpma-admin-chart-track: rgba(0, 0, 0, 0.06);
+    --dpma-admin-chart-text: var(--dpma-admin-color-text-muted);
+    --dpma-admin-chart-text-strong: #333;
+    --dpma-admin-chart-plate: #023047;
+    --dpma-admin-chart-plate-text: #fff;
+
+    /* 6-column substrate: cards default to span 2 (3 across) but the
+       paired leaderboard + trend rows span 3 each (2 across, 50/50). */
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: var(--dpma-admin-spacing-20);
+    margin-bottom: var(--dpma-admin-spacing-20);
+}
+
+.dpma-analytics-grid > .dpma-analytics-card {
+    grid-column: span 2;
+}
+
+/* Span overrides must use the same `.dpma-analytics-grid >` prefix as the
+   default rule above, otherwise the single-class selectors (0,0,1,0) lose to
+   the default child selector (0,0,2,0) and every card collapses to span 2.
+   This previously left Top Searches cramped and broke the 50/50 leaderboard
+   pairing. */
+
+/* Top Searches is wide (query + three numeric columns need room) */
+.dpma-analytics-grid > .dpma-card-top {
+    grid-column: span 4;
+}
+
+/* Content Gaps has a 4-column table with a two-button Actions column; it needs
+   the full row so neither the query column nor the buttons get crushed. */
+.dpma-analytics-grid > .dpma-card-gaps {
+    grid-column: 1 / -1;
+}
+
+/* Pair leaderboards 50/50 with their matching trend chart */
+.dpma-analytics-grid > .dpma-card-views,
+.dpma-analytics-grid > .dpma-card-view-trend,
+.dpma-analytics-grid > .dpma-card-downloads,
+.dpma-analytics-grid > .dpma-card-download-trend {
+    grid-column: span 3;
+}
+
+.dpma-analytics-card {
+    padding: var(--dpma-admin-spacing-20);
+    background: var(--dpma-admin-color-bg);
+    border: 1px solid var(--dpma-admin-color-border);
+    border-radius: var(--dpma-admin-radius);
+    box-shadow: var(--dpma-admin-shadow);
+}
+
+.dpma-analytics-card h2 {
+    margin: 0 0 var(--dpma-admin-spacing-15);
+    padding-bottom: var(--dpma-admin-spacing-10);
+    border-bottom: 1px solid var(--dpma-admin-color-border-light);
+    font-size: 16px;
+}
+
+.dpma-analytics-card .description {
+    margin-bottom: var(--dpma-admin-spacing-15);
+    color: var(--dpma-admin-color-text-muted);
+    font-style: italic;
+}
+
+/* Shown by analytics.js in place of a chart that could not render. Muted text
+   on the alt surface measures 5.45:1 (>= 4.5:1); the dashed border is
+   decorative, so forced-colors below only has to keep the box visible. */
+.dpma-chart-fallback {
+    padding: 40px;
+    text-align: center;
+    background: var(--dpma-admin-color-bg-alt);
+    border: 1px dashed var(--dpma-admin-color-border);
+    border-radius: var(--dpma-admin-radius);
+}
+
+.dpma-chart-fallback p {
+    margin: 0;
+    color: var(--dpma-admin-color-text-muted);
+}
+
+/* Sized by the card the grid sits in, not the viewport: the Overview card is a
+   two-column span of the page grid, so its width has no fixed relation to the
+   viewport. Each box keeps at least 8.5rem (or the whole row when narrower)
+   and the boxes wrap 3 / 2+1 / 1 as the card allows. */
+.dpma-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    gap: var(--dpma-admin-spacing-15);
+}
+
+.dpma-stat {
+    min-width: 0;
+    text-align: center;
+
+    /* 14px + the 1px border below keeps the box the size it was. The border is
+       transparent in normal mode; forced colours replaces the tint fill with
+       Canvas but paints a transparent border in a system colour, so the box
+       edge survives without a per-class forced-colors branch. */
+    padding: 14px;
+    background: var(--dpma-admin-color-bg-alt);
+    border: 1px solid transparent;
+    border-radius: var(--dpma-admin-radius);
+}
+
+.dpma-stat-value {
+    display: block;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--dpma-admin-color-primary-text);
+    overflow-wrap: anywhere;
+}
+
+/* The "No searches yet" empty state is a sentence, not a figure. */
+.dpma-stat-value--empty {
+    font-size: 1rem;
+}
+
+.dpma-stat-label {
+    display: block;
+    margin-top: 5px;
+    font-size: 12px;
+    color: var(--dpma-admin-color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.dpma-col-number,
+.dpma-col-number-sm {
+    text-align: end;
+}
+
+/* Analytics table layout.
+   WordPress's `.fixed` list-table class forces `table-layout: fixed`, which
+   distributes columns evenly and collapses the label column to a single
+   character in cards with several numeric columns (Top Searches). Override
+   with `auto` layout and the classic "first column fills, data columns shrink
+   to content" pattern. Higher specificity (`table.wp-list-table`) is required
+   to beat core's `.wp-list-table.fixed`. */
+.dpma-analytics-card table.wp-list-table {
+    table-layout: auto;
+    width: 100%;
+}
+
+/* Data / action columns: shrink to their content, never wrap. */
+.dpma-analytics-card table.wp-list-table th,
+.dpma-analytics-card table.wp-list-table td {
+    width: 1%;
+    white-space: nowrap;
+}
+
+/* Label (first) column: take all remaining space, allowed to wrap. */
+.dpma-analytics-card table.wp-list-table th:first-child,
+.dpma-analytics-card table.wp-list-table td:first-child {
+    width: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* Content Gaps action buttons: a wrapper inside the cell (the cell itself stays
+   a table cell) keeps the two buttons on one line with a small gap so they
+   size the column instead of overlapping the cell to its left. */
+.dpma-gaps-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+/* Chart container. analytics.js sizes the canvas to this box in CSS px; the
+   canvas must never be wider than it, and `min-width: 0` stops a stale wide
+   canvas (before a resize redraw) from stretching its grid track. */
+.dpma-chart-container {
+    position: relative;
+    min-width: 0;
+    height: 300px;
+    margin: var(--dpma-admin-spacing-15) 0;
+}
+
+.dpma-chart-container canvas {
+    display: block;
+    max-width: 100%;
+
+    /* Overridden per draw by analytics.js (inline custom properties) to the
+       size the canvas was drawn at; auto until the first draw. */
+    --dpma-chart-w: auto;
+    --dpma-chart-h: auto;
+    width: var(--dpma-chart-w);
+    height: var(--dpma-chart-h);
+}
+
+
+/* ==========================================================================
+   Print Styles
+   ========================================================================== */
+
+/* The filter form is the only interactive chrome on this screen that is not
+   report content (there is no export button — the old .dpma-analytics-filter-bar
+   and .dpma-analytics-export-btn selectors matched no markup). */
+@media print {
+
+    .dpma-analytics-filters {
+        display: none;
+    }
+}
+
+/* ==========================================================================
+   C-10 — analytics-grid responsive overrides
+   ==========================================================================
+   Moved from admin-changelog.css (pre-1.0.0 cross-context leakage). These
+   target `.dpma-analytics-grid` selectors that belong on the
+   Analytics admin page only. */
+@media (max-width: 1200px) {
+
+    .dpma-analytics-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    /* At 4 columns: defaults span 2 (2 across); featured cards span the
+       full row instead. Searches by Role follows the Overview + Trend pair in
+       DOM order and the full-row Top Searches cannot start beside it, so it
+       takes the full row too rather than leaving half of row 2 empty. Not
+       `grid-auto-flow: dense`: that would split visual order from DOM and
+       focus order (WCAG 1.3.2). */
+    .dpma-analytics-grid > .dpma-analytics-card {
+        grid-column: span 2;
+    }
+
+    .dpma-analytics-grid > .dpma-card-role,
+    .dpma-analytics-grid > .dpma-card-top,
+    .dpma-analytics-grid > .dpma-card-failed,
+    .dpma-analytics-grid > .dpma-card-views,
+    .dpma-analytics-grid > .dpma-card-view-trend,
+    .dpma-analytics-grid > .dpma-card-downloads,
+    .dpma-analytics-grid > .dpma-card-download-trend {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Phone tier. Declared after the base rules and the 1200px tier it overrides:
+   the same-specificity selectors above would otherwise win by source order. */
+@media (max-width: 600px) {
+
+    /* `1fr` is `minmax(auto, 1fr)`: one wide child (a nowrap table, a stale
+       canvas) would stretch the single track past the phone viewport. A zero
+       minimum keeps the track at the available width (WCAG 1.4.10). Only the
+       phone tier changes; wider layouts keep content-sized tracks. */
+    .dpma-analytics-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dpma-analytics-grid > .dpma-analytics-card {
+        grid-column: 1 / -1;
+        min-width: 0;
+    }
+
+    .dpma-col-number {
+        min-width: 60px;
+    }
+}
+
+@media (forced-colors: active) {
+
+    /* The card's own 1px border is repainted in a system colour by forced
+       colours, so it needs no second frame here (and admin-core.css adds none). */
+    .dpma-chart-fallback {
+        border-color: CanvasText;
+    }
+}

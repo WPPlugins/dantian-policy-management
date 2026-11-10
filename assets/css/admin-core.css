@@ -1,0 +1,1455 @@
+/*
+ * Dpma scoped border-box reset — the canonical admin copy. The per-page admin
+ * bundles all depend on this shell and no longer carry their own.
+ * Plugin layouts use percent widths + their own padding throughout, and a theme
+ * or admin context without a global `*, *::before, *::after { box-sizing:
+ * border-box }` reset would let padding add to those percentages. Pinning
+ * border-box on every element with a plugin class (and every descendant and
+ * pseudo-element of one, whether `dpma-` is the first class or not) keeps our
+ * layouts self-contained without touching foreign markup. :where() holds the
+ * specificity at zero so any component rule can override it; pseudo-elements
+ * are not valid inside :where(), so ::before/::after sit outside it and take
+ * the same selector list (same form as frontend.css).
+ *
+ * All plugin elements use the `dpma-` class prefix.
+ *
+ * The roots are excluded (`:not(html, body)`): the plugin stamps `dpma-*` state
+ * classes on <html>/<body> (`dpma-modal-open`, `dpma-dark-mode-enabled`,
+ * `dpma-js`), and without the exclusion the self arm would reach the document
+ * roots. Guard: tools/css-reset-scope-guard.py.
+ *
+ * Descendants hang off one real class, `.dpma-admin-root`, on the outermost plugin
+ * element of each screen, meta box and modal (S2-01). A `*` behind an attribute
+ * test on `class` made every class write re-check that element's whole subtree.
+ * The class goes on a plugin element or an inner wrapper, never on a plain `.wrap`
+ * or a `.postbox`: those hold core markup that sits outside this reset. A plugin
+ * element with undecorated children outside a root falls back to `content-box`.
+ * The block editor's own sidebar, popover and modal resets cover its plugin panels.
+ */
+:where(:is([class^="dpma-"], [class*=" dpma-"]):not(html, body), .dpma-admin-root *),
+:where(:is([class^="dpma-"], [class*=" dpma-"]):not(html, body), .dpma-admin-root *)::before,
+:where(:is([class^="dpma-"], [class*=" dpma-"]):not(html, body), .dpma-admin-root *)::after {
+    box-sizing: border-box;
+}
+
+/* ==========================================================================
+   Dpma — Admin core (always-loaded shell)
+   --------------------------------------------------------------------------
+   Loaded on every Dpma admin page in the allowlist. Provides CSS
+   custom properties, badges, meta-field/forms-table base, responsive
+   helpers, and forced-colors fallback.
+   Extracted from the monolithic assets/css/admin.css in the
+   2026-05-07 perf refactor (audit finding H-1). The original
+   bundle is no longer enqueued — Plugin::enqueue_admin_assets()
+   loads the per-context bundles conditionally per page hook.
+   ========================================================================== */
+
+/* ==========================================================================
+   CSS Custom Properties (Admin)
+   ========================================================================== */
+
+:root {
+	/* Admin semantic colour tokens (OOS-CSS-05). Every value below was a hard-coded literal in a component rule; names come from the selector each one serves, not from its hex. */
+	--dpma-admin-color-success-text-deep: #0a3622; /* Deep green KPI/stat text on the success tint. */
+	--dpma-admin-color-success-border-deep: #0a3622; /* Matching border for the success KPI card. */
+	--dpma-admin-color-success-tint: #d1f0d1; /* Success KPI card fill. */
+	--dpma-admin-color-danger-text-deep: #58151c; /* Deep red KPI/stat text on the danger tint. */
+	--dpma-admin-color-danger-border-deep: #58151c; /* Matching border for the danger KPI card. */
+	--dpma-admin-color-info-text-deep: #0a3776; /* Deep blue KPI/stat text on the info tint. */
+	--dpma-admin-color-info-border-deep: #0a3776; /* Matching border for the info KPI card. */
+	--dpma-admin-color-info-tint: #e7f3ff; /* Info KPI card fill. */
+	--dpma-admin-color-success-border: #c3e6cb; /* Success boundary: pairs with --dpma-admin-color-success-bg (good confidence badge, success notices). */
+	--dpma-admin-confidence-ok-text: #856404; /* Confidence badge (ok) label. */
+	--dpma-admin-confidence-ok-border: #ffeeba; /* Confidence badge (ok) boundary. */
+	--dpma-admin-confidence-low-border: #f5c6cb; /* Confidence badge (low) boundary. */
+	--dpma-admin-confidence-neutral-bg: #eee; /* Confidence badge (neutral) fill. */
+	--dpma-admin-confidence-neutral-text: #333; /* Confidence badge (neutral) label. */
+	--dpma-admin-confidence-neutral-border: #ccc; /* Confidence badge (neutral) boundary. */
+	--dpma-admin-color-due-soon-text: #a8430a; /* Due-soon label (campaign + document due-soon tiers); about 5:1 on white. */
+	--dpma-admin-color-attention-tint: #fff8e5; /* Due-soon / pending-version attention panel fill. */
+	--dpma-admin-color-attention-accent: #ffb900; /* Due-soon accent rule. */
+	--dpma-admin-color-amber-accent: #dba617; /* Shared amber accent rule (also used by Pro). */
+	--dpma-admin-color-warning-text-deep: #826200; /* Deep amber body text on an attention tint. */
+	--dpma-admin-wp-border-soft: #ccd0d4; /* WP-core soft panel border. */
+	--dpma-admin-wp-border-control: #8c8f94; /* WP-core form-control border (>=3:1 non-text). */
+	--dpma-admin-color-danger-text-strong: #c0392b; /* Emphatic danger text (overdue, destructive links). */
+	--dpma-admin-color-danger-text-darkest: #8a1d1d; /* Darkest danger text — the remove-option link. */
+	--dpma-admin-color-success-text-alt: #2e7d32; /* Campaign "archived" green. */
+	--dpma-admin-color-text-body-alt: #444; /* Validation-summary body text. */
+	--dpma-admin-color-bg-plain: #f5f5f5; /* Plain neutral panel fill. */
+	--dpma-admin-color-badge-neutral-bg: #f0f0f0; /* Neutral badge fill. */
+	--dpma-admin-color-overlay: rgb( 0 0 0 / 50% ); /* Modal scrim. */
+	--dpma-admin-shadow-modal: rgb( 0 0 0 / 10% ); /* Modal panel elevation. */
+	--dpma-admin-shadow-float: rgb( 0 0 0 / 18% ); /* Floating panel elevation. */
+	--dpma-admin-shadow-float-tab: rgb( 0 0 0 / 12% ); /* Floating panel tab elevation. */
+
+	/* Stacking scale. #wpadminbar is z-index 99999: floating UI sits under it,
+       overlay and modal sit over it. Values name the numbers already in use. */
+	--dpma-admin-z-raised: 1;
+	--dpma-admin-z-floating: 9999;
+	--dpma-admin-z-overlay: 100000;
+	--dpma-admin-z-modal: 100100;
+
+	/* Floating suggestion panel and tab placement. */
+	--dpma-admin-float-offset-top: 120px; /* Clears the admin bar and the editor header. */
+	--dpma-admin-float-offset-edge: 16px; /* Gap between the panel and the screen edge. */
+
+	--dpma-admin-color-primary: var(--wp-admin-theme-color, #2271b1); /* Follows the user's admin colour scheme; fallback is the WP default blue (--dpma-admin-wp-blue). For fills and borders only: it has no contrast floor, so text and focus rings read --dpma-admin-color-primary-text. */
+	--dpma-admin-color-primary-text: var(--dpma-admin-wp-blue); /* The primary used AS TEXT and for focus rings: fixed, not scheme-following, so it holds 4.5:1 on white (5.17:1) and on the alt surface (4.81:1) under every admin colour scheme. */
+	--dpma-admin-color-success: #1e7e34;
+	--dpma-admin-color-success-bg: #d4edda;
+	--dpma-admin-color-warning-bg: #fff3cd;
+	--dpma-admin-color-danger: #dc3545;
+	--dpma-admin-color-danger-bg: #f8d7da;
+	--dpma-admin-color-text: #1e1e1e;
+	--dpma-admin-color-text-muted: #666;
+
+	/* Text ON a filled surface (button labels, badge text). Distinct from
+       --dpma-admin-color-bg despite sharing #fff today: one is "the surface",
+       the other is "what reads on top of a fill". Collapsing them is how a
+       later palette change silently recolours every badge label. */
+	--dpma-admin-color-text-inverse: #fff;
+	--dpma-admin-color-border: #ddd;
+	--dpma-admin-color-bg: #fff;
+	--dpma-admin-color-bg-alt: #f9f9f9;
+	--dpma-admin-color-border-light: #eee;
+	--dpma-admin-color-border-subtle: #e5e5e5; /* Hairline between border and border-light; the settings bundle aliases it. */
+	--dpma-admin-radius: 4px; /* Controls, fields, small panels. */
+	--dpma-admin-radius-lg: 8px; /* Cards, rows, modals and dialogs. */
+	--dpma-admin-radius-pill: 999px; /* Fully rounded badges and pills. */
+	--dpma-admin-shadow: 0 1px 3px rgb( 0 0 0 / 5% );
+
+	/* WP admin UI colours */
+	--dpma-admin-wp-blue: #2271b1;
+	--dpma-admin-wp-border: #dcdcde;
+	--dpma-admin-wp-border-faint: #f0f0f1; /* Faintest hairline: row and section dividers (a border, not the bg-medium surface). */
+	--dpma-admin-wp-red: #b32d2e; /* WP-core delete / destructive red: links, buttons, validation text. */
+	--dpma-admin-wp-red-hover: #a00; /* The same red on hover and focus. */
+
+	/* Heavier border step. Referenced by the Pro variant (ai-admin.css,
+       admin-pro.css), which loads alongside this stylesheet, but was never
+       declared in either plugin — so it could not be themed and only its
+       hard-coded fallback ever applied. Declared with its family here rather
+       than duplicated into Pro, which would fork the token. */
+	--dpma-admin-wp-border-strong: #c3c4c7;
+	--dpma-admin-wp-text-label: #646970;
+	--dpma-admin-wp-text-dark: #1d2327;
+	--dpma-admin-wp-text-faint: #50575e;
+	--dpma-admin-wp-bg-subtle: #fafafa;
+	--dpma-admin-wp-bg-highlight: #f0f6fc;
+	--dpma-admin-wp-bg-lighter: #f6f7f7;
+	--dpma-admin-wp-bg-medium: #f0f0f1;        /* WP secondary button / neutral tray */
+	--dpma-admin-wp-blue-hover: #135e96;       /* WP admin blue pressed/hover state */
+
+	/* Semantic status text colours (used by ack rates, suggestion badges) */
+	--dpma-admin-color-success-dark: #046b04;
+	--dpma-admin-color-warning-text: #6d5100;
+	--dpma-admin-color-danger-text: #721c24;
+	--dpma-admin-color-success-approved-text: #155724;
+
+	/* Changelog inline-edit row highlight */
+	--dpma-admin-changelog-editing-bg: #fffbcc;
+
+	/* Admin spacing steps, referenced from admin-acks.css (which depends on
+       this stylesheet) but never declared. Values are the fallbacks they were
+       already resolving to. */
+	--dpma-admin-spacing-4: 4px;
+	--dpma-admin-spacing-sm: 8px;
+	--dpma-admin-spacing-10: 10px;
+	--dpma-admin-spacing-12: 12px;
+	--dpma-admin-spacing-15: 15px;
+	--dpma-admin-spacing-md: 16px;
+	--dpma-admin-spacing-20: 20px;
+	--dpma-admin-spacing-24: 24px;
+	--dpma-admin-spacing-32: 32px;
+
+	/* Admin type scale, by ROLE. wp-admin's own text is 13px, so sizes are px (not
+	   rem): they track WordPress's scale, not the front-end's 16px root. Sheets map
+	   a literal size to the step that names its role; a size with no role (a
+	   one-off display numeral) stays a literal in its own rule.
+	   xs   12px  captions, badges, chips, table meta, helper text under a field.
+	   sm   13px  the wp-admin body / control size: default admin text, buttons, notes.
+	   base 14px  emphasised secondary text: inline help icons, lead-ins, short labels.
+	   md   15px  lead text and card sub-headings that sit between body and heading.
+	   lg   16px  section and panel headings.
+	   xl   20px  page and card titles (22-23px headline numerals stay literal). */
+	--dpma-admin-font-size-xs: 12px;
+	--dpma-admin-font-size-sm: 13px;
+	--dpma-admin-font-size-base: 14px;
+	--dpma-admin-font-size-md: 15px; /* REACHABLE: no Free rule in this sheet uses 15px; read by admin-settings.css's 15px headings and Pro's survey sheet (S2-12), which the guard cannot see across sheets until they are mapped. */
+	--dpma-admin-font-size-lg: 16px;
+	--dpma-admin-font-size-xl: 20px;
+
+	/* Overview page KPI colours */
+	--dpma-admin-overview-card-border: #c3c4c7;
+	--dpma-admin-overview-kpi-good: #1e7e34; /* AA (#00a32a was 3.34:1 — failed 4.5:1 on the "Sent"/feedback-stat text; #1e7e34 ≈5.1:1, large KPI headline still ≥3:1) (M2) */
+	--dpma-admin-overview-kpi-warn: #b45406;
+	--dpma-admin-overview-kpi-bad: #b32d2e;
+
+	/* The fourth member of the KPI family, which was referenced but never
+       declared — the only one of the four missing, so it alone could not be
+       themed or dark-mode-remapped. Declared at the value it was already
+       falling through to. */
+	--dpma-admin-overview-kpi-neutral: #646970;
+	--dpma-admin-overview-risk-bg: #fcf0f1;    /* Risk exposure / critical row tint */
+
+	/* Rollback diff backgrounds */
+	--dpma-admin-diff-ins-bg: #d4f8d4;
+	--dpma-admin-diff-del-bg: #f8d4d4;
+
+	/* Version-type badge magnitude colour. MAJOR is a change-magnitude
+       label, not an error/danger state, so it must not share
+       --dpma-admin-color-danger (reserved for overdue/rejected/error).
+       A dark neutral slate signals emphasis via weight, not hue. */
+	--dpma-admin-badge-major-bg: #37474f;
+}
+
+/* ==========================================================================
+   Responsive Breakpoint Scale (Admin Context)
+   --------------------------------------------------------------------------
+   600px  — Mobile (phones, small devices)
+   782px  — Tablet (WordPress admin standard)
+   1024px — Wide panels (suggestion compare)
+   1200px — Dashboard / analytics grid
+   ========================================================================== */
+
+/* ==========================================================================
+   Settings Page
+   ========================================================================== */
+
+.dpma-meta-field {
+    margin-bottom: 15px;
+}
+
+.dpma-meta-field label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+.dpma-meta-field .description {
+    margin-top: 5px;
+    color: var(--dpma-admin-color-text-muted);
+    font-style: italic;
+}
+
+/* Warning TEXT, so it takes the danger TEXT step: the danger fill (#dc3545) is
+   4.53:1 on white and ~4.3:1 on the #f9f9f9 meta-box ground. The text step is
+   about 10:1. tools/css-token-pairing-guard.py check D keeps a fill out of `color`. */
+.dpma-description-warning {
+    margin-top: 8px;
+    color: var(--dpma-admin-color-danger-text);
+}
+
+.dpma-form-top-gap {
+    margin-top: 0.75rem;
+}
+
+.dpma-form-flex-end {
+    display: flex;
+    align-items: flex-end;
+    gap: 1rem;
+}
+
+.dpma-form-flex-wrap-end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+}
+
+.dpma-button-fullwidth-center {
+    width: 100%;
+    text-align: center;
+}
+
+.dpma-td-empty-state {
+    padding: 40px 20px;
+    color: var(--dpma-admin-color-text-muted);
+    text-align: center;
+}
+
+.dpma-hidden {
+    display: none;
+}
+
+/* Collapsed only when scripts run: WordPress admin swaps `no-js` for `js` on
+   <body> inline before first paint, so a row tagged for collapse is hidden
+   there with no flash and stays visible, and usable, without JavaScript. The
+   body prefix also lifts it above single-class display rules (flex rows). */
+body.js .dpma-js-collapsed {
+    display: none;
+}
+
+/* Collapsed from the first frame, shown again if the owning module failed. The
+   server tags a block `dpma-pre-collapsed` when it will start collapsed; the
+   admin disclosure marker (assets/js/admin/disclosure-marker.js, inlined in
+   <head>) sets the html class before first paint and withdraws it unless the
+   module marked the screen ready, so there is no flash and a failed module
+   leaves the block visible. The module removes the class from the block as it
+   takes over (it then owns the state through `hidden`). Without the marker on
+   the screen, or without JavaScript, the class hides nothing. The html prefix
+   lifts it above single-class display rules. */
+html.dpma-admin-disclosure-js .dpma-pre-collapsed {
+    display: none;
+}
+
+.dpma-notice-inline-gap {
+    margin: 12px 0;
+}
+
+.dpma-button-top-gap {
+    margin-top: 6px;
+}
+
+.dpma-form-inline-block {
+    display: inline-block;
+}
+
+.dpma-form-inline-block-gap {
+    display: inline-block;
+    margin-inline-end: 8px;
+}
+
+.dpma-hash-code {
+    font-size: var(--dpma-admin-font-size-xs);
+    cursor: help;
+}
+
+.dpma-legacy-note {
+    color: var(--dpma-admin-wp-text-label);
+    font-size: var(--dpma-admin-font-size-xs);
+    font-style: italic;
+}
+
+.dpma-owner-attest-note {
+    width: 100%;
+    font-size: var(--dpma-admin-font-size-xs);
+}
+
+.dpma-user-list-search-input {
+    width: 100%;
+    max-width: 420px;
+}
+
+.dpma-user-list-search-results {
+    margin-top: 6px;
+}
+
+.dpma-user-list-action-col {
+    width: 80px;
+}
+
+.dpma-meta-field fieldset {
+    margin: 0;
+    padding: 10px;
+    border: 1px solid var(--dpma-admin-color-border);
+    border-radius: 4px;
+    background: var(--dpma-admin-color-bg-alt);
+}
+
+.dpma-meta-field fieldset label {
+    font-weight: 400;
+    display: block;
+    margin-block-end: 6px;
+}
+
+.dpma-meta-field fieldset label:last-of-type {
+    margin-block-end: 0;
+}
+
+/*
+ * Core taxonomy checklist (Document Type / Category metaboxes rendered via
+ * wp_terms_checklist()). WordPress stacks these <li> items with no gap, which
+ * reads as "bunched up" in the narrow side column. Give them the same breathing
+ * room as the plugin's own fieldset checkboxes above. Scoped to .categorydiv so
+ * it only affects checklist metaboxes, and admin-core.css only loads on plugin
+ * screens + the document editor.
+ */
+.categorydiv .categorychecklist > li {
+    margin-block-end: 6px;
+}
+
+.categorydiv .categorychecklist > li:last-child {
+    margin-block-end: 0;
+}
+
+/*
+ * Block-editor Document Type panel (assets/js/admin/document-type-panel.js
+ * renders .dpma-document-type-list with one WP CheckboxControl per term).
+ * Core stacks the rows flush; add the same breathing room as the classic
+ * checklist above. Plugin-owned class, so safe to style directly.
+ */
+.dpma-document-type-list .components-checkbox-control:not( :last-child ) {
+    margin-block-end: 6px;
+}
+
+/*
+ * Child document types sit indented under their parent, matching the classic
+ * checklist's nested lists. The group wrapper is emitted only for a term that
+ * has children, so a flat taxonomy renders exactly as before.
+ */
+.dpma-document-type-list__children {
+    margin-inline-start: 18px;
+}
+
+.dpma-document-type-list__children:not( :last-child ) {
+    margin-block-end: 6px;
+}
+
+/* FAQ Meta Boxes */
+.dpma-faq-settings-field .description,
+.dpma-source-field .description {
+    margin-top: 5px;
+    font-size: var(--dpma-admin-font-size-sm);
+    color: var(--dpma-admin-color-text-muted);
+}
+
+.dpma-faq-settings-field,
+.dpma-source-field {
+    margin-bottom: 15px;
+}
+
+.dpma-faq-settings-field label {
+    display: block;
+}
+
+.dpma-source-field label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.dpma-source-field select {
+    width: 100%;
+}
+
+.dpma-source-link {
+    display: inline-block;
+    margin-top: 5px;
+}
+
+/* FAQ feedback admin stats and table helpers (replaces inline style attrs). */
+.dpma-feedback-stat--helpful {
+    color: var(--dpma-admin-overview-kpi-good);
+}
+
+.dpma-feedback-stat--not-helpful {
+    color: var(--dpma-admin-overview-kpi-bad);
+}
+
+.dpma-feedback-stat--comments {
+    color: var(--dpma-admin-wp-blue);
+}
+
+.dpma-feedback-summary-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--dpma-admin-spacing-sm) var(--dpma-admin-spacing-24);
+    margin-bottom: var(--dpma-admin-spacing-md);
+    padding: 12px 16px;
+    background: var(--dpma-admin-color-bg-alt);
+    border: 1px solid var(--dpma-admin-color-border-subtle);
+    border-radius: var(--dpma-admin-radius);
+}
+
+.dpma-feedback-empty {
+    color: var(--dpma-admin-wp-text-label);
+    font-style: italic;
+}
+
+.dpma-feedback-table {
+    margin-top: 0;
+}
+
+.dpma-feedback-date {
+    white-space: nowrap;
+}
+
+/* Single canonical badge base for version-history and compliance badges. The
+   base is a complete, readable pair on its own (#1e1e1e on #f0f0f0 = 14.6:1),
+   so a bare .dpma-badge is never white-on-white. Every modifier below sets BOTH
+   members of its pair. */
+.dpma-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    font-size: var(--dpma-admin-font-size-xs);
+    font-weight: 500;
+    background: var(--dpma-admin-color-badge-neutral-bg);
+    color: var(--dpma-admin-color-text);
+    white-space: nowrap;
+    border-radius: var(--dpma-admin-radius);
+}
+
+/* Declared after the base .dpma-badge: equal specificity, so source order is
+   what lets the compact padding win. */
+.dpma-badge-compact {
+    padding: 2px 8px;
+    font-size: var(--dpma-admin-font-size-xs);
+}
+
+.dpma-badge-major {
+
+    /* Non-red emphasis — MAJOR is a magnitude label, not a danger state.
+       See --dpma-admin-badge-major-bg definition above (F-RED-SEMANTIC). */
+    background: var(--dpma-admin-badge-major-bg);
+    color: var(--dpma-admin-color-text-inverse);
+}
+
+/* Pinned to the WP blue, not the scheme-following primary: #fff on #2271b1 = 5.17:1
+   on every admin colour scheme (the scheme fill measured 2.86:1 on Sunrise). */
+.dpma-badge-minor {
+    background: var(--dpma-admin-wp-blue);
+    color: var(--dpma-admin-color-text-inverse);
+}
+
+.dpma-badge-patch {
+    background: var(--dpma-admin-color-success);
+    color: var(--dpma-admin-color-text-inverse);
+}
+
+/* "Delegated by …" badge in the Acknowledgements log. Pinned to the WP blue
+   rather than the scheme-following primary so the ratio holds on every admin
+   colour scheme: #fff on #2271b1 = 5.17:1. */
+.dpma-badge--delegated {
+    background: var(--dpma-admin-wp-blue);
+    color: var(--dpma-admin-color-text-inverse);
+    margin-block-start: 4px;
+}
+
+/* ==========================================================================
+   Scrollable table region (XD-php-024)
+   --------------------------------------------------------------------------
+   Wide admin data tables are wrapped in
+   <div class="dpma-table-scroll" tabindex="0" role="region" aria-label="…">
+   so a narrow screen scrolls the WRAPPER, not the page, and a keyboard user can
+   focus it and scroll with the arrow keys (WCAG 2.1.1; axe
+   scrollable-region-focusable). The region needs a name, so every wrapper
+   carries an aria-label; the table inside keeps its own caption/headers.
+   ========================================================================== */
+
+.dpma-table-scroll {
+    max-inline-size: 100%;
+    overflow-x: auto;
+}
+
+.dpma-table-scroll:focus-visible {
+    outline: 2px solid var(--dpma-admin-color-primary-text);
+    outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+
+    /* The accent colour is replaced in forced-colors mode; a system-colour
+       outline keeps the focus indicator visible. */
+    .dpma-table-scroll:focus-visible {
+        outline: 2px solid Highlight;
+    }
+}
+
+/* Shared hook for any other capped, scrolling text region: emit it as
+   <div class="dpma-scroll-region …" tabindex="0" role="region" aria-label="…">.
+   It carries only the keyboard focus ring (+ the forced-colors counterpart);
+   the cap and overflow belong to the component's own class.
+   .dpma-table-scroll keeps its own pinned rules above until it adopts this
+   class and drops them. */
+.dpma-scroll-region:focus-visible {
+    outline: 2px solid var(--dpma-admin-color-primary-text);
+    outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+
+    .dpma-scroll-region:focus-visible {
+        outline-color: Highlight;
+    }
+}
+
+/* ==========================================================================
+   Responsive Adjustments
+   ========================================================================== */
+
+@media (max-width: 600px) {
+
+    /* Ensure form inputs don't overflow. The per-page responsive overrides
+       (analytics grid, changelog columns, modal width) live in the bundle that
+       owns the rule they override: this shell loads first, so an override kept
+       here would lose to the base rule it targets. */
+    .dpma-meta-field input[type="text"],
+    .dpma-meta-field textarea {
+        max-width: 100%;
+    }
+}
+
+/* The wrapper is the one scroller: every plugin table that can overflow sits in
+   a focusable .dpma-table-scroll region. A table that also turned itself into a
+   scroll container (display: block; overflow-x: auto) would be a second,
+   unfocusable one inside it, so this keeps the table a table. */
+.dpma-table-scroll > table {
+    display: table;
+    overflow: visible;
+}
+
+/* ==========================================================================
+   Accessibility
+   ========================================================================== */
+
+/* Focus visible for keyboard navigation */
+.dpma-modal-close:focus-visible,
+.dpma-view-pending:focus-visible,
+.dpma-send-reminder:focus-visible,
+.dpma-edit-entry:focus-visible,
+.dpma-delete-entry:focus-visible,
+.dpma-save-entry:focus-visible,
+.dpma-cancel-entry:focus-visible {
+    outline: 2px solid var(--dpma-admin-color-primary-text);
+    outline-offset: 2px;
+}
+
+/* Shared inline confirm prompt (assets/js/shared/row-list.js inlineConfirm):
+   <span.dpma-inline-confirm role=group> > message span + confirm and cancel
+   buttons. Sits after its trigger, so it takes the same 8px inline gap as the
+   other inline controls and wraps under the message at narrow widths. Button
+   focus rings come from the WP .button classes the primitive applies. */
+.dpma-inline-confirm {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    max-inline-size: 100%;
+    margin-inline-start: 8px;
+}
+
+.dpma-inline-confirm__message {
+    font-weight: 600;
+    color: var(--dpma-admin-color-text);
+}
+
+/* A prompt with a multi-line field (the required delegation reason) stacks:
+   the label, the textarea and its error each take a full line, and the
+   buttons wrap beneath them. The error is shown and hidden through the hidden
+   property; no display is set here, so the UA [hidden] rule still applies. */
+.dpma-inline-confirm--stacked {
+    display: flex;
+}
+
+.dpma-inline-confirm--stacked > :is(
+    .dpma-inline-confirm__message,
+    .dpma-inline-confirm__field-label,
+    .dpma-inline-confirm__field,
+    .dpma-inline-confirm__error
+) {
+    flex-basis: 100%;
+}
+
+.dpma-inline-confirm__error {
+    color: var(--dpma-admin-color-danger-text-strong);
+}
+
+/* Version-approval notice built by assets/js/admin/version-approval.js. The
+   approve/reject prompt is the shared .dpma-inline-confirm above. The notice
+   compound beats core's .notice / .notice.inline margins without !important. */
+.notice.inline.dpma-version-approval__notice {
+    margin: 8px 0;
+}
+
+/* Layout of the dialog built by confirm-reason-dialog.js. */
+.dpma-confirm-reason-dialog__heading {
+    margin-block-start: 0;
+}
+
+.dpma-confirm-reason-dialog__input {
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.dpma-confirm-reason-dialog__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-block-start: 1em;
+}
+
+/* Validation message in the reject/approve reason dialog
+   (assets/js/admin/confirm-reason-dialog.js; role=alert, shown on demand).
+   #c0392b on white measures 5.44:1. The leading bar draws in currentColor, so
+   the message is not carried by hue alone and survives forced colours. */
+.dpma-confirm-reason-error {
+    margin: 4px 0 0;
+    padding-inline-start: 8px;
+    border-inline-start: 3px solid currentcolor;
+    color: var(--dpma-admin-color-danger-text-strong);
+    font-weight: 600;
+}
+
+@media (forced-colors: active) {
+
+    .dpma-confirm-reason-error {
+        color: CanvasText;
+    }
+}
+
+/* ==========================================================================
+   Compliance status bands (FREE-L16)
+   --------------------------------------------------------------------------
+   One vocabulary for every compliance figure, emitted by Dpma\Compliance_Rate
+   (thresholds 90/70, judged on counts): ✓ complete (everyone acknowledged),
+   no glyph on target (90–<100: green, but people are still outstanding),
+   ▲ below target, ! well below target, and a muted dash for no data. The
+   colour is paired with the glyph and with screen-reader words, so the band is
+   never carried by colour alone (WCAG 1.4.1). The `/ ""` alt-text form keeps
+   each glyph out of the accessible name; the plain declaration before it is the
+   fallback for engines without alt support.
+   ========================================================================== */
+
+.dpma-rate-band {
+    font-weight: 600;
+}
+
+.dpma-rate-band--complete,
+.dpma-rate-band--good {
+    color: var(--dpma-admin-overview-kpi-good);
+}
+
+.dpma-rate-band--warn {
+    color: var(--dpma-admin-overview-kpi-warn);
+}
+
+.dpma-rate-band--bad {
+    color: var(--dpma-admin-overview-kpi-bad);
+}
+
+.dpma-rate-band--none {
+    color: var(--dpma-admin-overview-kpi-neutral);
+}
+
+.dpma-rate-band::before {
+    font-weight: 700;
+    margin-inline-end: 0.3em;
+}
+
+.dpma-rate-band--complete::before {
+    content: '✓';
+    content: '✓' / "";
+}
+
+.dpma-rate-band--warn::before {
+    content: '▲';
+    content: '▲' / "";
+}
+
+.dpma-rate-band--bad::before {
+    content: '!';
+    content: '!' / "";
+}
+
+/* The tinted pill form (Acknowledgements table, the Overview headline status). */
+.dpma-rate-chip {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: var(--dpma-admin-radius);
+    font-size: var(--dpma-admin-font-size-sm);
+    line-height: 1.4;
+}
+
+.dpma-rate-chip.dpma-rate-band--complete,
+.dpma-rate-chip.dpma-rate-band--good {
+    background: var(--dpma-admin-color-success-bg);
+    color: var(--dpma-admin-color-success-dark);
+}
+
+.dpma-rate-chip.dpma-rate-band--warn {
+    background: var(--dpma-admin-color-warning-bg);
+    color: var(--dpma-admin-color-warning-text);
+}
+
+.dpma-rate-chip.dpma-rate-band--bad {
+    background: var(--dpma-admin-color-danger-bg);
+    color: var(--dpma-admin-color-danger-text);
+}
+
+.dpma-rate-chip.dpma-rate-band--none {
+    background: var(--dpma-admin-wp-bg-medium);
+    color: var(--dpma-admin-wp-text-dark);
+}
+
+@media (forced-colors: active) {
+
+    /* The palette is replaced: the glyph and the words carry the band, the
+       outline keeps the pill's boundary. */
+    .dpma-rate-band {
+        color: CanvasText;
+    }
+
+    .dpma-rate-chip {
+        outline: 1px solid CanvasText;
+    }
+}
+
+/* ==========================================================================
+   Windows High Contrast Mode (forced-colors)
+   ========================================================================== */
+
+@media (forced-colors: active) {
+
+    /* Version type badges, suggestion status badges, the delegated-by badge and
+       the base badge. Outline only: the user's forced palette replaces the author
+       fills (no forced-color-adjust opt-out), so the meaning rides on the label
+       text and the status glyphs, and the outline keeps the pill's boundary. */
+    .dpma-badge,
+    .dpma-badge-major,
+    .dpma-badge-minor,
+    .dpma-badge-patch,
+    .dpma-status-pending,
+    .dpma-status-approved,
+    .dpma-status-rejected,
+    .dpma-badge--delegated {
+        outline: 1px solid ButtonText;
+    }
+}
+
+/* Admin role-named components and token-backed utilities. Formerly the
+   generated .dpma-inline-NNN layer; every class below is named for what it is
+   or for the one thing it does, so a reader can tell without the emitting
+   template open. Utilities are .dpma-u-* and take their spacing from the
+   --dpma-admin-spacing-* scale. */
+
+/* Confidence badge (file import) — base + per-confidence colour modifiers.
+   Replaces a corrupt auto-generated rule (deep audit F1, 2026-06-02). */
+.dpma-confidence-badge { padding: 2px 7px; border-radius: 3px; font-size: var(--dpma-admin-font-size-xs); font-weight: 600; }
+
+.dpma-confidence-badge--good { background: var(--dpma-admin-color-success-bg); color: var(--dpma-admin-color-success-approved-text); border: 1px solid var(--dpma-admin-color-success-border); }
+
+.dpma-confidence-badge--ok { background: var(--dpma-admin-color-warning-bg); color: var(--dpma-admin-confidence-ok-text); border: 1px solid var(--dpma-admin-confidence-ok-border); }
+
+.dpma-confidence-badge--low { background: var(--dpma-admin-color-danger-bg); color: var(--dpma-admin-color-danger-text); border: 1px solid var(--dpma-admin-confidence-low-border); }
+
+.dpma-confidence-badge--neutral { background: var(--dpma-admin-confidence-neutral-bg); color: var(--dpma-admin-confidence-neutral-text); border: 1px solid var(--dpma-admin-confidence-neutral-border); }
+
+/* Due-date urgency (compliance overview) — restores the ≤14-day cue lost by the
+   NWA-10 sweep (deep audit F2, 2026-06-02). #a8430a meets WCAG AA (~5:1 on white);
+   the original #d35400 failed AA for normal-size text. */
+.dpma-due-soon { color: var(--dpma-admin-color-due-soon-text); font-weight: 600; }
+
+/* Hue and weight alone must not carry the due-soon tier (WCAG 1.4.1), and the
+   sibling overdue tier appends "(overdue)" text. A leading warning glyph is the
+   non-hue cue; the empty alt text keeps it out of the accessible name. */
+.dpma-due-soon::before,
+.dpma-campaign-due-soon::before {
+    content: "\26A0\FE0E\00A0";
+    content: "\26A0\FE0E\00A0" / "";
+}
+
+.dpma-attention-callout { background: var(--dpma-admin-color-attention-tint); border-inline-start: 4px solid var(--dpma-admin-color-attention-accent); padding: 8px; margin: 0 0 12px 0; }
+
+/* The suggested-content pane in the moderation meta box: capped because it holds
+   an arbitrary-length sanitised post body. Emitted with tabindex="0" role="region"
+   and a name, and carries .dpma-scroll-region for the keyboard focus ring. */
+.dpma-suggested-content { background: var(--dpma-admin-color-bg); border: 1px solid var(--dpma-admin-color-border); border-top: 0; padding: 10px; max-block-size: 300px; overflow-y: auto; font-size: var(--dpma-admin-font-size-sm); }
+
+.dpma-suggestion-summary { cursor: pointer; font-weight: 700; padding: 8px; background: var(--dpma-admin-color-bg-plain); border: 1px solid var(--dpma-admin-color-border); }
+
+.dpma-report-panel { background: var(--dpma-admin-color-bg); padding: 20px; border: 1px solid var(--dpma-admin-wp-border-soft); }
+
+.dpma-report-state--done { color: var(--dpma-admin-color-success-text-deep); font-weight: 600; }
+
+.dpma-report-state--pending { color: var(--dpma-admin-color-danger-text-deep); font-weight: 600; }
+
+.dpma-outstanding-count { color: var(--dpma-admin-overview-kpi-bad); font-weight: 600; }
+
+.dpma-overdue { color: var(--dpma-admin-color-danger-text-strong); font-weight: 600; }
+
+/* FILL-AS-ICON: the aria-hidden "yes" dashicon glyph, judged at 3:1 (1.4.11), not text; the success fill is 5.1:1 on white. */
+.dpma-icon-yes { color: var(--dpma-admin-color-success); }
+
+/* The "No" dash is the only visible "No" signal in the document-types table, so it
+   takes the label grey (5.5:1 on white), not a disabled-state grey (#dcdcde was 1.37:1). */
+.dpma-icon-no { color: var(--dpma-admin-wp-text-label); }
+
+.dpma-table-toggle-summary { cursor: pointer; font-weight: 500; }
+
+.dpma-color-field { display: flex; align-items: center; gap: 10px; }
+
+.dpma-color-input { width: 50px; height: 36px; padding: 2px; border: 1px solid var(--dpma-admin-wp-border-control); border-radius: 4px; cursor: pointer; }
+
+.dpma-analytics-filter-form { display: flex; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
+
+.dpma-choice-label { display: block; margin-bottom: 6px; }
+
+.dpma-upsell-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+
+.dpma-help-icon { font-size: var(--dpma-admin-font-size-base); color: var(--dpma-admin-wp-text-label); vertical-align: text-top; cursor: help; }
+
+.dpma-notice-flush-start { margin-inline-start: 0; margin-bottom: 1em; }
+
+.dpma-user-lists-actions { padding: 12px 24px 0; }
+
+.dpma-user-lists-empty { padding: 12px 24px; }
+
+.dpma-user-lists-wrap { padding: 16px 24px 4px; }
+
+.dpma-disc-list { margin-block: 8px 0; margin-inline: 24px 0; list-style: disc; }
+
+/* Import / export tool panels: a padded panel holding side-by-side step columns. */
+.dpma-tool-panel { padding: 24px; }
+
+.dpma-tool-columns { display: flex; flex-wrap: wrap; gap: 2rem; }
+
+.dpma-tool-column { flex: 1; min-width: min(280px, 100%); }
+
+/* The Maintenance tab's purge row (select + checkbox + button) must wrap at 320px; the
+   Tools screen does not load admin-settings.css, where the same rule lives for Settings. */
+.dpma-tool-column .dpma-form-flex-end { flex-wrap: wrap; }
+
+/* Meta-fields table: rebalanced for 5 columns (Field|Roles|PDF|KnowledgeHub|DocHub).
+   Wrapper gets overflow-x so it scrolls rather than breaking the page layout. */
+.dpma-meta-fields-wrap { overflow-x: auto; }
+
+.dpma-meta-col-field { width: 22%; min-width: 140px; }
+
+.dpma-meta-col-roles { width: 48%; min-width: 180px; }
+
+.dpma-meta-col-toggle { width: 10%; min-width: 90px; }
+
+/* Centre the toggle-column headers so the title + "All" control line up
+   directly above the centred body checkboxes. Specificity (0,2,2) beats WP
+   core's `.widefat thead th { text-align: left }` (0,2,1), which would
+   otherwise leave the header left-aligned while the rows stayed centred. */
+.dpma-meta-fields-table thead th.dpma-meta-col-toggle { text-align: center; }
+
+/* Utilities. Spacing is named for the step it applies (px at the default root
+   size) and reads --dpma-admin-spacing-*. */
+.dpma-u-block { display: block; }
+
+.dpma-u-text-center { text-align: center; }
+
+.dpma-u-text-muted { color: var(--dpma-admin-color-text-muted); }
+
+.dpma-u-text-muted-sm { color: var(--dpma-admin-color-text-muted); font-size: var(--dpma-admin-font-size-xs); }
+
+.dpma-u-semibold { font-weight: 600; }
+
+.dpma-u-va-middle { vertical-align: middle; }
+
+.dpma-u-va-text-bottom { vertical-align: text-bottom; }
+
+.dpma-u-w-30 { width: 30px; }
+
+.dpma-u-w-110 { width: 110px; }
+
+.dpma-u-w-120 { width: 120px; }
+
+.dpma-u-w-140 { width: 140px; }
+
+.dpma-u-w-full { width: 100%; }
+
+.dpma-u-m-0 { margin: 0; }
+
+.dpma-u-mt-0 { margin-top: 0; }
+
+.dpma-u-mt-8 { margin-top: var(--dpma-admin-spacing-sm); }
+
+.dpma-u-mt-10 { margin-top: var(--dpma-admin-spacing-10); }
+
+.dpma-u-mt-12 { margin-top: var(--dpma-admin-spacing-12); }
+
+.dpma-u-mt-15 { margin-top: var(--dpma-admin-spacing-15); }
+
+.dpma-u-mt-16 { margin-top: var(--dpma-admin-spacing-md); }
+
+.dpma-u-mt-20 { margin-top: var(--dpma-admin-spacing-20); }
+
+.dpma-u-mt-32 { margin-top: var(--dpma-admin-spacing-32); }
+
+.dpma-u-mt-half-em { margin-top: 0.5em; }
+
+.dpma-u-mb-8 { margin-bottom: var(--dpma-admin-spacing-sm); }
+
+.dpma-u-mb-10 { margin-bottom: var(--dpma-admin-spacing-10); }
+
+.dpma-u-mb-12 { margin-bottom: var(--dpma-admin-spacing-12); }
+
+.dpma-u-mb-15 { margin-bottom: var(--dpma-admin-spacing-15); }
+
+.dpma-u-mb-16 { margin-bottom: var(--dpma-admin-spacing-md); }
+
+.dpma-u-ms-4 { margin-inline-start: var(--dpma-admin-spacing-4); }
+
+.dpma-u-ms-10 { margin-inline-start: var(--dpma-admin-spacing-10); }
+
+.dpma-u-ms-24 { margin-inline-start: var(--dpma-admin-spacing-24); }
+
+.dpma-u-flush-mb-12 { margin: 0 0 var(--dpma-admin-spacing-12); }
+
+.dpma-u-flush-mb-16 { margin: 0 0 var(--dpma-admin-spacing-md); }
+
+.dpma-u-my-12 { margin: var(--dpma-admin-spacing-12) 0; }
+
+.dpma-u-my-24 { margin: var(--dpma-admin-spacing-24) 0; }
+
+.dpma-u-my-32 { margin: var(--dpma-admin-spacing-32) 0; }
+
+/* End admin role-named components and utilities */
+
+/* =========================================================================
+   Suggestion moderation — apply buttons and overwrite warning
+   (the floating panel on the document edit screen is in admin-document-edit.css)
+   ========================================================================= */
+
+/* Icon + label aligned on one line for the apply/edit buttons. */
+.dpma-btn-icon {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.dpma-btn-icon .dashicons {
+	line-height: 1;
+}
+
+.dpma-apply-form .dpma-btn-icon {
+	margin-inline-end: 8px;
+	margin-block-start: 4px;
+}
+
+/* Overwrite warning above the Apply As-Is button. */
+.dpma-apply-warning {
+	background: var(--dpma-admin-color-warning-bg);
+	border-inline-start: 4px solid var(--dpma-admin-color-warning-text);
+	border-radius: 2px;
+	padding: 10px 14px;
+	margin: 0 0 14px;
+}
+
+.dpma-apply-warning p {
+	margin: 0;
+	color: var(--dpma-admin-color-warning-text);
+}
+
+.dpma-apply-warning .dashicons {
+	color: var(--dpma-admin-color-warning-text);
+	vertical-align: text-bottom;
+	margin-inline-end: 4px;
+}
+
+.dpma-apply-confirm {
+	display: block;
+	margin: 8px 0 12px;
+	font-weight: 600;
+}
+
+.dpma-apply-confirm input {
+	margin-inline-end: 6px;
+}
+
+.dpma-versioning-off-note {
+	margin: 0 0 12px;
+}
+
+/* ==========================================================================
+   Print
+   ==========================================================================
+   This bundle is the always-loaded admin shell, so it is the only place a
+   print rule reaches EVERY plugin admin screen at once — including the ones
+   whose own stylesheet has a print block that does not cover shared chrome
+   (admin-acks.css defines .dpma-modal but the @media print rule in its "Print
+   Styles" section suppresses only shortcut cards, tab nav, filters and bulk
+   actions).
+
+   .dpma-modal is a position: fixed overlay that sits above page content, so
+   printing a screen while one is open puts its full-viewport rgb(0 0 0 / 50%)
+   scrim (at --dpma-admin-z-overlay, 100000) on the paper. The document edit
+   screen's floating suggestion panel does the same, and its own print rule
+   lives with it in admin-document-edit.css.
+
+   Deliberately NOT suppressed: WordPress core's own admin chrome (.notice,
+   #adminmenu, #wpadminbar). Reaching outside the dpma- namespace is exactly
+   the wp-admin leakage this codebase has kept itself clean of, and core's
+   print behaviour is core's to own.
+
+   No !important: this block sits after the rules that set display, at equal
+   specificity, so source order decides; .dpma-modal declares
+   no display of its own (only [hidden]), and nothing sets display inline. A
+   later bundle that gives .dpma-modal a display at higher specificity would
+   defeat the hide. */
+@media print {
+
+	.dpma-modal {
+		display: none;
+	}
+
+	/* The band tint is information, not decoration: browsers strip backgrounds
+	   when printing, so keep the fill and give the rate pill a border that
+	   survives a "no background graphics" print too. The chip has no screen
+	   border, so this block's position after the chip rules is not load-bearing. */
+	.dpma-rate-chip {
+		border: 1px solid currentcolor;
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+	}
+
+	/* The shell's capped or scrolling containers print in full instead of
+	   being cut at the page edge. Declared earlier in this file at equal
+	   specificity, so this later block wins by order. */
+	.dpma-table-scroll,
+	.dpma-suggested-content {
+		overflow: visible;
+		max-block-size: none;
+	}
+}
+
+/* ==========================================================================
+   Metabox, versioning, campaign and attestation utilities
+   ==========================================================================
+   Formerly the generated .dpma-inline-x10NN block. That layer was emitted by
+   a per-template de-inlining pass into BOTH this bundle and frontend.css,
+   because the templates it walked spanned admin and frontend. The names were
+   opaque, so later hardening passes fixed whichever copy the auditor was
+   looking at with no signal that a twin existed — and eight rules had already
+   drifted apart by the time it was measured.
+
+   Every rule below is emitted only on admin screens, so it lives only here.
+   Declarations are byte-identical to the block they replace; only the
+   selector names changed. tools/css-duplicate-class-guard.py fails the build
+   if any dpma- class is ever declared in two Free bundles again.
+   ========================================================================== */
+
+.dpma-meta-field-inline-group {
+	display: flex;
+	gap: 1.5rem;
+	flex-wrap: wrap;
+}
+.dpma-version-info-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 1.5rem;
+	margin-bottom: 1rem;
+	padding: 12px 15px;
+	background: var(--dpma-admin-wp-bg-lighter);
+	border-inline-start: 4px solid var(--dpma-admin-wp-blue);
+	border-radius: 2px;
+}
+.dpma-version-current-number {
+	font-size: 1.2em;
+	font-weight: 600;
+	color: var(--dpma-admin-wp-text-dark);
+}
+/* The wrap is shown and hidden through its hidden property (admin.js), which the
+   UA stylesheet honours as long as no rule here sets display on it. */
+.dpma-version-preview-number {
+	font-size: 1.2em;
+	font-weight: 600;
+
+	/* Version text, so the success TEXT step (the fill is 4.18:1 on a tinted ground). */
+	color: var(--dpma-admin-color-success-approved-text);
+}
+.dpma-changelog-add-heading {
+	margin-top: 0;
+}
+.dpma-changelog-add-hint {
+	margin-bottom: 1rem;
+}
+.dpma-pending-version-box {
+	background: var(--dpma-admin-color-attention-tint);
+	border-inline-start: 4px solid var(--dpma-admin-color-amber-accent);
+	padding: 12px 15px;
+	margin: 12px 0;
+	border-radius: 2px;
+}
+.dpma-pending-version-title {
+	margin: 0 0 8px;
+	color: var(--dpma-admin-color-warning-text-deep);
+}
+.dpma-pending-version-text {
+	margin: 0 0 8px;
+}
+.dpma-pending-version-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--dpma-admin-spacing-sm);
+	margin-top: var(--dpma-admin-spacing-sm);
+}
+
+/* Row-action forms in the Pending Approvals queue. Approve/Reject are POST
+   submits (a state change must not sit on GET), and a <form> is block-level by
+   default, so the two controls would stack instead of sitting inline with the
+   Preview link. */
+.dpma-pending-action-form {
+	display: inline;
+}
+.dpma-rollback-section-divider {
+	margin-top: 20px;
+	padding-top: 15px;
+	border-top: 1px solid var(--dpma-admin-color-border);
+}
+.dpma-diff-mode-row {
+	margin: 10px 0;
+}
+.dpma-diff-mode-label {
+	font-weight: 600;
+	margin-inline-end: 8px;
+}
+.dpma-version-history-table {
+	margin-top: 10px;
+}
+.dpma-hash-info-icon {
+	font-size: var(--dpma-admin-font-size-base);
+	color: var(--dpma-admin-wp-text-label);
+	vertical-align: text-top;
+}
+.dpma-meta-description-muted {
+	color: var(--dpma-admin-color-text-muted);
+}
+.dpma-validation-summary {
+	margin: 4px 0 0;
+}
+.dpma-validation-list {
+	margin-block: 4px 0;
+	margin-inline: 16px 0;
+	list-style: disc;
+	font-size: var(--dpma-admin-font-size-xs);
+	color: var(--dpma-admin-color-text-body-alt);
+}
+.dpma-validation-hint {
+	margin-top: 6px;
+}
+.dpma-campaign-due-overdue {
+	color: var(--dpma-admin-color-danger-text-strong);
+	font-weight: 600;
+}
+/* was #d35400 (4.15:1, fails WCAG AA); the due-soon token is ≈5:1 on white. Deep-audit CSS-F9. */
+.dpma-campaign-due-soon {
+	color: var(--dpma-admin-color-due-soon-text);
+	font-weight: 600;
+}
+/* FREE-5: #888 (~3.5:1) → muted token (AA-passing) */
+.dpma-campaign-status-archived {
+	color: var(--dpma-admin-color-text-muted);
+	font-style: italic;
+}
+.dpma-campaign-status-active {
+	color: var(--dpma-admin-color-success-text-alt);
+	font-weight: 600;
+}
+.dpma-user-list-search-row {
+	margin-bottom: 12px;
+}
+.dpma-attest-note-label {
+	display: block;
+	font-weight: 600;
+	margin-bottom: 4px;
+}
+.dpma-attest-section {
+	border-top: 1px solid var(--dpma-admin-wp-border);
+	margin-top: 14px;
+	padding-top: 10px;
+}
+.dpma-attest-text {
+	margin: 0 0 6px;
+}
+.dpma-attest-meta {
+	margin: 0 0 6px;
+	font-size: var(--dpma-admin-font-size-xs);
+	color: var(--dpma-admin-wp-text-faint);
+}
+.dpma-field-note {
+	margin-top: 8px;
+}
+.dpma-attest-status {
+	margin-inline-start: 8px;
+	font-size: var(--dpma-admin-font-size-xs);
+}
+.dpma-attest-footnote {
+	margin-top: 8px;
+	font-size: var(--dpma-admin-font-size-xs);
+	color: var(--dpma-admin-wp-text-label);
+	font-style: italic;
+}
+
+/* User List edit screen — live search results. Two-class selectors out-rank
+   core's .button and .description rules; the divider is decorative (the
+   rows are separated by spacing too), so it needs no contrast duty. */
+.dpma-user-list-results {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.dpma-user-list-results li {
+	padding: 4px 0;
+	border-block-end: 1px solid var(--dpma-admin-color-border-light);
+}
+
+.dpma-user-list-results .button {
+	margin-inline-end: 8px;
+}
+
+.dpma-user-list-search-results .dpma-user-list-search-error {
+	color: var(--dpma-admin-color-danger-text);
+}
+
+/* ==========================================================================
+   Busy / unavailable buttons
+   --------------------------------------------------------------------------
+   A button whose request is in flight (or whose action is already done) is
+   marked `aria-disabled="true"`, not `disabled`: the native attribute makes the
+   browser blur a focused button and focus falls to <body>, so a keyboard user
+   loses their place. WP core only dims `:disabled` / `.disabled`, so the same
+   look is given here for the ARIA state. The state itself is carried by the
+   attribute (announced by assistive tech), not by the colour; the not-allowed
+   cursor and the reduced contrast are the sighted cue.
+
+   Scoped to plugin-owned buttons: the button, or a container around it, carries
+   a `dpma-` id or class, so a third-party `.button[aria-disabled]` on a shared
+   screen keeps its own look. `:where()` adds no specificity. The class arms
+   exclude `html` and `body`, which carry `dpma-*` state classes (e.g.
+   `dpma-modal-open`) and would otherwise match every button in wp-admin.
+   ========================================================================== */
+.wp-core-ui .button:where([id^="dpma-"], [id^="dpma-"] *, [id^="dpma_"] *, [class*="dpma-"]:not(html, body), .dpma-admin-root *)[aria-disabled="true"],
+.wp-core-ui .button:where([id^="dpma-"], [id^="dpma-"] *, [id^="dpma_"] *, [class*="dpma-"]:not(html, body), .dpma-admin-root *)[aria-disabled="true"]:hover,
+.wp-core-ui .button-primary:where([id^="dpma-"], [id^="dpma-"] *, [id^="dpma_"] *, [class*="dpma-"]:not(html, body), .dpma-admin-root *)[aria-disabled="true"],
+.wp-core-ui .button-primary:where([id^="dpma-"], [id^="dpma-"] *, [id^="dpma_"] *, [class*="dpma-"]:not(html, body), .dpma-admin-root *)[aria-disabled="true"]:hover {
+	border-color: var(--dpma-admin-wp-border);
+	background: var(--dpma-admin-wp-bg-lighter);
+	color: var(--dpma-admin-wp-text-label);
+	cursor: not-allowed;
+}
+
+/* The busy button keeps keyboard focus (see above), so it must keep a visible
+   focus indicator. The rule above no longer cancels core's focus `box-shadow`, and
+   this outline is the explicit backstop (core draws its ring as a box-shadow over
+   a transparent outline, which forced-colours mode removes). The look is muted through colour, not element opacity, so the ring stays at full
+   strength (>= 3:1 against the page). */
+.wp-core-ui .button:where([id^="dpma-"], [id^="dpma-"] *, [id^="dpma_"] *, [class*="dpma-"]:not(html, body), .dpma-admin-root *)[aria-disabled="true"]:focus-visible,
+.wp-core-ui .button-primary:where([id^="dpma-"], [id^="dpma-"] *, [id^="dpma_"] *, [class*="dpma-"]:not(html, body), .dpma-admin-root *)[aria-disabled="true"]:focus-visible {
+	outline: 2px solid var(--dpma-admin-color-primary-text);
+	outline-offset: 2px;
+}
+
+/* Forced colours replace the fill and border with ButtonFace / ButtonText, which
+   erases the muted look; native `:disabled` buttons get GrayText there, so the
+   ARIA-busy ones do too. The focus ring takes the system Highlight colour. */
+@media (forced-colors: active) {
+	.wp-core-ui .button:where([id^="dpma-"], [id^="dpma-"] *, [id^="dpma_"] *, [class*="dpma-"]:not(html, body), .dpma-admin-root *)[aria-disabled="true"],
+	.wp-core-ui .button-primary:where([id^="dpma-"], [id^="dpma-"] *, [id^="dpma_"] *, [class*="dpma-"]:not(html, body), .dpma-admin-root *)[aria-disabled="true"] {
+		color: GrayText;
+		border-color: GrayText;
+	}
+
+	.wp-core-ui .button:where([id^="dpma-"], [id^="dpma-"] *, [id^="dpma_"] *, [class*="dpma-"]:not(html, body), .dpma-admin-root *)[aria-disabled="true"]:focus-visible,
+	.wp-core-ui .button-primary:where([id^="dpma-"], [id^="dpma-"] *, [id^="dpma_"] *, [class*="dpma-"]:not(html, body), .dpma-admin-root *)[aria-disabled="true"]:focus-visible {
+		outline-color: Highlight;
+	}
+}
+
+/* Core's `.wp-core-ui .button { display: inline-block }` is an author rule, so it
+   beats the UA `[hidden]` rule and a hidden button would still show. */
+.wp-core-ui .button[hidden] {
+	display: none;
+}
+
+/* ==========================================================================
+   Background job progress region (D-4 job runner)
+   --------------------------------------------------------------------------
+   One rule set for every async export/import region in both plugins
+   (`<div class="dpma-job" data-dpma-job-region hidden>`: a <progress>, a
+   role="status" line, a role="alert" error, Cancel and a download link).
+   The failure message must not read as one more status line, so it gets a
+   notice-error treatment with a glyph and a border, not colour alone.
+   ========================================================================== */
+
+/* Spacing at zero specificity, so a page's own margin utility still wins. */
+:where([data-dpma-job-region]) {
+	margin-block: var(--dpma-admin-spacing-md);
+}
+
+/* Layout only while shown: a display value would otherwise defeat `hidden`. */
+[data-dpma-job-region]:not([hidden]) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--dpma-admin-spacing-sm) var(--dpma-admin-spacing-md);
+	max-inline-size: 40rem;
+}
+
+[data-dpma-job-region] progress {
+	flex: 1 1 100%;
+	inline-size: 100%;
+	block-size: 1rem;
+	accent-color: var(--dpma-admin-color-primary);
+}
+
+[data-dpma-job-region] [role="status"] {
+	flex: 1 1 12rem;
+	margin: 0;
+	color: var(--dpma-admin-color-text);
+}
+
+[data-dpma-job-region] [role="alert"] {
+	display: flex;
+	flex: 1 1 100%;
+	gap: 0.5em;
+	align-items: flex-start;
+	margin: 0;
+	padding: 8px 12px;
+	border: 1px solid var(--dpma-admin-color-danger);
+	border-inline-start-width: 4px;
+	background: var(--dpma-admin-color-danger-bg);
+	color: var(--dpma-admin-color-danger-text);
+	font-weight: 600;
+}
+
+/* Non-colour cue: the dashicons warning glyph (a private-use character, so
+   screen readers skip it; the message itself is announced by role="alert"). */
+[data-dpma-job-region] [role="alert"]::before {
+	content: "\f534";
+	flex: none;
+	font-family: dashicons, sans-serif;
+	font-size: var(--dpma-admin-font-size-xl);
+	font-weight: 400;
+	line-height: 1;
+}
+
+/* The runner moves focus to the error when a job fails. */
+[data-dpma-job-region] [role="alert"]:focus-visible {
+	outline: 2px solid var(--dpma-admin-color-primary-text);
+	outline-offset: 2px;
+}
+
+/* Last, so it beats the display values above (and WP's `.button`, which
+   would otherwise defeat the UA `hidden` rule): the error, Cancel and the
+   download link stay hidden until the runner shows them. */
+[data-dpma-job-region] .button[hidden],
+[data-dpma-job-region] [hidden] {
+	display: none;
+}
+
+@media (max-width: 480px) {
+
+	[data-dpma-job-region] .button {
+		flex: 1 1 100%;
+		text-align: center;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	/* Some engines animate the bar's fill; progress is announced as text. */
+	[data-dpma-job-region] progress {
+		animation: none;
+		transition: none;
+	}
+}
+
+@media (forced-colors: active) {
+
+	/* The tint is dropped; the border and the glyph still mark the error. */
+	[data-dpma-job-region] [role="alert"] {
+		border-color: CanvasText;
+	}
+
+	[data-dpma-job-region] progress {
+		outline: 1px solid CanvasText;
+	}
+}

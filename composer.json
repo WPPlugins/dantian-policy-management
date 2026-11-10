@@ -1,0 +1,44 @@
+{
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "ext-mbstring": "*"
+    },
+    "replace": {
+        "symfony/polyfill-mbstring": "*"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.1",
+        "szepeviktor/phpstan-wordpress": "^2.0",
+        "squizlabs/php_codesniffer": "^3.13.6",
+        "wp-coding-standards/wpcs": "^3.4.1",
+        "dealerdirect/phpcodesniffer-composer-installer": "^1.2",
+        "phpunit/phpunit": "^10.5",
+        "brain/monkey": "^2.6",
+        "yoast/phpunit-polyfills": "^2.0",
+        "erusev/parsedown": "^1.7",
+        "dompdf/dompdf": "^3.1.6",
+        "smalot/pdfparser": "^2.13.1"
+    },
+    "extra": {
+        "strauss": {
+            "target_directory": "vendor-prefixed",
+            "namespace_prefix": "Dpma\\Vendor\\",
+            "classmap_prefix": "Dpma_Vendor_",
+            "constant_prefix": "DPMA_VENDOR_",
+            "packages": [
+                "dompdf/dompdf",
+                "smalot/pdfparser"
+            ],
+            "update_call_sites": false,
+            "delete_vendor_packages": false,
+            "delete_vendor_files": false,
+            "include_modified_date": false,
+            "include_author": false
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": false
+        }
+    }
+}

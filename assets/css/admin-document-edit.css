@@ -1,0 +1,416 @@
+/* ==========================================================================
+   Dpma — Admin document edit screen
+   --------------------------------------------------------------------------
+   Loaded only on the document edit screen (post.php / post-new.php for the
+   document CPT), after the always-loaded shell, admin-core.css, whose custom
+   properties and tokens it builds on. Plugin::enqueue_admin_assets() gates it.
+
+   Everything here is rendered only on that screen: the Governance,
+   Acknowledgement and Version sidebar panels of the block editor, the quiz option
+   rows of the classic Acknowledgement metabox, the Document Settings metabox
+   divider, and the floating suggestion panel (mounted only when the document
+   carries a pending suggestion). Moved out of admin-core.css (audit 2026-11-04,
+   S2-03) so the other plugin admin screens no longer parse them; each family was
+   traced to its emitter before it moved, and the @media copies of a moved rule
+   moved with it so source order is unchanged.
+   ========================================================================== */
+
+/* Metabox option-row and question-summary components (ack quiz editor). */
+
+.dpma-option-row {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin-bottom: 4px;
+}
+
+/* Collapsed slots use the hidden property (meta-fields.js); the row's own
+   display would otherwise outrank the UA [hidden] rule. */
+.dpma-option-row[hidden],
+button[data-add-option][hidden] {
+	display: none;
+}
+.dpma-option-row input[type="radio"],
+.dpma-option-row input[type="checkbox"] {
+	flex-shrink: 0;
+	margin: 0;
+}
+
+.dpma-option-row .dpma-option-text {
+	flex: 1;
+	min-width: 0;
+}
+
+/* Destructive control: 32px square target (WCAG 2.5.8 floor is 24px). The grid
+   display is scoped to :not([hidden]) so the hidden attribute still hides it. */
+.dpma-option-remove:not([hidden]) {
+	display: inline-grid;
+}
+.dpma-option-remove {
+	flex-shrink: 0;
+	place-items: center;
+	min-inline-size: 32px;
+	min-block-size: 32px;
+	color: var(--dpma-admin-overview-kpi-bad);
+	font-size: var(--dpma-admin-font-size-lg);
+	line-height: 1;
+	padding: 0 4px;
+	text-decoration: none;
+}
+
+.dpma-option-remove:hover {
+	color: var(--dpma-admin-color-danger-text-darkest);
+}
+
+.dpma-question-summary {
+	list-style: none;
+	cursor: pointer;
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	padding: 6px 0;
+}
+
+.dpma-question-summary::-webkit-details-marker {
+	display: none;
+}
+
+.dpma-question-preview {
+	flex: 1;
+	font-size: var(--dpma-admin-font-size-sm);
+	color: var(--dpma-admin-wp-text-label);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+details[data-question-row] summary .dpma-question-preview {
+	max-width: 400px;
+}
+
+details[data-question-row] .dpma-comprehension-question__body {
+	margin-top: 8px;
+}
+
+/* End metabox option-row and question-summary components */
+
+/* Floating, collapsible suggestion panel on the document edit screen. */
+.dpma-suggestion-metabox-hoisted {
+	display: none;
+}
+
+/* The panel and its tab set `display` below, which would otherwise override the
+   `hidden` attribute (same specificity, later source order). Keep `[hidden]`
+   authoritative so JS toggling `.hidden` actually hides them. */
+.dpma-suggestion-float[hidden],
+.dpma-suggestion-float__tab[hidden] {
+	display: none;
+}
+
+.dpma-suggestion-float {
+	position: fixed;
+	inset-block-start: var(--dpma-admin-float-offset-top);
+	inset-inline-end: var(--dpma-admin-float-offset-edge);
+	z-index: var(--dpma-admin-z-floating);
+	inline-size: 340px;
+	max-inline-size: calc( 100vw - 2 * var(--dpma-admin-float-offset-edge) );
+	max-block-size: calc( 100vh - var(--dpma-admin-float-offset-top) - 40px );
+	max-block-size: calc( 100dvh - var(--dpma-admin-float-offset-top) - 40px );
+	display: flex;
+	flex-direction: column;
+	background: var(--dpma-admin-color-bg);
+	border: 1px solid var(--dpma-admin-color-border);
+	border-radius: var(--dpma-admin-radius);
+	box-shadow: 0 4px 16px var(--dpma-admin-shadow-float);
+}
+
+.dpma-suggestion-float__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 8px 10px;
+	background: var(--dpma-admin-color-attention-tint);
+	border-block-end: 1px solid var(--dpma-admin-color-border);
+	border-start-start-radius: var(--dpma-admin-radius);
+	border-start-end-radius: var(--dpma-admin-radius);
+}
+
+.dpma-suggestion-float__title {
+	font-weight: 700;
+	font-size: var(--dpma-admin-font-size-sm);
+}
+
+.dpma-suggestion-float__toggle,
+.dpma-suggestion-float__tab {
+	cursor: pointer;
+	background: none;
+	border: 0;
+	padding: 4px;
+	color: var(--dpma-admin-color-text);
+}
+
+.dpma-suggestion-float__toggle:focus-visible,
+.dpma-suggestion-float__tab:focus-visible {
+	outline: 2px solid var(--dpma-admin-color-primary-text);
+	outline-offset: 2px;
+}
+
+.dpma-suggestion-float__body {
+	padding: 10px 12px;
+	overflow-y: auto;
+}
+
+/* Collapsed tab pinned to the screen edge. */
+.dpma-suggestion-float__tab {
+	position: fixed;
+	inset-block-start: var(--dpma-admin-float-offset-top);
+	inset-inline-end: 0;
+	z-index: var(--dpma-admin-z-floating);
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 8px 12px;
+	background: var(--dpma-admin-color-attention-tint);
+	border: 1px solid var(--dpma-admin-color-border);
+	border-inline-end: 0;
+	border-start-start-radius: var(--dpma-admin-radius);
+	border-end-start-radius: var(--dpma-admin-radius);
+	box-shadow: 0 2px 8px var(--dpma-admin-shadow-float-tab);
+	font-weight: 600;
+}
+
+/* The tab is pinned to the inline-end screen edge, so its shadow must fall
+   toward inline-start (away from the edge) in both directions. */
+.dpma-suggestion-float__tab:dir(ltr) {
+	box-shadow: -2px 2px 8px var(--dpma-admin-shadow-float-tab);
+}
+
+.dpma-suggestion-float__tab:dir(rtl) {
+	box-shadow: 2px 2px 8px var(--dpma-admin-shadow-float-tab);
+}
+
+@media ( max-width: 782px ) {
+
+	.dpma-suggestion-float {
+		inset-inline: 8px;
+		inline-size: auto;
+	}
+}
+
+@media ( forced-colors: active ) {
+
+	.dpma-suggestion-float,
+	.dpma-suggestion-float__tab {
+		border: 1px solid CanvasText;
+	}
+}
+
+.dpma-question-body-box {
+	border: 1px solid var(--dpma-admin-wp-border-strong);
+	padding: 12px;
+	margin-bottom: 10px;
+	border-radius: 4px;
+	background: var(--dpma-admin-color-bg);
+}
+.dpma-question-summary-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 8px;
+}
+.dpma-question-remove-btn {
+	color: var(--dpma-admin-overview-kpi-bad);
+}
+.dpma-question-option-label {
+	display: block;
+	margin-bottom: 6px;
+}
+
+/* Residual inline-style extractions (PHP audit F6-16). Three style=""
+   attributes the de-inlining pass missed — two of them inside a nested render
+   helper it appears not to have walked, and one on an element that already
+   carried an extracted class. The divider takes --dpma-admin-wp-border rather
+   than its literal #e0e0e0: it is a decorative hairline with no contrast duty,
+   and #dcdcde is both the closest existing token and the WP-standard border,
+   so this puts it inside the token system rather than one shade outside it. */
+.dpma-metabox-divider {
+	margin: 12px 0;
+	border: none;
+	border-top: 1px solid var(--dpma-admin-wp-border);
+}
+
+.dpma-question-summary-row--tight {
+	margin-bottom: 4px;
+}
+
+.dpma-question-type-label {
+	font-size: var(--dpma-admin-font-size-xs);
+	margin-inline-end: 8px;
+}
+
+/* ==========================================================================
+   Block editor sidebar panels
+   --------------------------------------------------------------------------
+   The Acknowledgement, Governance, Document Type and Version panels render
+   into the block editor's sidebar (not an iframe), so this stylesheet reaches
+   them on the document edit screen. They used to set every colour as a React
+   inline style, which no admin colour scheme, forced-colors rule or contrast
+   token could see. Subtle text uses --dpma-admin-wp-text-label: 5.5:1 on
+   white and 5.2:1 on the attention tint (the old #757575 was 4.6:1 on white
+   and 4.36:1 on the tint).
+   ========================================================================== */
+
+.dpma-ack-dash__heading {
+	margin: 14px 0 2px;
+	font-size: var(--dpma-admin-font-size-xs);
+	font-weight: 600;
+	line-height: inherit;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--dpma-admin-wp-text-label);
+}
+
+.dpma-ack-dash__line,
+.dpma-version-approval-panel__line,
+.dpma-version-panel__line,
+.dpma-pending-block__status {
+	margin: 2px 0;
+	font-size: var(--dpma-admin-font-size-sm);
+}
+
+.dpma-ack-dash__subtle,
+.dpma-ack-dash__note,
+.dpma-version-approval-panel__subtle,
+.dpma-governance__subtle,
+.dpma-version-panel__subtle {
+	margin: 2px 0;
+	font-size: var(--dpma-admin-font-size-xs);
+	color: var(--dpma-admin-wp-text-label);
+}
+
+.dpma-ack-dash__warning,
+.dpma-governance__warning {
+	margin: 4px 0;
+	font-size: var(--dpma-admin-font-size-sm);
+	color: var(--dpma-admin-color-danger-text);
+}
+
+/* Version panel schedule notices (role="status"): a caution style, with a
+   non-colour cue (inline-start bar) so the state is not carried by colour alone.
+   The conflict modifier is the real failure (the update did not go live). */
+.dpma-version-panel__warning {
+	margin: 4px 0;
+	padding-inline-start: 8px;
+	border-inline-start: 3px solid currentcolor;
+	font-size: var(--dpma-admin-font-size-sm);
+	color: var(--dpma-admin-color-warning-text);
+}
+
+.dpma-version-panel__warning--conflict {
+	color: var(--dpma-admin-color-danger-text);
+}
+
+.dpma-ack-dash__fieldset {
+	margin: 4px 0 2px;
+	padding: 0;
+	border: 0;
+}
+
+.dpma-ack-dash__legend {
+	margin-block-end: 2px;
+	padding: 0;
+	font-size: var(--dpma-admin-font-size-xs);
+	color: var(--dpma-admin-color-text);
+}
+
+.dpma-ack-dash__edit {
+	margin-block-start: 6px;
+}
+
+.dpma-governance__field {
+	margin-block-end: 16px;
+}
+
+.dpma-governance__fieldset {
+	margin: 0 0 16px;
+	padding: 0;
+	border: 0;
+}
+
+.dpma-governance__legend {
+	margin-block-end: 8px;
+	padding: 0;
+	font-size: var(--dpma-admin-font-size-xs);
+	font-weight: 500;
+	text-transform: uppercase;
+	color: var(--dpma-admin-color-text);
+}
+
+.dpma-governance__effective {
+	margin-block-start: 6px;
+}
+
+/* Two-class selector so it out-ranks core's p.description size and colour. */
+.dpma-document-type-panel .dpma-document-type-panel__help {
+	margin-block-start: 12px;
+	font-size: var(--dpma-admin-font-size-xs);
+	color: var(--dpma-admin-wp-text-label);
+}
+
+.dpma-version-panel__history {
+	margin-block-start: 6px;
+}
+
+/* The pending-approval block reuses the attention-tint family of the metabox
+   pending box. Its subtle line (.dpma-version-panel__subtle) sits on this
+   tint, so the label token's 5.2:1 is the figure that matters. */
+.dpma-pending-block {
+	margin: 0 0 12px;
+	padding: 8px 12px;
+	border-inline-start: 4px solid var(--dpma-admin-color-amber-accent);
+	background: var(--dpma-admin-color-attention-tint);
+}
+
+.dpma-pending-block__actions,
+.dpma-pending-decision__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-block-start: 8px;
+}
+
+.dpma-pending-decision__actions {
+	justify-content: flex-end;
+}
+
+.dpma-pending-decision__error {
+	color: var(--dpma-admin-color-danger-text);
+}
+
+@media (forced-colors: active) {
+
+	/* The tint is dropped in forced-colors; the accent rule alone marks the
+	   pending state, so it must not fall back to a hidden border colour. */
+	.dpma-pending-block {
+		border-inline-start-color: CanvasText;
+	}
+}
+
+/* Print: the floating panel and its tab are position: fixed overlays, so printing
+   the edit screen with one open would put them on the paper. This block follows
+   the rules that set their display (equal specificity, source order decides), and
+   the panel body prints in full instead of being cut at its capped height. */
+@media print {
+
+	.dpma-suggestion-float,
+	.dpma-suggestion-float__tab {
+		display: none;
+	}
+
+	.dpma-suggestion-float__body {
+		overflow: visible;
+		max-block-size: none;
+	}
+}

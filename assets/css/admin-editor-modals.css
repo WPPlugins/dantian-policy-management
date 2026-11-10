@@ -1,0 +1,133 @@
+/**
+ * Block-editor modals (FREE-L11): the Acknowledgement content & quiz modal
+ * (ack-content-modal.js) and the Version history modal (version-panel.js).
+ *
+ * Both are @wordpress/components Modals; these rules only lay out their
+ * bodies. The Version history body is the server-rendered fragment of the
+ * classic Version & Changelog box, styled by admin-changelog.css and
+ * admin-rollback.css (loaded on every document edit screen).
+ */
+
+/* ---------------------------------------------------------------------- */
+/* Acknowledgement content & quiz                                          */
+/* ---------------------------------------------------------------------- */
+
+.dpma-ack-modal {
+	width: min(56rem, calc(100vw - 2rem));
+}
+
+.dpma-ack-modal__field,
+.dpma-ack-modal__quiz {
+	margin-bottom: 1.5rem;
+}
+
+.dpma-ack-modal__label {
+	display: block;
+	margin-bottom: 0.5rem;
+	font-weight: 600;
+}
+
+.dpma-ack-modal__intro-text {
+	box-sizing: border-box;
+	width: 100%;
+}
+
+.dpma-ack-modal__help {
+	margin: 0.5rem 0 0;
+	color: var(--dpma-admin-wp-text-faint);
+	font-size: 12px;
+}
+
+.dpma-ack-modal__heading {
+	margin: 0 0 0.5rem;
+	font-size: 1rem;
+}
+
+.dpma-ack-modal__quiz-config {
+	margin-top: 1rem;
+}
+
+.dpma-ack-modal__inline {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+	margin-bottom: 1rem;
+}
+
+.dpma-ack-modal__inline > * {
+	flex: 1 1 14rem;
+}
+
+.dpma-ack-modal__question {
+	margin: 0 0 1rem;
+	padding: 1rem;
+	border: 1px solid var(--dpma-admin-wp-border-strong);
+	border-radius: 2px;
+}
+
+.dpma-ack-modal__question-legend {
+	padding: 0 0.25rem;
+	font-weight: 600;
+}
+
+.dpma-ack-modal__question > * + * {
+	margin-top: 0.75rem;
+}
+
+.dpma-ack-modal__option {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin-bottom: 0.5rem;
+}
+
+/* The marker keeps its size; the text field may shrink below the input's
+   intrinsic width so a 320px fieldset never overflows (classic twin:
+   .dpma-option-row in admin-document-edit.css). */
+.dpma-ack-modal__correct {
+	flex-shrink: 0;
+	margin: 0;
+}
+
+.dpma-ack-modal__option-text {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+}
+
+.dpma-ack-modal__question-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+.dpma-ack-modal__incomplete {
+	margin: 0.5rem 0 0;
+	color: var(--dpma-admin-color-danger-text);
+}
+
+.dpma-ack-modal__actions {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: 1rem;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Version history                                                         */
+/* ---------------------------------------------------------------------- */
+
+.dpma-history-modal {
+	width: min(72rem, calc(100vw - 2rem));
+}
+
+.dpma-history-modal__status {
+	margin: 0 0 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.dpma-history-modal,
+	.dpma-ack-modal {
+		animation: none;
+	}
+}

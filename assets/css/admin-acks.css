@@ -1,0 +1,983 @@
+/* ==========================================================================
+   Dpma — Admin Acknowledgements + Moderation
+   --------------------------------------------------------------------------
+   Loaded on dpma_page_dpma-acknowledgements and
+   dpma_page_dpma-moderation. Tabs, ack overview cards, suggestion
+   compare/apply modal styles.
+   Extracted from the monolithic assets/css/admin.css in the
+   2026-05-07 perf refactor (audit finding H-1). The original
+   bundle is no longer enqueued — Plugin::enqueue_admin_assets()
+   loads the per-context bundles conditionally per page hook.
+   ========================================================================== */
+
+/* ==========================================================================
+   Acknowledgements Page
+   ========================================================================== */
+
+/* ==========================================================================
+   Report filter form — container, type switcher, selects, submit button
+   ========================================================================== */
+
+.dpma-reports-container {
+    max-width: 900px;
+}
+
+/* Filter card */
+.dpma-report-filters {
+    background: var(--dpma-admin-color-bg);
+    border: 1px solid var(--dpma-admin-color-border);
+    border-radius: var(--dpma-admin-radius);
+    padding: var(--dpma-admin-spacing-20) var(--dpma-admin-spacing-24);
+    margin-bottom: var(--dpma-admin-spacing-24);
+}
+
+.dpma-report-filters h2 {
+    margin: 0 0 var(--dpma-admin-spacing-md);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--dpma-admin-wp-text-dark);
+}
+
+/* Report type label + button group on same row */
+.dpma-report-type-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--dpma-admin-spacing-12);
+}
+
+.dpma-report-type-label {
+    font-weight: 600;
+    color: var(--dpma-admin-wp-text-dark);
+    white-space: nowrap;
+    min-width: 90px;
+}
+
+/* Segmented button group */
+.dpma-report-type-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    border: 1px solid var(--dpma-admin-overview-card-border);
+    border-radius: var(--dpma-admin-radius);
+}
+
+.dpma-report-type-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4rem 1.1rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--dpma-admin-wp-text-faint);
+    background: var(--dpma-admin-wp-bg-lighter);
+    cursor: pointer;
+    border-inline-end: 1px solid var(--dpma-admin-overview-card-border);
+    transition: background 0.1s, color 0.1s;
+}
+
+/* The group does not clip (a clip would cut a wrapped or enlarged label), so
+   the end segments round their own outer corners instead, one pixel inside the
+   group's border so the checked fill sits flush with the edge in LTR and RTL. */
+.dpma-report-type-btn:first-child {
+    border-start-start-radius: calc(var(--dpma-admin-radius) - 1px);
+    border-end-start-radius: calc(var(--dpma-admin-radius) - 1px);
+}
+
+.dpma-report-type-btn:last-child {
+    border-inline-end: none;
+    border-start-end-radius: calc(var(--dpma-admin-radius) - 1px);
+    border-end-end-radius: calc(var(--dpma-admin-radius) - 1px);
+}
+
+/* Hide the native radio dot */
+.dpma-report-type-btn input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+
+/* Selected state */
+.dpma-report-type-btn:has(input:checked) {
+    background: var(--dpma-admin-wp-blue);
+    color: var(--dpma-admin-color-text-inverse);
+    font-weight: 600;
+}
+
+/* Hover — unselected */
+.dpma-report-type-btn:hover {
+    background: var(--dpma-admin-wp-bg-medium);
+    color: var(--dpma-admin-wp-text-dark);
+}
+
+/* Hover — selected */
+.dpma-report-type-btn:has(input:checked):hover {
+    background: var(--dpma-admin-wp-blue-hover);
+    color: var(--dpma-admin-color-text-inverse);
+}
+
+/*
+ * Keyboard focus ring. The ring is drawn INSIDE the button (negative offset) so
+ * it stays within the segment's rounded corners and the group's border, and only
+ * for keyboard focus (the radio is visually hidden, so :focus-visible on it is
+ * the only cue). Ring vs the button fill:
+ * text colour on the unchecked tray 15.5:1 (#1e1e1e on #f6f7f7), inverse text on
+ * the checked blue fill 5.2:1 (#fff on #2271b1). The old ring was the checked
+ * fill's own colour (1.00:1).
+ */
+.dpma-report-type-btn:has(input:focus-visible) {
+    outline: 2px solid var(--dpma-admin-color-text);
+    outline-offset: -4px;
+}
+
+.dpma-report-type-btn:has(input:checked:focus-visible) {
+    outline-color: var(--dpma-admin-color-text-inverse);
+}
+
+/* Select row (user / policy / campaign) */
+.dpma-report-select-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--dpma-admin-spacing-12);
+}
+
+/*
+ * F-REPORTS-SELECTORS: `.dpma-report-select-row` (display: flex) and the
+ * shared `.dpma-hidden` utility (display: none, admin-core.css) are both
+ * single-class selectors — equal specificity. Because this stylesheet
+ * depends on and therefore loads after admin-core.css, the flex rule was
+ * winning the cascade tie and every select row stayed visible regardless
+ * of the active Report Type. The compound selector below has higher
+ * specificity than either single-class rule, so hidden always wins,
+ * independent of stylesheet load order.
+ */
+.dpma-report-select-row.dpma-hidden {
+    display: none;
+}
+
+/* Outstanding Users shortcut, folded into the Report Type row as a
+   secondary action so it no longer competes as a separate top-level
+   control next to the primary type switcher. */
+.dpma-report-outstanding-link {
+    margin-inline-start: auto;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--dpma-admin-wp-blue);
+    text-decoration: underline;
+    white-space: nowrap;
+}
+
+.dpma-report-outstanding-link:hover,
+.dpma-report-outstanding-link:focus {
+    color: var(--dpma-admin-wp-blue-hover);
+}
+
+.dpma-report-select-label {
+    font-weight: 600;
+    color: var(--dpma-admin-wp-text-dark);
+    white-space: nowrap;
+    min-width: 90px;
+}
+
+/* min-width: 0 lets the select shrink below its widest <option> in the row and
+   column tiers; the dropped legacy descendant selectors used to supply it. */
+.dpma-report-select {
+    flex: 1 1 260px;
+    min-width: 0;
+    max-width: 460px;
+    box-sizing: border-box;
+}
+
+/* Submit row */
+.dpma-report-submit-row {
+    padding-top: var(--dpma-admin-spacing-4);
+}
+
+.dpma-report-submit {
+    min-width: 140px;
+    font-weight: 600;
+    padding: 0.45rem 1.5rem;
+    height: auto;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+
+    .dpma-report-type-row,
+    .dpma-report-select-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .dpma-report-type-group {
+        width: 100%;
+    }
+
+    .dpma-report-type-btn {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .dpma-report-outstanding-link {
+        margin-inline-start: 0;
+        margin-top: var(--dpma-admin-spacing-sm);
+    }
+
+    /* flex: none — in the column layout the row's 260px flex-basis would size
+       the select's HEIGHT. */
+    .dpma-report-select {
+        flex: none;
+        width: 100%;
+        max-width: none;
+    }
+}
+
+.dpma-logs-filter {
+    margin: var(--dpma-admin-spacing-20) 0;
+}
+
+.dpma-logs-filter form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--dpma-admin-spacing-12) var(--dpma-admin-spacing-md);
+}
+
+.dpma-logs-filter label {
+    font-weight: 600;
+}
+
+.dpma-logs-filter select {
+    flex: 1 1 220px;
+    min-width: 0;
+    max-width: 420px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.45rem 0.65rem;
+    line-height: 1.4;
+    min-height: auto;
+    height: auto;
+}
+
+.dpma-logs-filter .button {
+    flex: 0 0 auto;
+}
+
+/* Expiry-date urgency in the Acknowledgements table. Hue is never the only
+   cue: weight plus a glyph (danger "!", warning "▲" — the same vocabulary as
+   the status badges and rate pills below). The glyph has empty alt text, so
+   the words ("Expired", "Due within 7 days", "Due within 30 days") are in the
+   markup as screen-reader-text. Text vs the white / #f6f7f7 striped
+   row: danger text 11.0:1 / 10.3:1, warning text 7.4:1 / 6.9:1. */
+.dpma-compliance-overdue,
+.dpma-compliance-due-soon {
+    font-weight: 600;
+}
+
+.dpma-compliance-overdue::before,
+.dpma-compliance-due-soon::before {
+    margin-inline-end: 0.3em;
+}
+
+.dpma-compliance-overdue {
+    color: var(--dpma-admin-color-danger-text);
+}
+
+.dpma-compliance-overdue::before {
+    content: '!';
+    content: '!' / '';
+}
+
+.dpma-compliance-due-soon {
+    color: var(--dpma-admin-color-warning-text);
+}
+
+.dpma-compliance-due-soon::before {
+    content: '▲';
+    content: '▲' / '';
+}
+
+/* Acknowledgements Admin Table — the completion band is the shared
+   .dpma-rate-band--* / .dpma-rate-chip vocabulary in admin-core.css (FREE-L16). */
+
+/* Modal Styles */
+.dpma-modal {
+    position: fixed;
+    z-index: var(--dpma-admin-z-overlay); /* above #wpadminbar (99999) */
+    inset-inline-start: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: var(--dpma-admin-color-overlay);
+}
+
+/* modal.js opens/closes with the `hidden` attribute only. */
+.dpma-modal[hidden] {
+    display: none;
+}
+
+/* Prevent body scroll when modal is open */
+body.dpma-modal-open {
+    overflow: hidden;
+}
+
+.dpma-modal-content {
+    background-color: var(--dpma-admin-color-bg);
+    margin: 5% auto;
+    padding: var(--dpma-admin-spacing-20);
+    border: 1px solid var(--dpma-admin-color-border);
+    width: 80%;
+    max-width: 900px;
+    border-radius: var(--dpma-admin-radius);
+    box-shadow: 0 4px 6px var(--dpma-admin-shadow-modal);
+}
+
+/* Narrow screens: widen the dialog. Lives beside the base rule it overrides —
+   in admin-core.css, which loads before this bundle, the 80% base rule above
+   won the tie and the 95% never applied. */
+@media (max-width: 600px) {
+
+    .dpma-modal-content {
+        width: 95%;
+        margin: 10% auto;
+        padding: var(--dpma-admin-spacing-15);
+    }
+}
+
+.dpma-modal-close {
+    color: var(--dpma-admin-color-text-muted);
+    float: inline-end; /* logical: mirrors correctly under RTL (was float:right). Deep-audit F10. */
+    font-size: 28px;
+    font-weight: 700;
+    cursor: pointer;
+    background: none;
+    border: none;
+    line-height: 1;
+
+    /* WCAG 2.5.8 (AA) requires ≥24×24px target; recommendation 44×44px. */
+    min-width: 44px;
+    min-height: 44px;
+    padding: var(--dpma-admin-spacing-4) var(--dpma-admin-spacing-sm);
+}
+
+.dpma-modal-close:hover,
+.dpma-modal-close:focus {
+    color: var(--dpma-admin-color-text);
+}
+
+.dpma-modal-close:focus-visible {
+    outline: 2px solid var(--dpma-admin-color-primary-text);
+    outline-offset: 2px;
+}
+
+.dpma-modal-content h2 {
+    margin-top: 0;
+}
+
+.dpma-modal-content .widefat {
+    margin-top: var(--dpma-admin-spacing-20);
+}
+
+/* Pending-users modal action bar — extracted from inline styles, UX review
+ * 2026-05-19 Pass 4 — 2E-006, 2E-D9, 2E-020. */
+.dpma-modal-actions {
+    margin-bottom: var(--dpma-admin-spacing-15);
+}
+
+.dpma-reminder-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--dpma-admin-spacing-sm);
+    flex-wrap: wrap;
+}
+
+.dpma-bulk-status {
+    margin-inline-start: 2px;
+}
+
+/* Outcome text set by ack-admin.js. The state is a class, not an inline colour,
+   so the contrast is decided here. The success line is also the persistent
+   "✓ Acknowledged" record on a retired row, so it lands on white, the #f0f0f1
+   admin page grey AND the success tint of `.dpma-row-done`. It therefore uses
+   the success TEXT token (about 7.1:1 on the tint, 8.7:1 on white), not the
+   success fill (#1e7e34 is only 4.18:1 on the tint). Danger measures 5.44:1 on
+   white (>= 4.5:1 on the page grey too). The messages carry their own wording
+   ("Reminders queued", "An error occurred."), so colour is not the only cue and
+   no forced-colors branch is needed. */
+:is(.dpma-bulk-status, .dpma-inline-status, .dpma-campaign-blast-result).is-success {
+    color: var(--dpma-admin-color-success-approved-text);
+}
+
+:is(.dpma-bulk-status, .dpma-inline-status, .dpma-campaign-blast-result).is-error {
+    color: var(--dpma-admin-color-danger-text-strong);
+}
+
+.dpma-inline-status {
+    margin-inline-start: var(--dpma-admin-spacing-sm);
+}
+
+/* A row retired by "Acknowledge on Behalf": written + tinted + click-through.
+   The script writes the state into the row (the persistent "✓ Acknowledged…"
+   status, aria-disabled buttons that take the house unavailable look in
+   admin-core.css, a disabled checkbox) and sets `inert`, which is what removes
+   it from keyboard use. The success tint below is reinforcement only. The row
+   still carries information (who was acknowledged), so it is marked by that
+   tint, never element opacity, which would take its text below 4.5:1. The tint
+   is painted on the cells: a cell background covers the row background whatever
+   the core `.striped` odd/even rule paints on the <tr>, so no selector has to
+   out-rank core. Text on the tint stays above 11:1. */
+.dpma-row-done {
+    pointer-events: none;
+}
+
+.dpma-row-done > td {
+    background: var(--dpma-admin-color-success-tint);
+}
+
+.dpma-schedule-panel {
+    margin-top: var(--dpma-admin-spacing-10);
+    padding: var(--dpma-admin-spacing-10);
+    background: var(--dpma-admin-color-bg-alt);
+    border: 1px solid var(--dpma-admin-color-border);
+    border-radius: var(--dpma-admin-radius);
+}
+
+.dpma-schedule-panel__label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+.dpma-schedule-panel__datetime {
+    margin-inline-end: var(--dpma-admin-spacing-sm);
+    max-inline-size: 100%;
+}
+
+/* ==========================================================================
+   Shortcut cards — between page <h1> and the tab strip on Acknowledgements
+   admin (UX review 2026-05-19 Pass 4 — 2E-029). Same visual treatment is
+   used elsewhere when a screen wants to advertise related destinations
+   without burying them in plain anchor text.
+   ========================================================================== */
+
+.dpma-shortcut-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--dpma-admin-spacing-sm);
+    margin: var(--dpma-admin-spacing-md) 0;
+}
+
+.dpma-shortcut-card {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--dpma-admin-spacing-sm);
+    padding: var(--dpma-admin-spacing-sm) 14px;
+    background: var(--dpma-admin-color-bg);
+    border: 1px solid var(--dpma-admin-color-border);
+    border-radius: var(--dpma-admin-radius);
+    color: var(--dpma-admin-color-primary-text);
+    text-decoration: none;
+    font-weight: 500;
+    line-height: 1.2;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.dpma-shortcut-card:hover,
+.dpma-shortcut-card:focus {
+    background: var(--dpma-admin-color-bg-alt);
+    border-color: var(--dpma-admin-color-primary);
+    text-decoration: none;
+}
+
+.dpma-shortcut-card:focus-visible {
+    outline: 2px solid var(--dpma-admin-color-primary-text);
+    outline-offset: 1px;
+}
+
+.dpma-shortcut-card__icon {
+    color: var(--dpma-admin-color-text-muted);
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+.dpma-shortcut-card__label {
+    white-space: nowrap;
+}
+
+/* ==========================================================================
+   Moderation Page
+   ========================================================================== */
+
+.dpma-suggestion-meta {
+    margin-bottom: var(--dpma-admin-spacing-20);
+    padding: var(--dpma-admin-spacing-15);
+    background: var(--dpma-admin-color-bg-alt);
+    border: 1px solid var(--dpma-admin-color-border);
+    border-radius: var(--dpma-admin-radius);
+}
+
+.dpma-suggestion-meta p {
+    margin: 5px 0;
+}
+
+.dpma-suggestion-compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--dpma-admin-spacing-20);
+    margin-bottom: var(--dpma-admin-spacing-20);
+}
+
+@media (max-width: 1024px) {
+
+    .dpma-suggestion-compare {
+        grid-template-columns: 1fr;
+    }
+}
+
+.dpma-compare-column {
+    background: var(--dpma-admin-color-bg);
+    border: 1px solid var(--dpma-admin-color-border);
+    border-radius: var(--dpma-admin-radius);
+    overflow: hidden;
+}
+
+.dpma-compare-column h3 {
+    margin: 0;
+    padding: var(--dpma-admin-spacing-10) var(--dpma-admin-spacing-15);
+    background: var(--dpma-admin-color-bg-alt);
+    border-bottom: 1px solid var(--dpma-admin-color-border);
+    font-size: 14px;
+}
+
+.dpma-content-preview {
+    padding: var(--dpma-admin-spacing-15);
+    max-block-size: 400px;
+    overflow-y: auto;
+}
+
+.dpma-moderation-actions {
+    padding: var(--dpma-admin-spacing-20);
+    background: var(--dpma-admin-color-bg);
+    border: 1px solid var(--dpma-admin-color-border);
+    border-radius: var(--dpma-admin-radius);
+}
+
+.dpma-moderation-actions h3 {
+    margin: 0 0 var(--dpma-admin-spacing-15);
+}
+
+.dpma-action-forms {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--dpma-admin-spacing-20);
+}
+
+@media (max-width: 782px) {
+
+    .dpma-action-forms {
+        grid-template-columns: 1fr;
+    }
+}
+
+.dpma-approve-form,
+.dpma-reject-form {
+    padding: var(--dpma-admin-spacing-15);
+    border-radius: var(--dpma-admin-radius);
+}
+
+.dpma-approve-form {
+    background: var(--dpma-admin-color-success-bg);
+    border: 1px solid var(--dpma-admin-color-success);
+}
+
+.dpma-reject-form {
+    background: var(--dpma-admin-color-danger-bg);
+    border: 1px solid var(--dpma-admin-color-danger);
+}
+
+.dpma-approve-form label,
+.dpma-reject-form label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+.dpma-approve-form textarea,
+.dpma-reject-form textarea {
+    width: 100%;
+    margin-bottom: var(--dpma-admin-spacing-10);
+}
+
+.dpma-suggestion-status-details {
+    padding: var(--dpma-admin-spacing-15);
+    background: var(--dpma-admin-color-bg-alt);
+    border: 1px solid var(--dpma-admin-color-border);
+    border-radius: var(--dpma-admin-radius);
+    margin-top: var(--dpma-admin-spacing-20);
+}
+
+.dpma-suggestion-status-details h3 {
+    margin-top: 0;
+}
+
+/* Status Badges */
+.dpma-status-badge {
+    display: inline-block;
+    padding: 3px var(--dpma-admin-spacing-sm);
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 3px;
+    text-transform: uppercase;
+}
+
+.dpma-status-pending::before,
+.dpma-status-approved::before,
+.dpma-status-rejected::before {
+    font-weight: 700;
+    margin-inline-end: 0.3em;
+}
+
+.dpma-status-pending::before {
+    content: '…';
+    content: '…' / '';
+}
+
+.dpma-status-approved::before {
+    content: '✓';
+    content: '✓' / '';
+}
+
+.dpma-status-rejected::before {
+    content: '!';
+    content: '!' / '';
+}
+
+.dpma-status-pending {
+    background-color: var(--dpma-admin-color-warning-bg);
+    color: var(--dpma-admin-color-warning-text);
+}
+
+.dpma-status-approved {
+    background-color: var(--dpma-admin-color-success-bg);
+    color: var(--dpma-admin-color-success-approved-text);
+}
+
+.dpma-status-rejected {
+    background-color: var(--dpma-admin-color-danger-bg);
+    color: var(--dpma-admin-color-danger-text);
+}
+
+/* Apply Form */
+.dpma-apply-form {
+    background: var(--dpma-admin-color-bg-alt);
+    padding: var(--dpma-admin-spacing-20);
+    border: 1px solid var(--dpma-admin-color-border);
+    border-radius: var(--dpma-admin-radius);
+    margin-bottom: var(--dpma-admin-spacing-20);
+}
+
+.dpma-apply-form .dpma-form-field {
+    margin-bottom: var(--dpma-admin-spacing-15);
+}
+
+.dpma-apply-form .dpma-form-field label {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.dpma-apply-form textarea.large-text {
+    width: 100%;
+}
+
+/* Version Type Options */
+.dpma-version-type-options {
+    margin-top: var(--dpma-admin-spacing-sm);
+    padding: var(--dpma-admin-spacing-10) var(--dpma-admin-spacing-15);
+    background: var(--dpma-admin-color-bg);
+    border: 1px solid var(--dpma-admin-color-border);
+    border-radius: var(--dpma-admin-radius);
+}
+
+.dpma-version-type-options label {
+    display: block;
+    margin-bottom: var(--dpma-admin-spacing-sm);
+    cursor: pointer;
+}
+
+.dpma-version-type-options label:last-child {
+    margin-bottom: 0;
+}
+
+.dpma-version-type-options input[type="radio"] {
+    margin-inline-end: var(--dpma-admin-spacing-sm);
+}
+
+.dpma-version-type-options .description {
+    color: var(--dpma-admin-color-text-muted);
+    font-style: italic;
+}
+
+/* ==========================================================================
+   C-8 — Forced-colors mode coverage
+   ==========================================================================
+   The acknowledgement status badges already carry `::before` glyphs as a
+   non-colour cue (✓ approved, … pending, ! rejected), so the message
+   survives forced-colors mode. Card boundaries however rely on
+   background-only differentiation; in High Contrast they flatten and
+   read as a single grey block. Re-add explicit outlines so each card
+   keeps its boundary.
+
+   The status badges themselves are not restated here: admin-core.css owns the
+   single ButtonText outline for .dpma-status-pending/-approved/-rejected, and
+   the user's forced palette is honoured (no forced-color-adjust opt-out on a
+   text-bearing badge). */
+@media (forced-colors: active) {
+
+    /* No forced-color-adjust here: the dialog follows the user's contrast theme.
+       Only the boundary needs re-stating, because the fill that separates the
+       box from the scrim is replaced by Canvas. */
+    .dpma-modal-content {
+        outline: 1px solid CanvasText;
+    }
+
+    /* A retired row: the tint that marks it is replaced by Canvas, so it keeps
+       a rule under each cell and the disabled-text colour instead. */
+    .dpma-row-done > td {
+        border-block-end: 2px solid GrayText;
+        color: GrayText;
+    }
+
+    /* Report-type switcher: the selected button is told apart by fill alone on
+       screen. A fill does not survive forced colours, so the checked button
+       takes the system selection pair and keeps its focus ring legible on it. */
+    .dpma-report-type-btn:has(input:checked) {
+        background: Highlight;
+        color: HighlightText;
+    }
+
+    .dpma-report-type-btn:has(input:checked:focus-visible) {
+        outline-color: HighlightText;
+    }
+
+    /* The dialog container itself provides the backdrop (there is no separate
+       .dpma-modal-overlay element — the markup is .dpma-modal > .dpma-modal-content). */
+    .dpma-modal {
+        background: Canvas;
+    }
+}
+
+/* ==========================================================================
+   C-10 — logs-filter responsive
+   ==========================================================================
+   Moved from admin-changelog.css (pre-1.0.0 cross-context leakage).
+   These target the Acknowledgements & Moderation admin pages. (The
+   suggestion-compare single column is the 1024px rule beside its base.) */
+@media (max-width: 782px) {
+
+    .dpma-logs-filter form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .dpma-logs-filter label,
+    .dpma-logs-filter select,
+    .dpma-logs-filter .button {
+        width: 100%;
+    }
+
+    /* flex: none — in the column layout the select's 220px flex-basis would
+       size its HEIGHT. */
+    .dpma-logs-filter select {
+        flex: none;
+    }
+}
+
+/* ==========================================================================
+   Report result containers and KPI summary cards
+   (The .dpma-report-result-header and .dpma-report-subtitle classes are used
+   by the acknowledgement reports tab — user, policy, and campaign views.
+   .dpma-report-panel and .dpma-report-state--* are markup-only hooks with no
+   rules here.)
+   ========================================================================== */
+
+/* Outer result wrapper */
+.dpma-report-result {
+    margin-top: var(--dpma-admin-spacing-24);
+}
+
+/* KPI card grid */
+.dpma-report-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+    gap: var(--dpma-admin-spacing-md);
+    margin-bottom: var(--dpma-admin-spacing-24);
+}
+
+/* ---- KPI card base ---- */
+/*
+ * One component for every KPI card in the user / policy / campaign reports.
+ * A modifier only sets the three roles (fill, border, text) from the semantic
+ * KPI tokens; the box, border and number styling live here once, so every card
+ * carries the same 1px border. The border is also what keeps the card's edge in
+ * forced-colors mode, where the fill is replaced by Canvas and a system border
+ * colour is substituted for the one set here. Fill / text pairings measured:
+ * success 11.7:1, danger 10.1:1, info 9.0:1, neutral 13.4:1.
+ */
+.dpma-kpi {
+    padding: var(--dpma-admin-spacing-md) var(--dpma-admin-spacing-20);
+    border: 1px solid var(--dpma-kpi-border);
+    border-radius: var(--dpma-admin-radius);
+    background: var(--dpma-kpi-bg);
+    color: var(--dpma-kpi-fg);
+    text-align: center;
+}
+
+.dpma-kpi--success {
+    --dpma-kpi-bg: var(--dpma-admin-color-success-tint);
+    --dpma-kpi-border: var(--dpma-admin-color-success-border-deep);
+    --dpma-kpi-fg: var(--dpma-admin-color-success-text-deep);
+}
+
+.dpma-kpi--danger {
+    --dpma-kpi-bg: var(--dpma-admin-color-danger-bg);
+    --dpma-kpi-border: var(--dpma-admin-color-danger-border-deep);
+    --dpma-kpi-fg: var(--dpma-admin-color-danger-text-deep);
+}
+
+.dpma-kpi--info {
+    --dpma-kpi-bg: var(--dpma-admin-color-info-tint);
+    --dpma-kpi-border: var(--dpma-admin-color-info-border-deep);
+    --dpma-kpi-fg: var(--dpma-admin-color-info-text-deep);
+}
+
+.dpma-kpi--neutral {
+    --dpma-kpi-bg: var(--dpma-admin-wp-bg-medium);
+    --dpma-kpi-border: var(--dpma-admin-wp-border-control);
+    --dpma-kpi-fg: var(--dpma-admin-wp-text-dark);
+}
+
+.dpma-kpi__value {
+    display: block;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.dpma-kpi__label {
+    display: block;
+    margin-top: var(--dpma-admin-spacing-4);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+/* Responsive: the header row stacks on narrow screens (the KPI grid above is
+   auto-fit, so it needs no breakpoint of its own). */
+@media (max-width: 600px) {
+
+    .dpma-report-result-header {
+        flex-direction: column;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .dpma-report-type-btn,
+    .dpma-shortcut-card {
+        transition: none;
+    }
+}
+
+/* Residual inline-style extraction (PHP audit F3-16). The only style=""
+   attribute in this slice — added with the CSV-export button and missed by the
+   de-inlining pass, while every sibling element in the same block already used
+   an extracted class. */
+.dpma-report-header-actions {
+    display: flex;
+    gap: var(--dpma-admin-spacing-sm);
+    align-items: center;
+}
+
+/* ==========================================================================
+   Report layout helpers — merged from the admin-core duplicates (OOS-CSS-02)
+   ==========================================================================
+   admin-core.css and this bundle BOTH declared these classes, and both load
+   on the acknowledgements/moderation screens (this bundle declares
+   dpma-admin-core as a dependency, so it printed second). Cascade ORDER decided
+   which declaration won, per property. The core copies are deleted, so there is
+   one declaration per class and tools/css-duplicate-class-guard.py keeps it
+   that way. The KPI cards that shared this block were replaced by the .dpma-kpi
+   component above.
+   ========================================================================== */
+
+.dpma-report-filter-form {
+	display: flex;
+	gap: var(--dpma-admin-spacing-md);
+	max-width: 600px;
+	flex-direction: column;
+}
+
+.dpma-report-result-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	margin-bottom: var(--dpma-admin-spacing-md);
+	flex-wrap: wrap;
+	gap: var(--dpma-admin-spacing-12);
+}
+
+.dpma-report-subtitle {
+	margin: var(--dpma-admin-spacing-4) 0 0;
+	color: var(--dpma-admin-wp-text-faint);
+	font-size: 0.875rem;
+}
+
+.dpma-table-empty-cell {
+	text-align: center;
+	color: var(--dpma-admin-wp-text-label);
+	padding: var(--dpma-admin-spacing-md);
+}
+
+/* ==========================================================================
+   Print Styles — kept LAST in the file on purpose
+   ==========================================================================
+   Print is the final cascade position, so the `display: none` below out-ranks
+   every screen `display` declared above at equal specificity (for example the
+   flex of .dpma-report-header-actions) with no escalation needed. Add new
+   screen rules above this block, never below it. */
+
+@media print {
+
+    /* Interactive chrome only — the data tables, KPI cards and report results
+       are the printout. (Open modals are suppressed in admin-core.css.) */
+    .dpma-shortcut-cards,
+    .dpma-tabs-nav,
+    .dpma-logs-filter,
+    .dpma-report-filters,
+    .dpma-report-header-actions {
+        display: none;
+    }
+
+    /* The status tint is information, not decoration: browsers strip
+       backgrounds when printing, so keep the fill and give the pill a border
+       that survives a "no background graphics" print too. The rate pill
+       (.dpma-rate-chip) is owned by admin-core.css, which carries its own
+       print border. */
+    .dpma-status-badge {
+        border: 1px solid currentcolor;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    /* The moderation compare panes print in full instead of being cut at the
+       400px screen cap. Declared earlier at equal specificity, so order wins. */
+    .dpma-content-preview {
+        overflow: visible;
+        max-block-size: none;
+    }
+}

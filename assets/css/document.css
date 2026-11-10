@@ -1,0 +1,2049 @@
+/**
+ * Document Single View Styles
+ *
+ * Styles for the document template including:
+ * - Two-column layout (sidebar + content)
+ * - Sticky table of contents
+ * - Version info block
+ * - Responsive design
+ *
+ * @package Dpma
+ */
+
+/* ==========================================================================
+   CSS Custom Properties
+   ========================================================================== */
+
+.dpma-document {
+
+    /* Bounded rail, not a fixed reservation: content stays primary at any
+       container width instead of a flat 280px squeezing a narrow reading
+       column. F-UXR-01. */
+    --dpma-sidebar-width: clamp(220px, 24%, 300px);
+
+    /* Clearance for heading anchors: the admin bar when it is present (the
+       variable is 0 when it is absent) plus room for a sticky theme header. */
+    --dpma-sticky-top: calc(var(--wp-admin--admin-bar--height, 0px) + 4rem);
+    --dpma-border-color: var(--dpma-color-border, #ddd);
+    --dpma-bg-light: var(--dpma-color-bg-alt, #f8f9fa);
+    --dpma-bg-white: var(--dpma-color-bg, #fff);
+    --dpma-text-primary: var(--dpma-color-text, #1e1e1e);
+    --dpma-text-secondary: var(--dpma-color-text-muted, #606060);
+    --dpma-doc-text-muted: var(--dpma-color-text-muted, #606060);
+    --dpma-accent-color: var(--dpma-color-primary, #0073aa);
+    --dpma-accent-color-dark: var(--dpma-color-primary-dark, #005a87);
+
+    /* Component-local aliases of the global radius/shadow tokens. They must NOT
+       reuse the global names: re-declaring --dpma-radius / --dpma-shadow on this
+       element shadowed a Pro theme's :root override and the dark layer's remap.
+       Fallbacks equal the values frontend.css declares, so the aliases still
+       resolve if a theme dequeues `dpma-frontend`. The dependency itself is
+       declared (class-document-template.php enqueues this sheet after
+       `dpma-frontend`), so in the normal case frontend.css is always present. */
+    --dpma-doc-radius: var(--dpma-radius, 4px);
+    --dpma-doc-shadow: var(--dpma-shadow, 0 1px 3px rgb(0 0 0 / 10%));
+
+    /* Shared chip type size (type, status and version badges). */
+    --dpma-doc-chip-font-size: 0.75rem;
+
+    /* Document type badge tokens. The per-type hues (and the superseded,
+       archived and highlight colours below) are categorical identifiers,
+       fixed by design: they are declared on .dpma-document, so a theme's
+       :root value does not reach them. Only the aliases (badge colour,
+       preview tints and border) follow the theme. */
+    --dpma-badge-color: var(--dpma-accent-color);
+    --dpma-badge-policy: #1565c0;
+    --dpma-badge-procedure: #2e7d32;
+    --dpma-badge-guide: #6a1b9a;
+    --dpma-badge-form: #ef6c00;
+    /* The default badge sits on the accent (primary) fill, so its label is the
+       on-primary role: white, a dark label on a light brand colour, and the dark
+       layer's own pairing (#121212 on #7cc4f0, 9.82:1). */
+    --dpma-badge-text: var(--dpma-color-text-on-primary);
+    --dpma-badge-policy-text: #fff;
+    --dpma-badge-procedure-text: #fff;
+    --dpma-badge-guide-text: #fff;
+    --dpma-badge-form-text: #1f1f1f;
+
+    /* Status banner tokens.
+       The generic banner reads from the warning family so the opt-in dark layer
+       remaps it with the text that sits on it. Superseded/archived/preview have
+       no semantic token, so their dark counterparts live in the double-gated
+       block near the end of this file. */
+    --dpma-status-banner-bg: var(--dpma-color-warning-bg, #fff3cd);
+    --dpma-status-superseded-bg: #fff3e0;
+    --dpma-status-superseded-label-bg: #ffe0b2;
+    --dpma-status-superseded-label-color: #9a3412;
+    --dpma-status-archived-bg: #f3e5f5;
+    --dpma-status-archived-label-bg: #e1bee7;
+    --dpma-status-archived-label-color: #7b1fa2;
+
+    /* Highlight tokens */
+    --dpma-highlight-bg: #fff176;
+    --dpma-highlight-bg-dark: #f9a825;
+    --dpma-highlight-text-dark: #1f1f1f;
+    --dpma-highlight-bar-bg: #fff9c4;
+    --dpma-highlight-bar-border: #f0e68c;
+    --dpma-highlight-bar-color: #5d4037;
+    --dpma-highlight-bar-bg-dark: #4e342e;
+    --dpma-highlight-bar-border-dark: #6d4c41;
+    --dpma-highlight-bar-color-dark: #ffe082;
+
+    /* Preview banner tokens. The tints alias the informational surface, so a
+       Pro theme's info tint reaches them; the dark layer's own pair below
+       still applies in dark mode. */
+    --dpma-preview-bg: var(--dpma-color-info-bg, #e8f4fd);
+    --dpma-preview-border: var(--dpma-accent-color, #0073aa);
+    --dpma-preview-dashed-bg: var(--dpma-color-info-bg, #f0f8ff);
+    --dpma-preview-reack-color: #b32d2e;
+
+    /* Scrollbar */
+    --dpma-doc-scrollbar-thumb-hover: #999;
+
+    position: relative;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1.5rem;
+}
+
+/* ==========================================================================
+   Reading Progress Indicator
+   ========================================================================== */
+
+.dpma-reading-progress {
+    position: fixed;
+    top: 0;
+    inset-inline-start: 0;
+    width: 100%;
+    height: 4px;
+    background: var(--dpma-border-color);
+    z-index: var(--dpma-z-floating, 9999);
+}
+
+.dpma-reading-progress-bar {
+    /* A unitless 0..1 scale for scaleX, set by reading-progress.js. Declared here
+       so a value inherited from an ancestor never reaches the bar: the same name
+       is a percentage for inline-size in frontend-reports.css, an independent use. */
+    --dpma-progress: 0;
+
+    height: 100%;
+    width: 100%;
+    transform: scaleX(var(--dpma-progress));
+    transform-origin: left;
+    background: var(--dpma-accent-color);
+
+    /* JS drives scaleX (not width) so the per-scroll-frame update stays on the
+       compositor — no layout pass per frame (INP). Deep-audit F3. */
+    transition: transform 0.1s ease-out;
+}
+
+/* transform-origin has no logical keyword — mirror explicitly so the
+   progress bar grows from the reading-start edge under RTL (CSS-05). */
+[dir="rtl"] .dpma-reading-progress-bar {
+    transform-origin: right;
+}
+
+/* Sit flush under the fixed admin bar (core publishes its height: 32px, 46px on
+   narrow screens). At 600px and below core lets the bar scroll away, so the
+   fixed progress bar returns to the top edge. */
+.admin-bar .dpma-reading-progress {
+    top: var(--wp-admin--admin-bar--height, 0);
+}
+
+@media (max-width: 600px) {
+
+    .admin-bar .dpma-reading-progress {
+        top: 0;
+    }
+}
+
+/* ==========================================================================
+   Main Document Container
+   ========================================================================== */
+
+.dpma-document-wrapper {
+
+    /* Establishes the container-query context for .dpma-document-grid below.
+       The sidebar-collapse threshold must react to this wrapper's actual
+       rendered width, not the viewport — a theme that constrains the
+       template to a narrow content column (e.g. Twenty Twenty-Five's 645px
+       contentSize) can leave a wide viewport with a narrow wrapper, where a
+       viewport media query would never fire. 2E-002/2E-011. */
+    container-type: inline-size;
+    background: var(--dpma-bg-white);
+    border: 1px solid var(--dpma-border-color);
+    border-radius: var(--dpma-doc-radius);
+    box-shadow: var(--dpma-doc-shadow);
+}
+
+/* ==========================================================================
+   Two-Column Grid Layout
+   ========================================================================== */
+
+.dpma-document-grid {
+    display: grid;
+
+    /* The reading column holds priority: its floor is the WCAG 1.4.8 /
+       typographic minimum measure (45ch) plus the content column's own
+       horizontal padding (2rem each side, see .dpma-document-content
+       below), so the *visible* prose — not just the grid track — clears
+       45ch. The sidebar is the track that yields, bounded by the existing
+       --dpma-sidebar-width rail (F-UXR-01). Below the
+       @container threshold the grid collapses to one column, so this
+       combined floor is only reachable while the wrapper has room for it.
+       2E-002. */
+    grid-template-columns: var(--dpma-sidebar-width) minmax(calc(45ch + 4rem), 1fr);
+    gap: 0;
+}
+
+/* Single-column layout (no sidebar) */
+.dpma-document-grid--no-sidebar {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.dpma-document-grid--no-sidebar .dpma-document-content,
+.dpma-document-grid--no-sidebar .dpma-document-main {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+/* Sidebar Column */
+.dpma-document-sidebar {
+    border-inline-end: 1px solid var(--dpma-border-color);
+    background: var(--dpma-bg-light);
+
+    /* One value drives the sidebar padding AND the footer's edge-to-edge bleed,
+       so the two cannot drift apart (they did, and a 320px page scrolled 7px). */
+    --dpma-sidebar-pad: 1.5rem;
+    padding: var(--dpma-sidebar-pad);
+    position: sticky;
+
+    /* Same clearance as the heading anchors: --dpma-sticky-top is the admin bar
+       (0 when absent) plus room for a sticky theme header, so the rail's search
+       box cannot slide under a header the headings already clear. */
+    top: var(--dpma-sticky-top);
+
+    /* Size to its own content so the sticky rail is bounded by the grid area
+       rather than stretched to the row height. The vh line is the fallback for
+       engines without dvh; dvh keeps mobile browser chrome from clipping the
+       rail. */
+    align-self: start;
+    max-height: calc(100vh - var(--dpma-sticky-top) - 2rem);
+    max-height: calc(100dvh - var(--dpma-sticky-top) - 2rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+/* Content Column. A zero minimum lets the grid track shrink below the content's
+   min-content, so a long URL or code line cannot widen the column past a narrow
+   theme container (WCAG 1.4.10). */
+.dpma-document-content {
+    min-width: 0;
+    padding: 2rem;
+}
+
+/* Main Column. The body, acknowledgement, history and related lists. The single
+   document view splits the column in two in DOM order: the title block
+   (.dpma-document-content) first, then the rail, then this. The title block
+   keeps the top and sides of the old padding and this keeps the sides and
+   bottom, so the pair reads as the one column it was. */
+.dpma-document-main {
+    min-width: 0;
+    padding-inline: 2rem;
+    padding-block-end: 2rem;
+}
+
+/* The signed-in preview's decision panel prints an h2 that no plugin rule sized,
+   so it took the theme's h2 and could outweigh the document title above it. */
+.dpma-document-main .dpma-decision-panel > h2 {
+    font-size: 1.25rem;
+    line-height: 1.3;
+}
+
+/* Wide layout: the rail sits beside the title block AND the main column, so the
+   title is still the first thing in the reading column and nothing sits above it.
+   The second track is flexible so a rail taller than the text adds its extra
+   height to the main row, not to the gap under the title. Source order puts the
+   rail after the title block (focus order, the stacked layout); the placement puts
+   it back in the first track. Logical, so RTL mirrors it. */
+.dpma-document-grid--single {
+    grid-template-rows: auto 1fr;
+}
+
+.dpma-document-grid--single > .dpma-document-content {
+    grid-column: 2;
+    grid-row: 1;
+    padding-block-end: 0;
+}
+
+.dpma-document-grid--single > .dpma-document-sidebar {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+}
+
+.dpma-document-grid--single > .dpma-document-main {
+    grid-column: 2;
+    grid-row: 2;
+}
+
+/* No rail: one track, so the placements above would make a second, empty one. */
+.dpma-document-grid--no-sidebar > .dpma-document-content,
+.dpma-document-grid--no-sidebar > .dpma-document-main {
+    grid-column: 1;
+}
+
+/* ==========================================================================
+   Sidebar Search Box
+   ========================================================================== */
+
+.dpma-document-sidebar .dpma-document-search {
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--dpma-border-color);
+    flex-shrink: 0;
+}
+
+.dpma-document-sidebar .dpma-search-form {
+    width: 100%;
+    max-width: 100%;
+}
+
+.dpma-document-sidebar .dpma-search-input-wrapper {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+
+    /* The wrapper carries the control's only boundary (the input has none), so it
+       must clear 3:1 against the page (WCAG 1.4.11): --dpma-color-border-input is
+       3.24:1 on white; the decorative --dpma-border-color measured 1.36:1. */
+    border: 2px solid var(--dpma-color-border-input, #8c8f94);
+    border-radius: var(--dpma-doc-radius);
+    overflow: hidden;
+    background: var(--dpma-bg-white);
+}
+
+.dpma-document-sidebar .dpma-search-input-wrapper:focus-within {
+    border-color: var(--dpma-accent-color);
+    box-shadow: 0 0 0 2px var(--dpma-color-primary-wash, rgb(0 115 170 / 8%));
+}
+
+.dpma-document-sidebar .dpma-search-input {
+    flex: 1;
+    padding: 0.65rem 0.75rem;
+    border: none;
+
+    /* 16px floor: iOS Safari zooms the page on focus below it. max() also holds
+       it on themes that set `html { font-size: 62.5% }`. */
+    font-size: max(1rem, 16px);
+    background: transparent;
+
+    /* Form controls do not inherit colour: without this the UA's black text
+       sits on the dark page when the opt-in dark layer is on. */
+    color: inherit;
+    outline: 2px solid transparent;
+    min-width: 0;
+}
+
+/* The wrapper provides focus-within border feedback. This rule adds a direct
+   focus indicator on the input itself to satisfy WCAG 2.4.7 (the focused
+   element must have a visible indicator, not only a parent). */
+.dpma-document-sidebar .dpma-search-input:focus-visible {
+    outline: 2px solid var(--dpma-color-primary-text);
+    outline-offset: -2px;
+    border-radius: 2px;
+}
+
+.dpma-document-sidebar .dpma-search-input::placeholder {
+    color: var(--dpma-doc-text-muted);
+}
+
+.dpma-document-sidebar .dpma-search-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.75rem;
+    background: var(--dpma-accent-color);
+    color: var(--dpma-color-text-on-primary);
+    border: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    border-radius: 0;
+}
+
+.dpma-document-sidebar .dpma-search-button:hover {
+    background: var(--dpma-accent-color-dark);
+    color: var(--dpma-color-text-on-primary-dark);
+}
+
+/* The ring must contrast with the button's own accent fill (an accent outline on
+   an accent fill measured 1.00:1): the on-primary label colour is the colour that
+   already reads on the fill, 5.21:1 on #0073aa (7.47:1 on the hover fill). Inset so the wrapper's
+   overflow:hidden does not clip it; the dark layer remaps the token with the fill. */
+.dpma-document-sidebar .dpma-search-button:focus-visible {
+    outline: 2px solid var(--dpma-color-text-on-primary);
+    outline-offset: -4px;
+}
+
+.dpma-document-sidebar .dpma-search-button svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+}
+
+/* Sidebar search results dropdown */
+.dpma-document-sidebar .dpma-search-results {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-inline-end: 0;
+    z-index: var(--dpma-z-dropdown, 100);
+    margin-top: 0.5rem;
+}
+
+.dpma-document-sidebar .dpma-search {
+    position: relative;
+}
+
+/* ==========================================================================
+   Sticky TOC Sidebar
+   ========================================================================== */
+
+.dpma-toc-wrapper {
+
+    /* Sentinel read by assets/js/document/toc.js to decide whether the TOC is
+       in its collapsible (accordion) layout. The collapse is driven by the
+       @container query below — a container width, not a viewport width — so
+       the JS must not re-derive the threshold from window.innerWidth. It read
+       the wrong number and the two disagreed over a real range of widths,
+       leaving the TOC unopenable (audit 2026-08-12: JS-A-01, A11Y-01/02).
+       Reading the flag here means the breakpoint lives in exactly one place:
+       change the @container threshold and the JS follows automatically. */
+    --dpma-toc-collapsible: 0;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding-top: 1.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--dpma-border-color) transparent;
+}
+
+/* Webkit scrollbar styling for TOC */
+.dpma-toc-wrapper::-webkit-scrollbar {
+    width: 6px;
+}
+
+.dpma-toc-wrapper::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.dpma-toc-wrapper::-webkit-scrollbar-thumb {
+    background: var(--dpma-border-color);
+    border-radius: 3px;
+}
+
+.dpma-toc-wrapper::-webkit-scrollbar-thumb:hover {
+    background: var(--dpma-doc-scrollbar-thumb-hover, #999);
+}
+
+.dpma-toc-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--dpma-text-primary);
+    margin: 0 0 1rem 0;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--dpma-accent-color);
+    position: sticky;
+    top: 0;
+    background: var(--dpma-bg-light);
+    z-index: var(--dpma-z-raised, 1);
+}
+
+.dpma-toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 2rem 0;
+    font-size: 0.9rem;
+}
+
+.dpma-toc-list li {
+    margin-bottom: 0.5rem;
+}
+
+.dpma-toc-list a {
+    position: relative;
+    display: block;
+    padding: 0.4rem 0.75rem;
+    --dpma-link-color: var(--dpma-text-secondary);
+    color: var(--dpma-link-color);
+    text-decoration: none;
+    border-inline-start: 2px solid transparent;
+
+    /* Logical corners so the flat edge tracks the border-inline-start accent
+       under RTL (CSS-05). */
+    border-start-start-radius: 0;
+    border-start-end-radius: var(--dpma-doc-radius);
+    border-end-end-radius: var(--dpma-doc-radius);
+    border-end-start-radius: 0;
+
+    /* No transition: scroll-spy toggles .active continuously, and a colour /
+       background / border fade is a paint on every toggle. State changes are
+       instant (INP; same rule as Deep-audit F4/F5). */
+}
+
+.dpma-toc-list a:hover {
+    --dpma-link-color: var(--dpma-color-primary-text);
+    color: var(--dpma-link-color);
+    background: var(--dpma-color-primary-wash-soft, rgb(0 115 170 / 5%));
+    border-inline-start-color: var(--dpma-accent-color);
+}
+
+/* The active entry's colour, wash and weight are shared with the portal and
+   live in frontend.css; the accent edge belongs to this layout's links. */
+.dpma-toc-list a.active {
+    border-inline-start-color: var(--dpma-accent-color);
+}
+
+/* Nested TOC Items */
+.dpma-toc-list ul {
+    list-style: none;
+    margin: 0.25rem 0 0 0;
+    padding-inline-start: 1rem;
+}
+
+.dpma-toc-list ul li {
+    margin-bottom: 0.25rem;
+}
+
+.dpma-toc-list ul a {
+    font-size: 0.85rem;
+    padding: 0.3rem 0.6rem;
+}
+
+/* Section read (toc.js marks the entry once every block of its section has been
+   seen). The check is drawn out of flow inside the link's inline-end padding,
+   which the text never enters, so marking an entry moves nothing. It inherits
+   the link's font and line height, so it sits on the first line, and is scaled
+   down visually (a transform changes no layout) to fit that padding. It is a
+   shape, not a colour, and silent: the link's hidden label says "read". */
+.dpma-toc-list a.is-read::after {
+    content: "\2713";
+    content: "\2713" / "";
+    position: absolute;
+    inset-block-start: 0.4rem;
+    inset-inline-end: 0;
+    transform: scale(0.75);
+    pointer-events: none;
+}
+
+.dpma-toc-list ul a.is-read::after {
+    inset-block-start: 0.3rem;
+}
+
+/* View-owned modifier: the generic .dpma-document-title is also the
+   [dpma_documents] card heading and the docs-portal title, which must not
+   inherit the singular view's size. */
+.dpma-document-title--single {
+	font-size: 1.75rem;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.dpma-document-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+    color: var(--dpma-doc-text-muted);
+}
+
+.dpma-document-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.dpma-document-meta .dpma-document-views {
+    gap: 0.35rem;
+    font-weight: 600;
+    color: var(--dpma-text-primary);
+}
+
+.dpma-document-meta .dpma-icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+/* Form documents suppress the meta block entirely but still expose the
+   bookmark toggle in a compact action row. Keeps the form layout tidy
+   while letting users favourite forms they use frequently. */
+.dpma-document-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+/* One shape for the three chips on the singular view (type, status, version),
+   so their radius, size, weight and tracking cannot drift apart. Each component
+   below keeps only its padding and colours. */
+:is(.dpma-document-type-badge, .dpma-status-badge, .dpma-version-type) {
+    border-radius: var(--dpma-doc-radius);
+    font-size: var(--dpma-doc-chip-font-size);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.dpma-document-type-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    background: var(--dpma-badge-color, var(--dpma-color-primary));
+    color: var(--dpma-badge-text, #fff);
+}
+
+/* Document Type Color Variations — override --dpma-badge-color per type */
+.dpma-document-type-badge--policy { /* REACHABLE: document-type term slug, seeded in class-cpt-manager.php */
+    --dpma-badge-color: var(--dpma-badge-policy);
+    --dpma-badge-text: var(--dpma-badge-policy-text);
+}
+
+.dpma-document-type-badge--procedure { /* REACHABLE: document-type term slug, seeded in class-cpt-manager.php */
+    --dpma-badge-color: var(--dpma-badge-procedure);
+    --dpma-badge-text: var(--dpma-badge-procedure-text);
+}
+
+.dpma-document-type-badge--guide { /* REACHABLE: document-type term slug, seeded in class-cpt-manager.php */
+    --dpma-badge-color: var(--dpma-badge-guide);
+    --dpma-badge-text: var(--dpma-badge-guide-text);
+}
+
+.dpma-document-type-badge--form {
+    --dpma-badge-color: var(--dpma-badge-form);
+    --dpma-badge-text: var(--dpma-badge-form-text);
+}
+
+/* Acknowledgement obligation callout — leads the content column while the viewer
+   still owes the acknowledgement; the form itself follows the body. Not sticky. */
+.dpma-ack-obligation {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+    background: var(--dpma-color-warning-bg);
+    border: 2px solid var(--dpma-color-warning);
+    border-radius: var(--dpma-doc-radius);
+    color: var(--dpma-color-warning-text);
+}
+
+.dpma-ack-obligation .dpma-icon {
+    width: 1.2rem;
+    height: 1.2rem;
+    margin-block-start: 0.1rem;
+}
+
+.dpma-ack-obligation__text {
+    margin: 0;
+    font-weight: 600;
+}
+
+.dpma-ack-obligation__link {
+    display: inline-block;
+    margin-inline-start: 0.25rem;
+    --dpma-link-color: var(--dpma-color-warning-text);
+    color: var(--dpma-link-color);
+    text-decoration: underline;
+}
+
+.dpma-ack-obligation__link:hover {
+    text-decoration-thickness: 2px;
+}
+
+.dpma-ack-obligation__link:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Acknowledgement Status Band
+
+   Governance context that sits above the acknowledge form/confirmation:
+   the current user's own status, plus (for capable users only) the
+   document's aggregate "N of M acknowledged" completion.
+   ========================================================================== */
+
+.dpma-ack-status {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem;
+    margin-block-end: 1rem;
+    background-color: var(--dpma-bg-white);
+    border: 1px solid var(--dpma-border-color);
+    border-radius: var(--dpma-doc-radius);
+}
+
+.dpma-ack-status__own,
+.dpma-ack-status__aggregate {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--dpma-text-primary);
+}
+
+.dpma-ack-status__aggregate {
+    color: var(--dpma-text-secondary);
+    font-weight: 600;
+}
+
+/* The dot is a supplementary visual cue only — the status text beside it
+ * always carries the meaning on its own (WCAG 1.4.1 colour-only states). */
+.dpma-ack-status__dot {
+    flex: 0 0 auto;
+    inline-size: 0.6rem;
+    block-size: 0.6rem;
+    border-radius: 50%;
+}
+
+.dpma-ack-status__dot--done {
+    background-color: var(--dpma-color-success);
+}
+
+/* The version-info panel is emitted only by the single-document template, so
+   this bundle owns the whole component (it used to be split with frontend.css,
+   which declared a second radius on the same element). */
+.dpma-version-info {
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+	margin-bottom: var(--dpma-spacing-lg, 1.5rem);
+	padding: var(--dpma-spacing-md, 1rem);
+	border: 1px solid var(--dpma-border-color);
+	border-radius: var(--dpma-doc-radius);
+	overflow: hidden;
+	background-color: var(--dpma-bg-white);
+}
+
+.dpma-version-info-row {
+    display: flex;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--dpma-border-color);
+}
+
+.dpma-version-info-row:last-child {
+    border-bottom: none;
+}
+
+/*
+ * `box-sizing: border-box` here is load-bearing — without it the 40%
+ * label + 60% value flex-basis values exceed 100% of the row once their
+ * own paddings (1rem each side) are added on top in `content-box` mode,
+ * causing the value to wrap onto a new line and leaving the right side
+ * of every row blank. Themes that don't apply a global border-box reset
+ * (some block themes, including stock Twenty Twenty-Five inside the
+ * single-document template) trip this. Pin it explicitly so the
+ * two-column rendering is independent of the active theme's reset.
+ */
+.dpma-version-info-label,
+.dpma-version-info-value {
+    box-sizing: border-box;
+}
+
+.dpma-version-info-label {
+    flex: 0 0 40%;
+    background-color: var(--dpma-bg-light);
+    font-weight: 600;
+    color: var(--dpma-text-primary);
+    padding: 0.75rem 1rem;
+    border-inline-end: 1px solid var(--dpma-border-color);
+    font-size: 0.9rem;
+}
+
+.dpma-version-info-value {
+    flex: 1 0 60%;
+    padding: 0.75rem 1rem;
+    color: var(--dpma-text-secondary);
+    font-size: 0.9rem;
+}
+
+/* Document Status Banner */
+.dpma-status-banner {
+    background-color: var(--dpma-status-banner-bg);
+}
+
+.dpma-status-banner.dpma-status-superseded {
+    background-color: var(--dpma-status-superseded-bg);
+}
+
+.dpma-status-banner.dpma-status-superseded .dpma-version-info-label {
+    background-color: var(--dpma-status-superseded-label-bg);
+    color: var(--dpma-status-superseded-label-color);
+}
+
+.dpma-status-banner.dpma-status-archived {
+    background-color: var(--dpma-status-archived-bg);
+}
+
+.dpma-status-banner.dpma-status-archived .dpma-version-info-label {
+    background-color: var(--dpma-status-archived-label-bg);
+    color: var(--dpma-status-archived-label-color);
+}
+
+.dpma-status-badge {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+}
+
+/* A lifecycle status is shown by FORM, not by a solid fill: an outlined label
+   (coloured border and text on a pale tint) so it never shares a hue family with
+   the solid document-type badge beside it (a superseded Form is orange-on-orange,
+   an archived Guide purple-on-purple otherwise). The pairs reuse the banner's
+   label tokens, which the dark layer already remaps. Light: superseded
+   #9a3412 on #ffe0b2 5.76:1, archived #7b1fa2 on #e1bee7 4.97:1; borders 6.66:1
+   and 6.77:1 against the banner tints. Dark: #ffb74d on #4d3414 6.68:1,
+   #e1bee7 on #3d2a45 7.87:1; borders 8.14:1 and 9.39:1. */
+.dpma-status-superseded .dpma-status-badge {
+    background-color: var(--dpma-status-superseded-label-bg);
+    border: 1px solid var(--dpma-status-superseded-label-color);
+    color: var(--dpma-status-superseded-label-color);
+}
+
+.dpma-status-archived .dpma-status-badge {
+    background-color: var(--dpma-status-archived-label-bg);
+    border: 1px solid var(--dpma-status-archived-label-color);
+    color: var(--dpma-status-archived-label-color);
+}
+
+.dpma-superseded-link {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+}
+
+.dpma-superseded-link a {
+    --dpma-link-color: var(--dpma-color-primary-text);
+    color: var(--dpma-link-color);
+    text-decoration: none;
+}
+
+.dpma-superseded-link a:hover {
+    text-decoration: underline;
+}
+
+/* ==========================================================================
+   PDF Download Button
+   ========================================================================== */
+
+.dpma-document-sidebar-footer {
+    padding-block: 1rem 0;
+    margin-inline: calc(-1 * var(--dpma-sidebar-pad));
+    padding-inline: var(--dpma-sidebar-pad);
+    border-top: 1px solid var(--dpma-border-color);
+    flex-shrink: 0;
+    background: var(--dpma-bg-light);
+    position: relative;
+
+    /* Only needs to sit above the scrolling TOC. The dropdown layer is reserved
+       for the search results list: at the same z-index the footer (later in the
+       DOM) painted over the results once the collapsed sidebar lost its sticky
+       stacking context, and a z-100 footer could also cover a theme's sticky
+       header. */
+    z-index: var(--dpma-z-raised, 1);
+    box-shadow: var(--dpma-shadow-footer-lift, 0 -4px 6px -1px rgb(0 0 0 / 5%));
+}
+
+.dpma-pdf-download {
+
+    /* `box-sizing: border-box` keeps the `width: 100%` rule below from
+     * overflowing the sidebar footer once padding (1.25rem each side =
+     * 40px) is added in `content-box` mode. Same theme-reset dependency
+     * the metadata table hit. */
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    background: var(--dpma-accent-color);
+    --dpma-link-color: var(--dpma-color-text-on-primary);
+    color: var(--dpma-link-color);
+    text-decoration: none;
+    border-radius: var(--dpma-doc-radius);
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: transform 0.1s ease; /* compositor-only; bg changes instantly on hover (INP). Deep-audit F5. */
+}
+
+.dpma-document-sidebar-footer .dpma-pdf-download {
+    width: 100%;
+    justify-content: center;
+}
+
+.dpma-pdf-download:hover {
+    background: var(--dpma-accent-color-dark);
+    --dpma-link-color: var(--dpma-color-text-on-primary-dark);
+    color: var(--dpma-link-color);
+    transform: translateY(-1px);
+}
+
+.dpma-pdf-download:focus {
+    outline: 2px solid var(--dpma-color-primary-text);
+    outline-offset: 2px;
+}
+
+.dpma-pdf-download .dpma-icon {
+    width: 1.1rem;
+    height: 1.1rem;
+
+    /* The font glyph sat centred in a 20px box; keep the button's spacing. */
+    margin-inline: 0.075rem;
+}
+
+/* Demoted while the viewer owes an acknowledgement: the same 44px-high control, in
+   outline form, so it does not outrank the obligation. Specificity (0,2,0) beats the
+   filled :hover/:focus rules above. */
+.dpma-pdf-download.dpma-pdf-download--secondary {
+    background: transparent;
+    border: 2px solid var(--dpma-color-primary-text);
+    --dpma-link-color: var(--dpma-color-primary-text);
+    color: var(--dpma-link-color);
+}
+
+.dpma-pdf-download.dpma-pdf-download--secondary:hover {
+    background: var(--dpma-bg-light);
+    --dpma-link-color: var(--dpma-color-primary-text);
+    color: var(--dpma-link-color);
+}
+
+/* ==========================================================================
+   Document Body Content
+   ========================================================================== */
+
+.dpma-document-body {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--dpma-text-primary);
+
+    /* anywhere (not break-word) so unbreakable runs also shrink the min-content
+       size, letting the column narrow instead of overflowing. */
+    overflow-wrap: anywhere;
+}
+
+/* Prose rules reach only the document's own content. Shortcode output embedded
+   in the body (a [dpma_documents] list, a docs portal) is wrapped in its own
+   .dpma-surface and styles itself. The exclusion is a whole-selector :where()
+   suffix, so specificity stays 0,1,1 (a bare :not() would take its argument's
+   and rise to 0,3,0; wrapping the rule in :where() would fall to 0,1,0 and lose
+   to a theme's `.entry-content h2`). It is anchored at .dpma-document-body
+   because the root .dpma-document is itself a .dpma-surface. */
+.dpma-document-body h2:where(:not(.dpma-document-body .dpma-surface *)) {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 2rem 0 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--dpma-border-color);
+    scroll-margin-top: calc(var(--dpma-sticky-top) + 1rem);
+}
+
+.dpma-document-body h2:first-child:where(:not(.dpma-document-body .dpma-surface *)) {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+}
+
+.dpma-document-body h3:where(:not(.dpma-document-body .dpma-surface *)) {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 1.5rem 0 0.75rem;
+    scroll-margin-top: calc(var(--dpma-sticky-top) + 1rem);
+}
+
+.dpma-document-body h4:where(:not(.dpma-document-body .dpma-surface *)) {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 1.25rem 0 0.5rem;
+}
+
+.dpma-document-body p:where(:not(.dpma-document-body .dpma-surface *)) {
+    margin: 0 0 1rem;
+}
+
+.dpma-document-body ul:where(:not(.dpma-document-body .dpma-surface *)),
+.dpma-document-body ol:where(:not(.dpma-document-body .dpma-surface *)) {
+    margin: 0 0 1rem;
+    padding-inline-start: 1.5rem;
+}
+
+.dpma-document-body li:where(:not(.dpma-document-body .dpma-surface *)) {
+    margin-bottom: 0.5rem;
+}
+
+.dpma-document-body table:where(:not(.dpma-document-body .dpma-surface *)) {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+}
+
+/* WCAG 1.4.10 Reflow — a table wider than its column, or a long preformatted
+   line (white-space: pre ignores overflow-wrap), scrolls inside its own box
+   instead of pushing the page sideways. Not gated on the viewport: the column a
+   document sits in can be narrow on a wide screen. Screen only, so print keeps
+   the natural table layout instead of clipping it.
+
+   The scroll box is the focusable, named .dpma-table-scroll wrapper the
+   template puts around each table/pre (WCAG 2.1.1; its ring is the document's
+   :focus-visible rule). A table or pre the wrapper pass could not place keeps
+   the old behaviour on the element itself, so it still never overflows the
+   page. */
+@media screen {
+
+    .dpma-document-body .dpma-table-scroll {
+        overflow-x: auto;
+    }
+
+    .dpma-document-body :is(table, pre):not(.dpma-table-scroll :is(table, pre)) {
+        display: block;
+        overflow-x: auto;
+    }
+}
+
+.dpma-document-body th:where(:not(.dpma-document-body .dpma-surface *)),
+.dpma-document-body td:where(:not(.dpma-document-body .dpma-surface *)) {
+    border: 1px solid var(--dpma-border-color);
+    padding: 0.75rem;
+    text-align: start;
+}
+
+.dpma-document-body th:where(:not(.dpma-document-body .dpma-surface *)) {
+    background: var(--dpma-bg-light);
+    font-weight: 600;
+}
+
+.dpma-document-body hr:where(:not(.dpma-document-body .dpma-surface *)) {
+    border: none;
+    border-top: 1px solid var(--dpma-border-color);
+    margin: 2rem 0;
+}
+
+/* ==========================================================================
+   Related Documents
+   ========================================================================== */
+
+.dpma-related-documents {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--dpma-border-color);
+}
+
+.dpma-related-documents-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--dpma-text-primary);
+    margin: 0 0 1rem;
+}
+
+.dpma-related-documents-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.dpma-related-documents-list li {
+    margin-bottom: 0.5rem;
+}
+
+.dpma-related-documents-list a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    --dpma-link-color: var(--dpma-color-primary-text);
+    color: var(--dpma-link-color);
+    text-decoration: none;
+}
+
+.dpma-related-documents-list a:hover {
+    text-decoration: underline;
+}
+
+.dpma-related-documents-list .dpma-icon {
+    width: 0.9rem;
+    height: 0.9rem;
+    margin-inline: 0.175rem;
+    opacity: 0.7;
+}
+
+/* Related FAQs (on single document pages) */
+.dpma-related-faqs {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--dpma-border-color);
+}
+
+.dpma-related-faqs-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--dpma-text-primary);
+    margin: 0 0 1rem;
+}
+
+.dpma-related-faqs-list {
+    margin: 0;
+    padding: 0;
+}
+
+.dpma-related-faq-item {
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--dpma-border-color);
+}
+
+.dpma-related-faq-item:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.dpma-related-faq-item dt {
+    margin: 0;
+    font-weight: 500;
+}
+
+.dpma-related-faq-item dt a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    --dpma-link-color: var(--dpma-color-primary-text);
+    color: var(--dpma-link-color);
+    text-decoration: none;
+}
+
+.dpma-related-faq-item dt a:hover {
+    text-decoration: underline;
+}
+
+.dpma-related-faq-item dt .dpma-icon {
+    width: 0.9rem;
+    height: 0.9rem;
+    margin-inline: 0.175rem;
+    opacity: 0.7;
+}
+
+.dpma-related-faq-item dd {
+    margin-block: 0.25rem 0;
+    margin-inline: 1.3rem 0;
+    font-size: 0.9rem;
+    color: var(--dpma-text-secondary);
+    line-height: 1.5;
+}
+
+/* ==========================================================================
+   Breadcrumb Navigation
+   ========================================================================== */
+
+.dpma-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+    color: var(--dpma-doc-text-muted);
+}
+
+.dpma-breadcrumb a {
+    --dpma-link-color: var(--dpma-color-primary-text);
+    color: var(--dpma-link-color);
+    text-decoration: none;
+}
+
+.dpma-breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.dpma-breadcrumb-separator {
+    color: var(--dpma-doc-text-muted);
+}
+
+.dpma-breadcrumb-current {
+    color: var(--dpma-text-primary);
+    font-weight: 500;
+
+    /* anywhere (not break-word) so an unbroken title also lowers the flex item's
+       min-content size and wraps at 320px instead of widening the page. */
+    overflow-wrap: anywhere;
+}
+
+/* ==========================================================================
+   Responsive Design
+   --------------------------------------------------------------------------
+   Breakpoint Scale (Document Context)
+   600px  — Mobile (phones, stacked version info) — viewport,
+            WCAG 1.4.10 reflow is a viewport-width guarantee
+   56em   — Sidebar collapse (sidebar rail + minimum content measure) —
+            896px at a 16px container font size. In a container query `em`
+            resolves against the container's own font size, so the threshold
+            scales with the theme's base type and with text-only zoom, just as
+            the 45ch measure it protects does (a px threshold would leave a
+            200% text zoom overflowing). On a large-type theme (a 22px
+            wrapper font gives 1232px, above the 1200px max-width of
+            .dpma-document) the document is always single-column.
+            @container: the collapse depends on the wrapper's own rendered
+            width (container-type: inline-size on .dpma-document-wrapper
+            above), not the viewport, because a constraining theme can leave
+            a wide viewport with a narrow wrapper (2E-002/2E-011)
+   ========================================================================== */
+
+@container (max-width: 56em) {
+
+    .dpma-document-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* One column: back to source order (title block, rail, main). */
+    .dpma-document-grid--single > .dpma-document-content,
+    .dpma-document-grid--single > .dpma-document-sidebar,
+    .dpma-document-grid--single > .dpma-document-main {
+        grid-column: 1;
+        grid-row: auto;
+    }
+
+    .dpma-document-sidebar {
+        border-inline-end: none;
+        border-bottom: 1px solid var(--dpma-border-color);
+        --dpma-sidebar-pad: 1rem;
+
+        /* One column: the rail is no longer a side rail, so drop the sticky
+           positioning and the viewport-height clamp it carried. */
+        position: static;
+        max-height: none;
+        overflow: visible;
+    }
+
+    .dpma-document-sidebar .dpma-document-search {
+        padding-bottom: 0;
+        border-bottom: none;
+    }
+
+    /* The rail sits between the title and the text here, so the download is a
+       small action beside its own line rather than a full-width bar, and the
+       footer lifts off nothing (no TOC scrolls beneath it when stacked). */
+    .dpma-document-sidebar-footer {
+        box-shadow: none;
+    }
+
+    .dpma-document-sidebar-footer .dpma-pdf-download {
+        width: auto;
+        padding: 0.4rem 0.75rem;
+        font-size: 0.85rem;
+    }
+
+    .dpma-toc-wrapper {
+
+        /* Paired with the default in the base rule — see the comment there. */
+        --dpma-toc-collapsible: 1;
+        padding-top: 0.5rem;
+    }
+
+    .dpma-toc-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0;
+        padding: 0.75rem 0;
+        border-bottom: none;
+        min-height: 44px;
+    }
+
+    /* The arrow moved from the heading's ::after onto the real button, so the
+       affordance and the control are the same element. This is the toggle's
+       only reveal: its default hide is in frontend.css (shared TOC component),
+       and `:not([hidden])` lets toc.js's `hidden` win over this display. */
+    .dpma-toc-toggle:not([hidden]) {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    /* Chevron drawn from two borders of a rotated square — no icon font, which
+       the front end does not load for logged-out visitors. currentcolor keeps it
+       visible in forced-colors and in dark mode. The corner points down
+       (collapsed) and up (expanded); the RTL mirror below swaps the corner side
+       so the rotation lands on the same vertical axis. */
+    .dpma-toc-toggle::after {
+        content: "";
+        inline-size: 0.6rem;
+        block-size: 0.6rem;
+        border-inline-end: 2px solid currentcolor;
+        border-block-end: 2px solid currentcolor;
+        transform: translateY(-25%) rotate(45deg);
+        transition: transform 0.2s ease;
+    }
+
+    [dir="rtl"] .dpma-toc-toggle::after {
+        transform: translateY(-25%) rotate(-45deg);
+    }
+
+    .dpma-toc-toggle:focus-visible {
+        outline: 2px solid currentcolor;
+        outline-offset: 2px;
+    }
+
+    .dpma-toc-wrapper.is-expanded .dpma-toc-toggle::after {
+        transform: translateY(25%) rotate(-135deg);
+    }
+
+    [dir="rtl"] .dpma-toc-wrapper.is-expanded .dpma-toc-toggle::after {
+        transform: translateY(25%) rotate(135deg);
+    }
+
+    .dpma-toc-list {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--dpma-border-color);
+    }
+
+    /* The collapse is gated on JS, not on the layout alone, and from the first
+       frame: the pre-paint marker (assets/js/document/toc-marker.js) sets
+       `dpma-toc-js` on <html> before the page paints, so hydration no longer
+       shifts the article (F-S3-01). The marker withdraws it unless toc.js
+       runs, so with no JS (or a module that fails to load) the list stays
+       open and a narrow-layout reader is never left with a TOC nothing can
+       expand. The heading row is only a tap target once toc.js has wired the
+       toggle (data-dpma-toc-ready). */
+    .dpma-toc-wrapper[data-dpma-toc-ready] .dpma-toc-title {
+        cursor: pointer;
+    }
+
+    html.dpma-toc-js .dpma-toc-wrapper:not(.is-expanded) .dpma-toc-list {
+        display: none;
+    }
+
+    .dpma-document-content {
+        padding: 1.5rem;
+    }
+
+    .dpma-document-main {
+        padding-inline: 1.5rem;
+        padding-block-end: 1.5rem;
+    }
+
+    .dpma-document-title--single {
+        font-size: 1.5rem;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .dpma-document {
+        padding: 0.75rem;
+    }
+
+    .dpma-document-content {
+        padding: 1rem;
+    }
+
+    .dpma-document-main {
+        padding-inline: 1rem;
+        padding-block-end: 1rem;
+    }
+
+    .dpma-document-title--single {
+        font-size: 1.3rem;
+    }
+
+    .dpma-document-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    /* Responsive Version Info */
+    .dpma-version-info-row {
+        flex-direction: column;
+    }
+
+    .dpma-version-info-label,
+    .dpma-version-info-value {
+        flex: 1 0 100%;
+        border-inline-end: none;
+    }
+
+    .dpma-version-info-label {
+        border-bottom: 1px solid var(--dpma-border-color);
+    }
+
+}
+
+/* ==========================================================================
+   Print Styles
+   ========================================================================== */
+
+@media print {
+
+    /* Fills that carry information (document type, status, version magnitude,
+       acknowledgement dot) would print blank — and the white label text on a
+       dark fill would print white-on-white. Ask the browser to keep them. */
+    .dpma-document-type-badge,
+    .dpma-status-badge,
+    .dpma-version-type,
+    .dpma-status-banner .dpma-version-info-label,
+    .dpma-ack-status__dot {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .dpma-document-grid {
+        display: block;
+    }
+
+    .dpma-document-wrapper {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+    }
+
+    .dpma-document {
+        max-width: 100%;
+    }
+
+    .dpma-document-content,
+    .dpma-document-main {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+
+    .dpma-document-header--single {
+        border-bottom: 1px solid #000;
+        padding-bottom: 0.5em;
+        margin-bottom: 1em;
+    }
+
+    .dpma-document-title--single {
+        font-size: 18pt;
+    }
+
+    .dpma-document-meta {
+        font-size: 9pt;
+        color: #333;
+    }
+
+    .dpma-version-info {
+        border: 1px solid #ccc;
+        break-inside: avoid;
+    }
+
+    .dpma-document-body h2:where(:not(.dpma-document-body .dpma-surface *)),
+    .dpma-document-body h3:where(:not(.dpma-document-body .dpma-surface *)) {
+        break-after: avoid;
+    }
+
+    .dpma-document-body table:where(:not(.dpma-document-body .dpma-surface *)),
+    .dpma-document-body figure:where(:not(.dpma-document-body .dpma-surface *)),
+    .dpma-document-body img:where(:not(.dpma-document-body .dpma-surface *)) {
+        break-inside: avoid;
+    }
+
+    .dpma-version-history {
+        break-before: page;
+    }
+
+    .dpma-version-entry {
+        break-inside: avoid;
+    }
+
+    .dpma-related-documents {
+        break-inside: avoid;
+    }
+
+    .dpma-breadcrumb a {
+        color: #000;
+        text-decoration: none;
+    }
+
+    .dpma-breadcrumb a::after {
+        content: none;
+    }
+
+    /* Show link URLs after anchors in body content for reference */
+    .dpma-document-body a[href^="http"]::after {
+        content: " (" attr(href) ")";
+        font-size: 8pt;
+        color: #666;
+        word-break: break-all;
+    }
+
+    .dpma-ack-banner {
+        border: 1px solid #000;
+        background: none;
+    }
+}
+
+/* ==========================================================================
+   Windows High Contrast Mode (forced-colors)
+   ========================================================================== */
+
+@media (forced-colors: active) {
+
+    /* Document type / version badges are filled chips whose text names the
+       type, so the fill is decoration: let the user's palette recolour them and
+       keep a visible edge. (forced-color-adjust: none is reserved for leaves
+       whose authored colour IS the meaning — the dot and mark below.) */
+    .dpma-document-type-badge,
+    [class*="dpma-badge-"] {
+        outline: 1px solid ButtonText;
+    }
+
+    /* Active / hovered TOC entry is shown by a wash plus an accent edge; the wash
+       is stripped, so carry the state on the edge in a system colour. */
+    .dpma-toc-list a:hover,
+    .dpma-toc-list a.active {
+        border-inline-start-color: Highlight;
+    }
+
+    /* Search box: the wrapper's focus-within border colour and ring shadow are
+       author colours, and the filled button is identified by its fill alone. */
+    .dpma-document-sidebar .dpma-search-input-wrapper:focus-within {
+        border-color: Highlight;
+    }
+
+    .dpma-document-sidebar .dpma-search-button {
+        border-inline-start: 1px solid ButtonText;
+    }
+
+    /* The PDF download control is identified by its fill alone, which the user's
+       palette replaces with Canvas. A border (not an outline) leaves the 2px
+       :focus outline a distinct state. */
+    .dpma-pdf-download {
+        border: 1px solid ButtonText;
+    }
+
+    /* Reading progress bar — use system Highlight colour */
+    .dpma-reading-progress-bar {
+        background: Highlight;
+        forced-color-adjust: none;
+    }
+
+    /* Status dot relies on background colour alone — add an outline so it
+     * remains visible once forced-colors strips background-color. */
+    .dpma-ack-status__dot {
+        outline: 1px solid ButtonText;
+        forced-color-adjust: none;
+    }
+}
+
+/* ==========================================================================
+   Accessibility Enhancements
+   ========================================================================== */
+
+/* Fallback ring for any focusable in a document that has no ring of its own
+   (the safety net the Pro themes used to carry). Whole selector in :where() =
+   zero specificity, so every component ring below and elsewhere still wins.
+   Inside the document, so the dark layer remaps the token. Forced colours
+   already substitutes a system colour for outline-color. */
+:where(.dpma-document :focus-visible) {
+    outline: 2px solid var(--dpma-color-primary-text);
+    outline-offset: 2px;
+}
+
+.dpma-toc-list a:focus-visible {
+    outline: 2px solid var(--dpma-color-primary-text);
+    outline-offset: 2px;
+}
+
+.dpma-document-body a:focus-visible {
+    outline: 2px solid var(--dpma-color-primary-text);
+    outline-offset: 2px;
+}
+
+/* Skip to Content Link */
+.dpma-skip-link {
+    position: absolute;
+    inset-inline-start: -9999px;
+    top: auto;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+/* On the single-document template the skip link is a preceding SIBLING of
+   .dpma-document, so the document-scoped --dpma-accent-color is undefined
+   where it renders (the chip used to paint transparent). It reads the global
+   skip-link pair instead — a self-contained light chip declared on :root in
+   frontend.css (#21759b on #f1f1f1, 4.55:1 on any page, DARK-INHERIT in the
+   dark layer) — the same pair the portal's .screen-reader-text skip link
+   uses. The ink is component-owned (--dpma-link-color) so, where the link
+   sits inside a surface (the portal), the dark layer's anchor ink keeps it. */
+.dpma-skip-link:focus {
+    position: fixed;
+    top: 0;
+    inset-inline-start: 0;
+    width: auto;
+    height: auto;
+    padding: 1rem 2rem;
+    background-color: var(--dpma-color-bg-skip-link);
+    --dpma-link-color: var(--dpma-color-primary-skip);
+    color: var(--dpma-link-color);
+    outline: 2px solid currentcolor;
+    outline-offset: -4px;
+    z-index: var(--dpma-z-overlay, 100000);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+/* ==========================================================================
+   Version History Section
+   ========================================================================== */
+
+.dpma-version-history {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--dpma-border-color);
+}
+
+.dpma-version-history-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 0 0 1rem 0;
+    color: var(--dpma-text-primary);
+}
+
+.dpma-version-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.dpma-version-entry {
+    background: var(--dpma-bg-light);
+    border: 1px solid var(--dpma-border-color);
+    border-radius: var(--dpma-doc-radius);
+    padding: 1rem;
+}
+
+.dpma-version-entry-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.dpma-version-number {
+    font-weight: 600;
+    color: var(--dpma-text-primary);
+}
+
+.dpma-version-type {
+    display: inline-block;
+    padding: 0.125rem 0.5rem;
+}
+
+/* MAJOR is not restyled here: the badge also carries the shared .dpma-badge-major
+   (frontend.css, which this sheet depends on), whose slate fill and dark-layer
+   remap are the single source. It is a change-magnitude label, not a danger
+   state, so it must not read as red (F-RED-SEMANTIC).
+
+   L3: MINOR is context-scoped under .dpma-version-type (the document version
+   badge always carries it — see class-document-template.php). Scoping stops the
+   outlined-tint .dpma-badge-minor here from colliding, load-order-dependently,
+   with frontend.css's generic .dpma-badge-minor (blue) when both bundles
+   co-load.
+
+   MINOR: the neutral outlined tint, against MAJOR's solid slate and PATCH's
+   solid green, so the three magnitudes differ in form on every theme and in
+   both modes. All three are remapped tokens, so the dark layer needs no
+   counterpart: text 15.9:1 on #f8f9fa light / 11.50:1 on #2a2a2a dark; the
+   control-boundary edge #8c8f94 is >= 3:1 on both pages. */
+.dpma-version-type.dpma-badge-minor {
+    background-color: var(--dpma-color-bg-alt);
+    border: 1px solid var(--dpma-color-border-input);
+    color: var(--dpma-color-text);
+}
+
+.dpma-version-date {
+    font-size: 0.875rem;
+    color: var(--dpma-doc-text-muted);
+}
+
+.dpma-version-summary {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--dpma-text-secondary);
+    margin-bottom: 0.75rem;
+}
+
+.dpma-version-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--dpma-spacing-md, 1rem) var(--dpma-spacing-xl, 2rem);
+	margin: 0;
+	font-size: 0.8125rem;
+	color: var(--dpma-doc-text-muted);
+}
+
+.dpma-version-author,
+.dpma-version-approved {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+@media (max-width: 600px) {
+
+    .dpma-version-entry-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.25rem;
+    }
+    
+    .dpma-version-meta {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+}
+
+/* ==========================================================================
+   Smooth Scroll Behavior
+   ========================================================================== */
+
+/* Scoped to pages containing a document so this does not become a global
+   side-effect when document.css is loaded alongside other plugin styles.
+   :has() is supported in all modern browsers (Chrome 105+, Safari 15.4+,
+   Firefox 121+). */
+html:has(.dpma-document) {
+    scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    html:has(.dpma-document) {
+        scroll-behavior: auto;
+    }
+
+    .dpma-pdf-download {
+        transition: none;
+        transform: none;
+    }
+
+    /* The bar's scaleX IS its value (JS writes --dpma-progress), so it only
+       loses the easing, never the transform. */
+    .dpma-reading-progress-bar {
+        transition: none;
+    }
+
+    /* The chevron's rotation IS its shape (and its expanded/collapsed state), so
+       it only loses the animation, never the transform. */
+    .dpma-toc-toggle::after {
+        transition: none;
+    }
+}
+
+/* ==========================================================================
+   Search Term Highlighting
+   ========================================================================== */
+
+.dpma-search-highlight {
+    background: var(--dpma-highlight-bg);
+    color: inherit;
+
+    /* Vertical only: the marks are added in idle chunks after first paint and the
+       Hide highlights toggle flips them, so inline padding would widen the text and
+       rewrap lines the reader is already looking at. */
+    padding-block: 0.1em;
+    padding-inline: 0;
+    border-radius: 2px;
+    box-decoration-break: clone;
+
+    /* Non-colour cue (WCAG 1.4.1): the #fff176 fill is 1.16:1 on white, so the
+       mark would otherwise be told apart by colour alone. A bottom bar in the
+       text colour repeats on every wrapped line (box-decoration-break above) and,
+       unlike text-decoration, cannot collide with the underline of a highlighted
+       term inside a link. Forced colours is handled in frontend.css. */
+    box-shadow: inset 0 -0.15em 0 currentcolor;
+}
+
+.dpma-highlights-off .dpma-search-highlight {
+    background: transparent;
+    padding: 0;
+    box-shadow: none;
+}
+
+/* Dark-mode overrides — only apply when admin has enabled
+   dpma_enable_dark_mode (adds .dpma-dark-mode-enabled on body), and only
+   inside a plugin surface, where the dark layer remaps the tokens. */
+@media screen and (prefers-color-scheme: dark) {
+
+    /* The amber fill is a light surface, so it carries its own dark text:
+       the page's light text on it measured 1.58:1; #1f1f1f on #f9a825 is 8.36:1. */
+    body.dpma-dark-mode-enabled .dpma-surface .dpma-search-highlight {
+        background: var(--dpma-highlight-bg-dark);
+        color: var(--dpma-highlight-text-dark);
+    }
+
+    body.dpma-dark-mode-enabled .dpma-surface .dpma-highlights-off .dpma-search-highlight {
+        background: transparent;
+        color: inherit;
+        box-shadow: none;
+    }
+}
+
+/* Dark counterparts for the literal light surfaces (superseded/archived status
+   banners, version preview). They keep their tint family but sit on dark, so the
+   remapped text and link colours stay legible on them. Measured on the pairs
+   below: muted #a7a7a7 / link #7cc4f0 on superseded #3a2810 = 5.85 / 7.39,
+   on archived #2d1f33 = 6.44 / 8.12, on preview #15324a = 5.50 / 6.94,
+   on dashed #12293d = 6.19 / 7.81; labels #ffb74d on #4d3414 = 6.68,
+   #e1bee7 on #3d2a45 = 7.87; re-ack #ff8a94 on #15324a = 5.87. */
+@media screen and (prefers-color-scheme: dark) {
+
+    /* Scoped to the surface like the dark layer's remap: the single-document
+       root is itself a .dpma-surface. The second arm is NOT dead: a docs portal
+       emits a nested .dpma-document inside its shortcode's surface, and when
+       that portal is placed in a document's body, this sheet is loaded and its
+       light token block on .dpma-document reaches the portal. The arm keeps
+       the light tokens from sitting under dark ink there. (The prose rules
+       above deliberately skip that nested surface; these tokens are the part
+       of the singular view that cannot be scoped away.) color-scheme comes from
+       the surface paint (frontend-dark-mode.css). */
+    body.dpma-dark-mode-enabled .dpma-document.dpma-surface,
+    body.dpma-dark-mode-enabled .dpma-surface .dpma-document {
+        --dpma-status-superseded-bg: #3a2810;
+        --dpma-status-superseded-label-bg: #4d3414;
+        --dpma-status-superseded-label-color: #ffb74d;
+        --dpma-status-archived-bg: #2d1f33;
+        --dpma-status-archived-label-bg: #3d2a45;
+        --dpma-status-archived-label-color: #e1bee7;
+        --dpma-preview-bg: #15324a;
+        --dpma-preview-dashed-bg: #12293d;
+        --dpma-preview-reack-color: #ff8a94;
+    }
+}
+
+/* PERF-F21: the reserved slot the document template emits when the request
+   carries ?highlight=. It holds the bar's final height from first paint so the
+   JS fill causes no layout shift (CLS). min-height is the bar's own box at its
+   widest, one row: padding (.5rem top + .5rem bottom) + one line of .875rem text
+   at the inherited line-height. The filled bar wraps on a narrow wrapper (the
+   nowrap toggle drops under the text, and the text itself takes a second line
+   below that), so the narrower tiers below reserve those rows too. They key on
+   the wrapper's width, not the viewport, as the sidebar collapse does. The bar
+   is the wrapper minus the content column's padding, which is 1rem at a
+   viewport of 600px or less and 1.5rem above it (the container is under 56em at
+   these widths, so the 2rem padding never applies); the tiers above are the
+   1rem edges and the viewport block below moves them up by the 1rem the wider
+   padding takes. The bar sits in .dpma-document-main, whose side padding matches
+   the content column's. The container is not moved onto .dpma-document-content: an
+   unnamed @container query inside the content (the 56em one for the title) would
+   then read the content's width instead of the wrapper's. A very long query can
+   still add a line past the narrowest tier. */
+.dpma-highlight-bar--reserved {
+    min-height: 2.75rem;
+}
+
+@container (max-width: 26em) {
+
+    .dpma-highlight-bar--reserved {
+        min-height: 4.75rem;
+    }
+}
+
+@container (max-width: 18.5em) {
+
+    .dpma-highlight-bar--reserved {
+        min-height: 6.25rem;
+    }
+}
+
+@media (width > 600px) {
+
+    @container (max-width: 27em) {
+
+        .dpma-highlight-bar--reserved {
+            min-height: 4.75rem;
+        }
+    }
+
+    @container (max-width: 19.5em) {
+
+        .dpma-highlight-bar--reserved {
+            min-height: 6.25rem;
+        }
+    }
+}
+
+/* The bar is a plain container: its __text span is the role="status" live
+   region and the toggle sits beside it, outside that region. The row wraps
+   so the nowrap toggle drops under the text at 320px instead of forcing the
+   page wider. */
+.dpma-highlight-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    background: var(--dpma-highlight-bar-bg);
+    border: 1px solid var(--dpma-highlight-bar-border);
+    border-radius: var(--dpma-doc-radius);
+    padding: 0.5rem 1rem;
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+    color: var(--dpma-highlight-bar-color);
+}
+
+@media screen and (prefers-color-scheme: dark) {
+
+    body.dpma-dark-mode-enabled .dpma-surface .dpma-highlight-bar {
+        background: var(--dpma-highlight-bar-bg-dark);
+        border-color: var(--dpma-highlight-bar-border-dark);
+        color: var(--dpma-highlight-bar-color-dark);
+    }
+}
+
+.dpma-highlight-bar__text {
+    flex: 1 1 12rem;
+    min-width: 0;
+}
+
+.dpma-highlight-bar__toggle {
+    background: none;
+    border: 1px solid currentcolor;
+    border-radius: var(--dpma-doc-radius);
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8125rem;
+    cursor: pointer;
+    color: inherit;
+    white-space: nowrap;
+}
+
+/* Own ring, not the zero-specificity .dpma-document fallback: a host
+   `button:focus` rule would replace that one with a ring of unknown contrast on
+   the yellow bar. currentcolor is the bar's own ink (#5d4037 on #fff9c4 8.7:1;
+   #ffe082 on #4e342e 8.75:1 in the opt-in dark layer) and maps to ButtonText in
+   forced colours. */
+.dpma-highlight-bar__toggle:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Version Preview Banner
+   ========================================================================== */
+
+.dpma-preview-banner {
+    background: var(--dpma-preview-bg);
+    border: 2px solid var(--dpma-preview-border);
+    border-radius: var(--dpma-doc-radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.dpma-preview-banner__inner strong {
+    display: block;
+    font-size: 1rem;
+    color: var(--dpma-color-primary-text);
+    margin-bottom: 0.25rem;
+}
+
+.dpma-preview-banner__inner p {
+    margin: 0.25rem 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--dpma-text-secondary);
+}
+
+.dpma-preview-banner__reack {
+    color: var(--dpma-preview-reack-color);
+    font-weight: 600;
+}
+
+/* Pending changelog entry */
+
+.dpma-version-entry--preview {
+    border: 2px dashed var(--dpma-accent-color);
+    background: var(--dpma-preview-dashed-bg);
+    position: relative;
+}
+
+.dpma-version-entry--preview .dpma-version-number {
+    color: var(--dpma-color-primary-text);
+}
+
+/* ==========================================================================
+   Theme Chrome Suppression — Document Singular (F-CHROME-LEAK)
+   ========================================================================== */
+
+/*
+ * The document view renders its own header (.dpma-document-header) and meta
+ * bar (.dpma-document-meta) — it is a self-contained governed document, not a
+ * blog post. Left alone, the active theme's own byline/entry-meta and
+ * post-to-post navigation chrome leaks in around it (a dangling
+ * "Written by … in …", "More Posts: …", and the dead whitespace those
+ * elements' boxes leave behind).
+ *
+ * Scoped to the `dpma-document-singular` body class (added only on the
+ * document CPT singular view by
+ * Document_Template::add_document_singular_body_class()) AND, for the byline
+ * and entry meta, to the `dpma-document-entry` post class that
+ * Document_Template::add_document_entry_post_class() puts on the queried
+ * document's own article wrapper — so a widget area or related-posts loop on
+ * the same page keeps its `.posted-on` / `.byline` meta. Residual: a classic
+ * theme that prints the byline outside its `post_class()` element (a hero
+ * header), or never calls `post_class()`, keeps its byline; theme review
+ * requires `post_class()`, so that is the accepted trade-off. No other post
+ * type, archive, or template is affected. Post-to-post navigation is also
+ * suppressed at the PHP layer via the core `next_post_link` /
+ * `previous_post_link` filters (Document_Template::suppress_document_post_navigation());
+ * `nav.navigation.post-navigation` is the markup WP core's own
+ * get_the_post_navigation() emits (its `.nav-links` child sits inside it), so
+ * this CSS rule is belt-and-suspenders for themes that build equivalent
+ * markup by hand. It targets `.post-navigation` ONLY: the bare `nav.navigation`
+ * and `.nav-links` classes are shared with core's comment pagination and
+ * posts pagination, which must keep rendering. `display: none` removes each
+ * element's box (and its margin/padding) entirely, which is what closes the
+ * dead-whitespace gap.
+ */
+body.dpma-document-singular .dpma-document-entry :is(.entry-meta, .entry-footer, .byline, .posted-by, .posted-on),
+body.dpma-document-singular .post-navigation {
+    display: none;
+}
+
+/* ==========================================================================
+   Print: hidden chrome
+   --------------------------------------------------------------------------
+   Last in the file on purpose. These are single-class rules, so they beat the
+   earlier single-class `display` declarations by source order alone; the one
+   later `display` rule (.dpma-highlight-bar { display: flex }) is why this
+   block must follow it rather than raise its own priority.
+   ========================================================================== */
+
+@media print {
+
+    .dpma-document-sidebar,
+    .dpma-reading-progress,
+    .dpma-pdf-download,
+    .dpma-document-sidebar-footer,
+    .dpma-document-form-actions,
+    .dpma-ack-form,
+    .dpma-bookmark-form,
+    .dpma-bookmark-toggle,
+    .dpma-highlight-bar,
+    .dpma-search,
+    .dpma-search-form,
+    .dpma-search-results,
+    .dpma-suggest-edit,
+    .dpma-skip-link {
+        display: none;
+    }
+}

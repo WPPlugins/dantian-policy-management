@@ -1,0 +1,75 @@
+/**
+ * Compare with live version (F-4)
+ *
+ * The evidence an approver decides on, printed above the body of a pending-version
+ * preview. Loaded only where Document_Template::render_compare_panel() prints the
+ * panel, so no other reader of a document downloads it. It reads tokens that
+ * document.css (on .dpma-document) and frontend.css define, and loads after both.
+ *
+ * @package Dpma
+ */
+
+.dpma-preview-compare {
+    border: 1px solid var(--dpma-preview-border);
+    border-radius: var(--dpma-doc-radius);
+    padding: 0.75rem 1.25rem;
+    margin-bottom: 1.5rem;
+    color: var(--dpma-text-primary);
+}
+
+.dpma-preview-compare > summary {
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.dpma-preview-compare .dpma-inline-diff-section {
+    margin-block-start: 1rem;
+}
+
+.dpma-preview-compare .dpma-inline-diff-heading {
+    margin: 0 0 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.dpma-preview-compare .dpma-inline-diff-body {
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+}
+
+/* Underline (insert) / strikethrough (delete): the tint alone is a hue-only cue (WCAG 1.4.1). */
+.dpma-preview-compare ins {
+    background: var(--dpma-color-success-bg);
+    color: inherit;
+    text-decoration: underline;
+    padding: 1px 2px;
+    border-radius: 2px;
+}
+
+.dpma-preview-compare del {
+    background: var(--dpma-color-danger-bg);
+    color: inherit;
+    text-decoration: line-through;
+    padding: 1px 2px;
+    border-radius: 2px;
+}
+
+@media (forced-colors: active) {
+    .dpma-preview-compare {
+        border-color: CanvasText;
+    }
+
+    /* The tint is dropped: the underline and strikethrough carry the meaning, in system colours. */
+    .dpma-preview-compare ins {
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+    }
+
+    .dpma-preview-compare del {
+        forced-color-adjust: none;
+        background: ButtonFace;
+        color: GrayText;
+    }
+}

@@ -1,0 +1,460 @@
+/**
+ * Dpma - Frontend FAQ Styles
+ *
+ * Split from frontend.css for conditional loading on FAQ interfaces.
+ *
+ * @package Dpma
+ */
+
+/* ==========================================================================
+   FAQ Styles
+   ========================================================================== */
+
+/* FAQ Container */
+.dpma-faqs {
+    margin: var(--dpma-spacing-lg) 0;
+
+    /* A size container: the compact layout below follows the FAQ's own width
+       (sidebar, Columns block), not the viewport's. The explicit inline-size
+       stops a flex/grid parent from shrink-wrapping an inline-size container to
+       zero. */
+    container: dpma-faq / inline-size;
+    inline-size: 100%;
+}
+
+/* FAQ Search */
+.dpma-faq-search {
+    margin-bottom: var(--dpma-spacing-lg);
+}
+
+/* Search-only mode - hide FAQs until search is engaged. Only once the script is
+   going to take the list over: it is the script that reveals the list again, so
+   without it the list stays visible and the box is a plain GET search (F-S7-01).
+   "Going to" is html.dpma-faq-js, a pre-paint class from a head marker
+   (assets/js/frontend/faq-marker.js) that the frontend entry confirms and
+   withdraws if the FAQ module fails to load, so the list is hidden from the
+   first frame instead of shifting the page when the module arrives (S5-01).
+   .dpma-faqs--enhanced, added by faqs.js, covers a list rendered without that
+   marker (a widget or do_shortcode()), as before. The list is only ever hidden
+   here, never given a display value back: once a search is active this rule
+   stops matching and the list's own layout (flex stack / grid) applies. */
+html.dpma-faq-js .dpma-faqs[data-search-only="true"]:not(.dpma-search-active) .dpma-faq-list,
+.dpma-faqs--enhanced[data-search-only="true"]:not(.dpma-search-active) .dpma-faq-list {
+	display: none;
+}
+
+.dpma-faq-search-empty {
+	display: none;
+	padding: var(--dpma-spacing-xl);
+	text-align: center;
+	color: var(--dpma-color-text-muted);
+	font-style: italic;
+}
+
+html.dpma-faq-js .dpma-faqs[data-search-only="true"]:not(.dpma-search-active) .dpma-faq-search-empty,
+.dpma-faqs--enhanced[data-search-only="true"]:not(.dpma-search-active) .dpma-faq-search-empty {
+	display: block;
+}
+
+/* The search form's submit button is the no-JS route; the module searches as
+   the reader types, so it is not shown once the module runs. */
+html.dpma-faq-js .dpma-faqs .dpma-faq-search-submit,
+.dpma-faqs--enhanced .dpma-faq-search-submit {
+    display: none;
+}
+
+.dpma-faq-search-submit {
+    min-height: 44px;
+    margin-top: var(--dpma-spacing-sm);
+    padding: var(--dpma-spacing-sm) var(--dpma-spacing-lg);
+    border: 1px solid var(--dpma-color-border-input);
+    border-radius: var(--dpma-radius);
+    background: var(--dpma-color-bg);
+    color: var(--dpma-color-text);
+    font-family: inherit;
+    font-size: var(--dpma-font-size-base);
+    cursor: pointer;
+}
+
+.dpma-faq-search-submit:focus-visible {
+    outline: 2px solid var(--dpma-color-primary-text);
+    outline-offset: 2px;
+}
+
+/* Scoped to the component root (0,2,0) so a theme's bare `input[type="search"]`
+   rule cannot outrank the plugin's own field colours, border and focus ring. */
+.dpma-faqs .dpma-faq-search-input {
+    width: 100%;
+    padding: var(--dpma-spacing-md);
+    border: 1px solid var(--dpma-color-border-input);
+    border-radius: var(--dpma-radius);
+    background-color: var(--dpma-color-bg);
+    color: var(--dpma-color-text);
+    font-size: var(--dpma-font-size-base);
+}
+
+.dpma-faqs .dpma-faq-search-input:focus-visible {
+    outline: 2px solid var(--dpma-color-primary-text);
+    outline-offset: 2px;
+    border-color: var(--dpma-color-primary);
+}
+
+/* FAQ List Container */
+.dpma-faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--dpma-spacing-md);
+}
+
+.dpma-faq-grid { /* REACHABLE: [dpma_faqs style="grid"] shortcode attribute */
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: var(--dpma-spacing-lg);
+}
+
+/* FAQ Accordion Styles */
+.dpma-faq-accordion-item {
+    border: 1px solid var(--dpma-color-border);
+    border-radius: var(--dpma-radius);
+    background: var(--dpma-color-bg);
+}
+
+/* No box-shadow transition: paint-only animation, instant on hover (INP), as hub.css. */
+.dpma-faq-accordion-item:hover {
+    box-shadow: var(--dpma-shadow);
+}
+
+.dpma-faq-accordion-item[open] {
+    border-color: var(--dpma-color-primary);
+}
+
+.dpma-faq-accordion-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--dpma-spacing-md) var(--dpma-spacing-lg);
+    cursor: pointer;
+    font-weight: 600;
+    font-size: var(--dpma-font-size-lg);
+    color: var(--dpma-color-text);
+    list-style: none;
+}
+
+/* Remove default disclosure triangle */
+.dpma-faq-accordion-summary::-webkit-details-marker {
+    display: none;
+}
+
+.dpma-faq-question-text {
+    flex: 1;
+}
+
+/* Custom expand/collapse icon */
+.dpma-faq-icon {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    margin-inline-start: var(--dpma-spacing-md);
+    position: relative;
+    transition: transform var(--dpma-transition);
+}
+
+/* Each bar is centred by stretching its box to the icon and letting auto
+   margins split the rest. A translate(-50%) paired with inset-inline-start
+   mis-centres in RTL, because the transform is physical and the inset is not. */
+.dpma-faq-icon::before,
+.dpma-faq-icon::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    background: currentcolor;
+}
+
+.dpma-faq-icon::before {
+    width: 16px;
+    height: 2px;
+}
+
+.dpma-faq-icon::after {
+    width: 2px;
+    height: 16px;
+    transition: opacity var(--dpma-transition);
+}
+
+.dpma-faq-accordion-item[open] .dpma-faq-icon::after {
+    opacity: 0;
+}
+
+/* Focus state */
+.dpma-faq-accordion-summary:focus-visible {
+    outline: 2px solid var(--dpma-color-primary-text);
+    outline-offset: 2px;
+}
+
+/* Answer content */
+.dpma-faq-accordion-content {
+    padding: 0 var(--dpma-spacing-lg) var(--dpma-spacing-lg);
+    animation: dpma-faq-fade-in var(--dpma-transition);
+}
+
+@keyframes dpma-faq-fade-in {
+
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.dpma-faq-answer {
+    margin-bottom: var(--dpma-spacing-md);
+    line-height: 1.6;
+    color: var(--dpma-color-text);
+}
+
+.dpma-faq-answer p:first-child {
+    margin-top: 0;
+}
+
+.dpma-faq-answer p:last-child {
+    margin-bottom: 0;
+}
+
+.dpma-faq-answer ul,
+.dpma-faq-answer ol {
+    margin-inline-start: var(--dpma-spacing-lg);
+}
+
+.dpma-faq-answer code {
+    background: var(--dpma-color-bg-alt);
+    padding: 0.125rem var(--dpma-spacing-xs);
+    border-radius: var(--dpma-radius-sm);
+    font-size: 0.9em;
+}
+
+/* FAQ List Style */
+.dpma-faq-list-item {
+    padding: var(--dpma-spacing-lg);
+    border: 1px solid var(--dpma-color-border);
+    border-radius: var(--dpma-radius);
+    background: var(--dpma-color-bg);
+}
+
+.dpma-faq-list-item .dpma-faq-question {
+    margin: 0 0 var(--dpma-spacing-md);
+    font-size: var(--dpma-font-size-lg);
+    font-weight: 600;
+    color: var(--dpma-color-text);
+}
+
+/* FAQ Grid Style */
+.dpma-faq-grid-item {
+    border: 1px solid var(--dpma-color-border);
+    border-radius: var(--dpma-radius);
+    background: var(--dpma-color-bg);
+}
+
+.dpma-faq-grid-item:hover {
+    box-shadow: var(--dpma-shadow);
+}
+
+.dpma-faq-grid-inner {
+    padding: var(--dpma-spacing-lg);
+}
+
+.dpma-faq-grid-item .dpma-faq-question {
+    margin: 0 0 var(--dpma-spacing-md);
+    font-size: var(--dpma-font-size-lg);
+    font-weight: 600;
+    color: var(--dpma-color-text);
+}
+
+/* Single FAQ */
+.dpma-single-faq {
+    padding: var(--dpma-spacing-lg);
+    border: 1px solid var(--dpma-color-border);
+    border-radius: var(--dpma-radius);
+    background: var(--dpma-color-bg);
+}
+
+.dpma-single-faq .dpma-faq-question {
+    margin: 0 0 var(--dpma-spacing-md);
+    font-size: var(--dpma-font-size-lg);
+    font-weight: 600;
+    color: var(--dpma-color-text);
+}
+
+/* Source Document Link */
+.dpma-faq-source-link {
+    display: flex;
+    align-items: center;
+    gap: var(--dpma-spacing-xs);
+    margin: var(--dpma-spacing-sm) 0 0;
+    padding: var(--dpma-spacing-sm) 0;
+    font-size: var(--dpma-font-size-sm);
+    color: var(--dpma-color-text-muted);
+}
+
+.dpma-faq-source-link .dpma-faq-source-icon {
+    flex: none;
+    width: 0.85rem;
+    height: 0.85rem;
+    opacity: 0.6;
+}
+
+.dpma-faq-source-label {
+    font-weight: 500;
+}
+
+.dpma-faq-source-link a {
+    --dpma-link-color: var(--dpma-color-primary-text);
+    color: var(--dpma-link-color);
+
+    /* Underlined at rest: the link differs from the muted "Source:" label by hue
+       alone (1.21:1), so colour cannot be its only cue. */
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
+.dpma-faq-source-link a:hover {
+    text-decoration-thickness: 2px;
+}
+
+/* Client-side search toggles the `hidden` property on these; each has an
+   author `display` (or is an item box) that would otherwise outrank the
+   user-agent [hidden] rule. */
+[data-faq-id][hidden],
+.dpma-faq-load-more[hidden] {
+    display: none;
+}
+
+/* Error/Empty states */
+.dpma-no-faqs {
+    padding: var(--dpma-spacing-xl);
+    text-align: center;
+    color: var(--dpma-color-text-muted);
+    font-style: italic;
+}
+
+/* "Load more FAQs" region: the link and its status line */
+.dpma-faq-load-more {
+    padding: var(--dpma-spacing-md) 0;
+    text-align: center;
+}
+
+/* Server-search failure message, inserted above the list by faqs.js and
+   emptied (not removed) when the next search starts. The tint-text token is
+   measured on the plain page, not on a tint: 11.0:1 on the default
+   --dpma-color-bg, 10.4:1 on the Warm theme's, and the dark layer remaps it
+   to a light red (7.4:1 on its dark page). The side bar is a second,
+   non-colour cue. */
+.dpma-faq-search-error {
+    margin: 0 0 var(--dpma-spacing-md);
+    padding-inline-start: var(--dpma-spacing-sm);
+    border-inline-start: 3px solid var(--dpma-color-danger);
+    color: var(--dpma-color-danger-text);
+    font-size: var(--dpma-font-size-sm);
+    font-weight: 600;
+}
+
+.dpma-faq-search-error:empty {
+    display: none;
+}
+
+/* A failed "Load more FAQs" page, shown beside the link (which faqs.js
+   relabels to retry). The status line is the region's live region; this line
+   is the visible copy. Same tokens and side bar as the search error above. */
+.dpma-faq-load-error {
+    margin: 0 0 var(--dpma-spacing-sm);
+    padding-inline-start: var(--dpma-spacing-sm);
+    border-inline-start: 3px solid var(--dpma-color-danger);
+    color: var(--dpma-color-danger-text);
+    font-size: var(--dpma-font-size-sm);
+    font-weight: 600;
+    text-align: start;
+}
+
+/* Responsive: one column from 640px of FAQ width down (two grid tracks need
+   ~624px), with the tighter accordion padding. */
+@container dpma-faq (max-width: 40em) {
+
+    .dpma-faq-grid { /* REACHABLE: [dpma_faqs style="grid"] shortcode attribute */
+        grid-template-columns: 1fr;
+    }
+
+    .dpma-faq-accordion-summary {
+        font-size: var(--dpma-font-size-base);
+        padding: var(--dpma-spacing-sm) var(--dpma-spacing-md);
+    }
+
+    .dpma-faq-accordion-content {
+        padding: 0 var(--dpma-spacing-md) var(--dpma-spacing-md);
+    }
+}
+
+/* ==========================================================================
+   Windows High Contrast Mode (forced-colors)
+   ========================================================================== */
+
+@media (forced-colors: active) {
+
+    /* Accordion item border ensures visibility */
+    .dpma-faq-accordion-item {
+        outline: 1px solid ButtonText;
+    }
+
+    /* Custom expand/collapse icon uses currentColor — remains visible */
+}
+
+/* ==========================================================================
+   Accessibility — Reduced Motion
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .dpma-faq-accordion-content {
+        animation: none;
+        opacity: 1;
+        transform: none;
+    }
+
+    .dpma-faq-icon,
+    .dpma-faq-icon::after {
+        transition: none;
+    }
+}
+
+/* Print styles for FAQs */
+@media print {
+
+    .dpma-faq-search,
+    .dpma-faq-feedback,
+    .dpma-faq-search-error,
+    .dpma-faq-load-more {
+        display: none;
+    }
+
+    .dpma-faq-accordion-item {
+        border: 1px solid #000;
+        break-inside: avoid;
+    }
+
+    /* A closed <details> prints only its <summary>, so every collapsed answer
+       would be lost on paper. The content slot is what the browser hides
+       (content-visibility), so reveal that — the [open] attribute is not
+       needed. Browsers without ::details-content drop this one rule and
+       print the open items only. */
+    .dpma-faq-accordion-item::details-content {
+        content-visibility: visible;
+        display: block;
+    }
+
+    .dpma-faq-icon {
+        display: none;
+    }
+}

@@ -1,0 +1,90 @@
+<?php return array (
+  'root' => 
+  array (
+    'name' => '__root__',
+    'pretty_version' => 'dev-main',
+    'version' => 'dev-main',
+    'reference' => '169a20dfd021b2cc36e33889da286ab70b422db6',
+    'type' => 'library',
+    'install_path' => __DIR__ . '/../',
+    'aliases' => 
+    array (
+    ),
+    'dev' => true,
+  ),
+  'versions' => 
+  array (
+    'dompdf/dompdf' => 
+    array (
+      'pretty_version' => 'v3.1.6',
+      'version' => '3.1.6.0',
+      'reference' => '6d4b4eb8500f7a786da8868ba463a71b725a4005',
+      'type' => 'library',
+      'install_path' => __DIR__ . '/../dompdf/dompdf',
+      'aliases' => 
+      array (
+      ),
+      'dev_requirement' => false,
+    ),
+    'dompdf/php-font-lib' => 
+    array (
+      'pretty_version' => '1.0.2',
+      'version' => '1.0.2.0',
+      'reference' => 'a6e9a688a2a80016ac080b97be73d3e10c444c9a',
+      'type' => 'library',
+      'install_path' => __DIR__ . '/../dompdf/php-font-lib',
+      'aliases' => 
+      array (
+      ),
+      'dev_requirement' => false,
+    ),
+    'dompdf/php-svg-lib' => 
+    array (
+      'pretty_version' => '1.0.2',
+      'version' => '1.0.2.0',
+      'reference' => '8259ffb930817e72b1ff1caef5d226501f3dfeb1',
+      'type' => 'library',
+      'install_path' => __DIR__ . '/../dompdf/php-svg-lib',
+      'aliases' => 
+      array (
+      ),
+      'dev_requirement' => false,
+    ),
+    'masterminds/html5' => 
+    array (
+      'pretty_version' => '2.12.0',
+      'version' => '2.12.0.0',
+      'reference' => '15e16663bd6f512352209d0e3a789c0a691c0d9b',
+      'type' => 'library',
+      'install_path' => __DIR__ . '/../masterminds/html5',
+      'aliases' => 
+      array (
+      ),
+      'dev_requirement' => false,
+    ),
+    'sabberworm/php-css-parser' => 
+    array (
+      'pretty_version' => 'v9.5.0',
+      'version' => '9.5.0.0',
+      'reference' => 'f284e63b6e891e0c28631e54ba06c3ed102a9ef3',
+      'type' => 'library',
+      'install_path' => __DIR__ . '/../sabberworm/php-css-parser',
+      'aliases' => 
+      array (
+      ),
+      'dev_requirement' => false,
+    ),
+    'smalot/pdfparser' => 
+    array (
+      'pretty_version' => 'v2.13.1',
+      'version' => '2.13.1.0',
+      'reference' => 'a71c6dd38e60a995fdb4d36e4433b8b3557c65dc',
+      'type' => 'library',
+      'install_path' => __DIR__ . '/../smalot/pdfparser',
+      'aliases' => 
+      array (
+      ),
+      'dev_requirement' => false,
+    ),
+  ),
+);

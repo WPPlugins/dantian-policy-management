@@ -1,0 +1,231 @@
+/* ==========================================================================
+   Dpma — Dark mode (admin opt-in)
+   --------------------------------------------------------------------------
+   Loaded ONLY when dpma_enable_dark_mode option is true. Gated
+   by both an explicit admin opt-in AND prefers-color-scheme: dark —
+   never auto-activates on system preference alone. The dark-mode body
+   class (dpma-dark-mode-enabled) is added by
+   Plugin::maybe_add_dark_mode_class() on the same option flag.
+   Extracted from the monolithic assets/css/frontend.css in the
+   2026-05-07 perf refactor (audit finding H-2). The original
+   bundle no longer ships those rules.
+   ========================================================================== */
+
+/* ==========================================================================
+   Dark Mode (admin opt-in + OS preference)
+
+   Gated by BOTH an explicit admin opt-in (body.dpma-dark-mode-enabled,
+   added by Plugin::maybe_add_dark_mode_class when dpma_enable_dark_mode
+   is true) AND the user-agent's prefers-color-scheme: dark. Default is
+   OFF on new installs and on upgrades — admins must opt in.
+
+   Purely additive: overrides the existing CSS custom properties so
+   every dpma-* rule referencing a --dpma-color-* token adapts
+   automatically. Everything is scoped to a plugin SURFACE — an element
+   carrying class="dpma-surface". Shortcodes::wrap_surface() wraps every
+   shortcode's output in one; the single-document template root and the
+   Visibility notices carry the class themselves. Inside a surface, and
+   only there, this layer (1) remaps the colour tokens, (2) paints the
+   ground at zero specificity and (3) applies component-owned ink to
+   anchors and headings. Outside a surface nothing is remapped, so
+   anything the plugin prints elsewhere (the single-document skip link,
+   toasts) keeps its light tokens and stays consistent with the host's
+   light page. No component class is named here: a list of roots is how
+   fragments used to fall outside the dark ground.
+   A component that keeps a literal colour does NOT adapt — consume the
+   token instead of adding a per-rule dark override here.
+   tools/css-token-pairing-guard.py (check B) fails when a frontend colour
+   token has no dark entry or DARK-INHERIT note. Hub-specific dark-mode
+   token overrides live in hub.css, on the same surface scope.
+
+   (The previous wording spelled out a var() call around the token prefix.
+   check-css-custom-properties greps raw text, so it matched inside this
+   comment and reported an undeclared "--dpma-color-" that does not exist
+   in any rule. Filed as TI-CSS-TOKEN-CHECK-COMMENTS; reworded here because
+   the gate blocks every CSS commit until it is clean.)
+   ========================================================================== */
+@media screen and (prefers-color-scheme: dark) {
+
+    /* 1. TOKEN REMAP — scoped to plugin surfaces, never to body. */
+    body.dpma-dark-mode-enabled .dpma-surface {
+
+        /* Base palette. */
+        --dpma-color-text: #e6e6e6;
+        --dpma-color-text-muted: #a7a7a7;
+        --dpma-color-border: #3a3a3a;
+        --dpma-color-bg: #1e1e1e;
+        --dpma-color-bg-alt: #2a2a2a;
+
+        /* Portal hover/active surfaces remapped for dark mode (FREE-1) so the
+           active doc-nav link no longer keeps a light surface in dark mode. */
+        --dpma-color-surface-hover: #2f2f2f;
+        --dpma-color-primary-light: #15324a;
+
+        /* Every token below is remapped as a FAMILY, not one at a time. Each
+           colour plays several roles at once — text on the page, a fill that
+           carries a label, a border or a focus ring — and a value that fixes
+           one role while the others keep their light-mode partner is how the
+           layer used to put light text on light surfaces. The rule: semantic
+           FILLS turn light, and the text drawn ON a fill
+           (--dpma-color-text-inverse) turns dark, so "label on fill" and
+           "fill colour used as text on the page" both read. Ratios below are
+           measured against the page (#1e1e1e), the alt surface (#2a2a2a),
+           the hover surface (#2f2f2f) and the active-nav surface (#15324a). */
+
+        /* Text drawn on a filled surface. #121212 measures >= 8.31:1 on every
+           fill in this block (lowest: the danger fill, #ff8a94). */
+        --dpma-color-text-inverse: #121212;
+        /* Both brand-fill labels re-resolved here so they follow the remapped inverse. */
+        --dpma-color-text-on-primary: var(--dpma-color-text-inverse);
+        --dpma-color-text-on-primary-dark: var(--dpma-color-text-inverse);
+
+        /* Primary family. Light blue, the same hue as --dpma-color-link: as
+           text 8.74 / 7.53 / 7.02 / 6.94:1 on the four surfaces; as a fill
+           under --dpma-color-text-inverse 9.82:1. The hover step goes LIGHTER
+           on a dark page (#99d1f5: 11.41:1 under the inverse text). This
+           also overrides a brand colour or a Pro theme primary declared on
+           :root — none of those is guaranteed to read on a dark page
+           (Corporate's #1a2a4a is 1.17:1 on #1e1e1e). */
+        --dpma-color-primary: #7cc4f0;
+        --dpma-color-primary-dark: #99d1f5;
+
+        /* Primary text follows the light primary here: a brand colour made
+           readable on LIGHT tints (a darker shade, printed on :root) would be
+           unreadable on the dark page, and this surface-level declaration is closer
+           to the content than that :root value, so it wins. */
+        --dpma-color-primary-text: var(--dpma-color-primary);
+        --dpma-color-primary-focus-ring: rgb(124 196 240 / 35%);
+
+        /* Washes behind text: 12% over #1e1e1e composites to #293237, where
+           primary text measures 6.86:1 and body text 10.48:1. */
+        --dpma-color-primary-wash: rgb(124 196 240 / 12%);
+        --dpma-color-primary-wash-soft: rgb(124 196 240 / 8%);
+
+        /* Success family (M1). --dpma-color-success is consumed as
+           text/border/icon AND as the acknowledged status-dot background; a
+           light green (#5cc98a ≈ 8.08:1 on #1e1e1e, 6.41:1 on #15324a) reads
+           in every one of those roles. --dpma-color-success-dark is the
+           patch-badge fill: 9.08:1 under the inverse text. On-tint text on the
+           dark success tint #0d3d1e: #8fd9a8 measures 7.43:1. */
+        --dpma-color-success: #5cc98a;
+        --dpma-color-success-dark: #5cc98a;
+        --dpma-color-success-bg: #0d3d1e;
+        --dpma-color-success-text: #8fd9a8;
+        --dpma-color-success-on-tint: #8fd9a8;
+
+        /* Warning tint pair. */
+        --dpma-color-warning-bg: #3d2f0d;
+        --dpma-color-warning-text: #f0c855;
+
+        /* DARK-INHERIT: --dpma-color-warning — already a light fill: 12.88:1 under --dpma-color-text-on-warning, 10.23:1 as a border/dot on #1e1e1e.
+           DARK-INHERIT: --dpma-color-text-on-warning — only ever drawn on the warning fill, which does not change: #000 on #ffc107 is 12.88:1. */
+
+        /* Danger family. The fill and the text colour are one token, so it
+           must work both ways: #ff8a94 is 7.39 / 6.37 / 5.94:1 as text on the
+           page surfaces and 8.31:1 under the inverse text. Hover goes lighter
+           (#ffa8b0, 10.24:1). The tint box border #c25560 measures 3.78:1 on
+           the page and 3.76:1 on the tint itself, so the box edge stays
+           visible; danger text on the tint is 7.36:1. */
+        --dpma-color-danger: #ff8a94;
+        --dpma-color-danger-dark: #ffa8b0;
+        --dpma-color-danger-bg: #3d0d13;
+        --dpma-color-danger-border: #c25560;
+        --dpma-color-danger-text: #ff8a94;
+
+        /* MAJOR change-type badge. Constant in light mode because it sits
+           behind --dpma-color-text-inverse; that text turns dark here, so the
+           fill must turn light with it: #b0bec5 is 9.83:1 under the inverse
+           text and 8.75:1 as the change-log accent stripe on #1e1e1e. Still a
+           neutral slate, still a different hue from the blue minor badge. */
+        --dpma-color-badge-major: #b0bec5;
+
+        /* Info / neutral summary-card pairs (text doubles as the border):
+           #9ccfff on #0d2a3d 9.03:1; #e6e6e6 on #2a2a2a 11.50:1. */
+        --dpma-color-info-bg: #0d2a3d;
+        --dpma-color-info-text: #9ccfff;
+        --dpma-color-neutral-bg: #2a2a2a;
+        --dpma-color-neutral-text: #e6e6e6;
+
+        /* Quiet surfaces — hover fills and status chips. One step above the
+           page so they still read as a surface: body text 10.12:1 and muted
+           text 5.25:1 on #333. This is the hover of the docs-portal feedback
+           buttons, which was #e6e6e6 on the light #f0f0f1 (1.10:1). */
+        --dpma-color-border-subtle: #333;
+
+        /* Structural transparencies: a black wash disappears on a dark page,
+           so these lighten instead. Non-text separators, no ratio floor. */
+        --dpma-color-hairline: rgb(255 255 255 / 10%);
+        --dpma-color-chip-bg: rgb(255 255 255 / 8%);
+
+        /* DARK-INHERIT: --dpma-color-overlay — a modal scrim darkens whatever is behind it; 50% black does that on a dark page too.
+           DARK-INHERIT: --dpma-color-border-input — #8c8f94 already clears 3:1 for a control boundary on dark: 5.14:1 on #1e1e1e, 4.42:1 on #2a2a2a.
+           DARK-INHERIT: --dpma-color-mark-bg — the search-hit mark is a self-contained light chip; its own pair (#664d03 on #fff3cd) is 7.21:1 on any page.
+           DARK-INHERIT: --dpma-color-mark-text — paired with --dpma-color-mark-bg above (7.21:1).
+           DARK-INHERIT: --dpma-color-bg-skip-link — the focused skip link is a self-contained light chip; #21759b on #f1f1f1 is 4.55:1 on any page.
+           DARK-INHERIT: --dpma-color-primary-skip — paired with --dpma-color-bg-skip-link above (4.55:1). */
+
+        /* Bookmarked star (a graphical object, 3:1 floor). The light value
+           #a06a00 is only 3.11:1 on #2a2a2a, so use the recognisable gold
+           that light mode had to give up: #f0b323 is 8.87 / 7.64 / 7.13:1 on
+           the page surfaces; hover #f5c451 is 10.24:1; the 15% wash
+           composites to #3e341f, where the hover star is 7.52:1. */
+        --dpma-color-bookmark-active: #f0b323;
+        --dpma-color-bookmark-active-hover: #f5c451;
+        --dpma-color-bookmark-active-tint: rgb(240 179 35 / 15%);
+
+        /* Elevation scale. A 5–20% black shadow is invisible on #1e1e1e;
+           these keep the light scale's steps at a strength that shows. */
+        --dpma-shadow: 0 1px 3px rgb(0, 0, 0, 0.4);
+        --dpma-shadow-raised: 0 2px 4px rgb(0 0 0 / 30%);
+        --dpma-shadow-card: 0 2px 4px rgb(0 0 0 / 40%);
+        --dpma-shadow-hover: 0 4px 8px rgb(0 0 0 / 50%);
+        --dpma-shadow-float: 0 4px 12px rgb(0 0 0 / 50%);
+        --dpma-shadow-modal: 0 4px 20px rgb(0 0 0 / 60%);
+        --dpma-shadow-footer-lift: 0 -4px 6px -1px rgb(0 0 0 / 30%);
+
+        /* Skeleton shimmer dark-mode override */
+        --dpma-skeleton-shimmer: #3a3a3a;
+
+        /* Dark mode link colour token — contrast-safe on dark backgrounds. */
+        --dpma-color-link: #7cc4f0;
+        --dpma-color-link-hover: #99d1f5;
+    }
+
+    /* 2. PAINT — zero specificity, so a component that paints its own
+       surface (cards, notices, tints, the modal panel) keeps it.
+       color-scheme gives native controls and scrollbars inside the surface
+       their dark rendering. The inset and radius make the painted ground a
+       surface on a light host page rather than a slab with text flush to its
+       edge (CC-F-11); a root with its own padding or radius keeps it. */
+    :where(body.dpma-dark-mode-enabled .dpma-surface) {
+        padding: var(--dpma-spacing-md);
+        border-radius: var(--dpma-radius);
+        background-color: var(--dpma-color-bg);
+        color: var(--dpma-color-text);
+        color-scheme: dark;
+    }
+
+    /* 3. INK — host themes colour a/h* with rules up to (0,2,1)
+       (.entry-content a:hover); light-mode host colours are illegible on
+       the dark ground. These two rules beat them, but they apply the
+       COMPONENT'S OWN token: a component that colours an anchor or heading
+       declares --dpma-link-color / --dpma-heading-color next to its color,
+       so a filled control receives its on-fill ink, never the link colour.
+       Only an anchor/heading no component styles (prose in a document body,
+       a FAQ answer, a report table title) falls back to the link/text token.
+       Buttons are not matched: they keep their own rules. */
+    body.dpma-dark-mode-enabled .dpma-surface a {
+        color: var(--dpma-link-color, var(--dpma-color-link));
+    }
+
+    /* Default hover ink for anchors no component styles. Zero specificity,
+       so any component rule that declares --dpma-link-color wins, on hover
+       too. */
+    :where(body.dpma-dark-mode-enabled .dpma-surface a:not([class]):is(:hover, :focus)) {
+        --dpma-link-color: var(--dpma-color-link-hover);
+    }
+
+    body.dpma-dark-mode-enabled .dpma-surface :is(h1, h2, h3, h4, h5, h6) {
+        color: var(--dpma-heading-color, var(--dpma-color-text));
+    }
+}

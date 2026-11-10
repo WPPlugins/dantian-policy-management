@@ -1,0 +1,1060 @@
+/**
+ * Knowledge Hub Shortcode Styles
+ * 
+ * Shortcode styles built on the plugin CSS custom property system declared in
+ * frontend.css (dpma-frontend is a declared style dependency).
+ * Themes can override --dpma-color-* variables to customise appearance.
+ * 
+ * @package KBPolicyManager
+ */
+
+/* ============================================
+   CSS Custom Properties (Hub)
+   Inherits from :root --dpma-color-* defined
+   in frontend.css. Hub-specific overrides only.
+
+   Declared inside :where() so the defaults carry zero specificity: a Pro
+   theme's plain `:root { --dpma-hub-*: … }` override then wins regardless of
+   print order. hub.css prints late on the render-time fallback path (shortcode
+   in a block-theme template), where equal-specificity `:root` rules would let
+   these defaults silently revert the theme.
+   ============================================ */
+:where(:root) {
+    --dpma-hub-accent: var(--dpma-color-primary);
+    --dpma-hub-text: var(--dpma-color-text);
+    --dpma-hub-text-secondary: #4d4d4d; /* H-6a: darkened for ≥4.5:1 on common themed backgrounds. L2: set directly — the prior var(--dpma-color-text-muted, #4d4d4d) never used the fallback (the token IS defined = #606060), so the intended #4d4d4d headroom was silently dropped. Dark mode overrides this to #b8b8b8 below. */
+    --dpma-hub-text-muted: var(--dpma-color-text-muted);
+    --dpma-hub-bg: var(--dpma-color-bg);
+    --dpma-hub-bg-alt: var(--dpma-color-bg-alt);
+    --dpma-hub-border: var(--dpma-color-border);
+
+    /* Boundary of a form control (the search bar). --dpma-hub-border is the
+       decorative divider (#ddd = 1.36:1 on #fff); a control's edge is its only
+       identifier and needs 3:1 (WCAG 1.4.11) — #8c8f94 measures 3.24:1 on #fff
+       and 5.14:1 on the dark #1e1e1e. */
+    --dpma-hub-border-input: var(--dpma-color-border-input);
+    --dpma-hub-border-light: #e6edf3;
+    /* Tab label, tab underline and link-hover ink: primary used AS TEXT, so it
+       reads the text step (a light brand colour gets the darker shade of its
+       own hue). --dpma-hub-accent below stays on the fill token. */
+    --dpma-hub-tab-active: var(--dpma-color-primary-text);
+    --dpma-hub-star-color: #f0b429; /* DARK-INHERIT: --dpma-hub-star-color — gold decorative icon, measures 8.94:1 on the dark #1e1e1e and 7.70:1 on the #2a2a2a popular box, so it needs no remap */
+    --dpma-hub-radius: var(--dpma-radius);
+}
+
+/* ============================================
+   Hub Container
+   ============================================ */
+.dpma-hub {
+    max-width: 100%;
+    margin: 0 auto;
+
+    /* Size container: the tab strip and category grid stack on the hub's own
+       width, not the viewport's, so a hub in a sidebar, Group or narrow
+       post-content column gets the stacked form too. Inline-size containment
+       is safe here — .dpma-hub is a block that fills its parent and never
+       shrink-wraps. */
+    container: dpma-hub / inline-size;
+}
+
+/* ============================================
+   Obligation Band (FREE #4)
+   Leads the hub with the viewer's outstanding
+   acknowledgements, above every discovery band.
+   ============================================ */
+.dpma-hub-obligation {
+    margin-bottom: var(--dpma-spacing-xl);
+    padding: var(--dpma-spacing-md) var(--dpma-spacing-lg);
+    border: 1px solid var(--dpma-hub-border-light);
+    border-inline-start: 4px solid var(--dpma-hub-border);
+    border-radius: var(--dpma-hub-radius);
+    background-color: var(--dpma-hub-bg-alt);
+    box-shadow: var(--dpma-shadow-raised);
+}
+
+/* The band is the page's to-do, so it must not read as one more panel beside
+   Popular / Recent (which share the raised, alt-ground box). Outstanding
+   carries a warning tint (danger tint when something is overdue); the all-clear
+   state has nothing to ask of the reader, so it drops its box and shadow to a
+   quiet line with the green edge. Each tint pairs with its own -text ink (6.7:1
+   warning, 8.25:1 danger; the dark layer remaps both pairs). The ink also sets
+   the headline glyph, the link hover and the "more" line, and the status chips
+   inside get an inset hairline of it, since their fill is the band's own tint. */
+.dpma-hub-obligation--clear {
+    padding-block: var(--dpma-spacing-sm);
+    border-color: transparent;
+    border-inline-start-color: var(--dpma-color-success-text);
+    background-color: transparent;
+    box-shadow: none;
+}
+
+.dpma-hub-obligation--outstanding {
+    --dpma-obligation-ink: var(--dpma-color-warning-text);
+    border-inline-start-color: var(--dpma-color-warning-text);
+    background-color: var(--dpma-color-warning-bg);
+    color: var(--dpma-color-warning-text);
+}
+
+.dpma-hub-obligation--outstanding.dpma-hub-obligation--has-overdue {
+    --dpma-obligation-ink: var(--dpma-color-danger-text);
+    border-inline-start-color: var(--dpma-color-danger-text);
+    background-color: var(--dpma-color-danger-bg);
+    color: var(--dpma-color-danger-text);
+}
+
+.dpma-hub-obligation--outstanding .dpma-status {
+    box-shadow: inset 0 0 0 1px currentcolor;
+}
+
+.dpma-hub-obligation-headline {
+    display: flex;
+    align-items: center;
+    gap: var(--dpma-spacing-sm);
+    margin: 0;
+    font-size: var(--dpma-font-size-base);
+    font-weight: 600;
+    color: var(--dpma-hub-text);
+}
+
+.dpma-hub-obligation-headline .dpma-icon {
+    width: 1.3rem;
+    height: 1.3rem;
+}
+
+.dpma-hub-obligation--clear .dpma-hub-obligation-headline .dpma-icon {
+    color: var(--dpma-color-success-text);
+}
+
+.dpma-hub-obligation--outstanding .dpma-hub-obligation-headline .dpma-icon {
+    color: var(--dpma-obligation-ink);
+}
+
+.dpma-hub-obligation-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--dpma-spacing-sm);
+    margin: var(--dpma-spacing-md) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dpma-hub-obligation-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--dpma-spacing-sm);
+    min-height: 24px;
+}
+
+.dpma-hub-obligation-item a {
+    --dpma-link-color: var(--dpma-hub-text);
+    color: var(--dpma-link-color);
+    text-decoration: none;
+}
+
+.dpma-hub-obligation-item a:hover {
+    --dpma-link-color: var(--dpma-hub-tab-active);
+    color: var(--dpma-link-color);
+    text-decoration: underline;
+}
+
+.dpma-hub-obligation--outstanding .dpma-hub-obligation-item a:hover {
+    --dpma-link-color: var(--dpma-obligation-ink);
+}
+
+.dpma-hub-obligation-item--more {
+    color: var(--dpma-hub-text-muted);
+    font-size: var(--dpma-font-size-sm);
+}
+
+.dpma-hub-obligation--outstanding .dpma-hub-obligation-item--more {
+    color: var(--dpma-obligation-ink);
+}
+
+/* ============================================
+   Search Section
+   ============================================ */
+.dpma-hub-search {
+    margin-bottom: var(--dpma-spacing-xl);
+}
+
+/* Hub search uses full width */
+.dpma-hub-search .dpma-search-form {
+    max-width: 100%;
+}
+
+.dpma-hub-search .dpma-search-input-wrapper {
+    background-color: var(--dpma-hub-bg);
+    border: 1px solid var(--dpma-hub-border-input);
+    box-sizing: border-box;
+    padding: var(--dpma-spacing-xs);
+    display: flex;
+    flex: 1;
+}
+
+/* The wrapper owns the boundary, so it owns the focus ring too: one ring
+   around the whole input + button bar (primary-text is the ring step: 3:1 on light surfaces). */
+.dpma-hub-search .dpma-search-input-wrapper:focus-within {
+    outline: 2px solid var(--dpma-color-primary-text);
+    outline-offset: 2px;
+}
+
+.dpma-hub-search .dpma-search-input {
+    border: none;
+    flex-grow: 1;
+    padding: var(--dpma-spacing-sm);
+    font-size: var(--dpma-font-size-base);
+}
+
+/* The wrapper's ring replaces the input's own, so the two do not stack. */
+.dpma-hub-search .dpma-search-input:focus {
+    outline: none;
+}
+
+/* Keyboard focus on the submit button: the wrapper ring surrounds the whole
+   bar, so mark the button itself with an inset ring on its fill. Focus paints
+   the primary-dark fill, so the ring takes that fill's label colour. */
+.dpma-hub-search .dpma-search-button:focus-visible {
+    outline: 2px solid var(--dpma-color-text-on-primary-dark);
+    outline-offset: -4px;
+}
+
+.dpma-hub-search .dpma-search-button {
+    padding: var(--dpma-spacing-sm) var(--dpma-spacing-md);
+    cursor: pointer;
+    border: none;
+    background-color: var(--dpma-color-primary);
+    color: var(--dpma-color-text-on-primary);
+    border-radius: 0;
+}
+
+.dpma-hub-search .dpma-search-button:hover,
+.dpma-hub-search .dpma-search-button:focus {
+    background-color: var(--dpma-color-primary-dark);
+    color: var(--dpma-color-text-on-primary-dark);
+}
+
+/* Search results within hub */
+.dpma-hub-search .dpma-search-results {
+    margin-top: var(--dpma-spacing-md);
+}
+
+/* ============================================
+   Tabs Container
+   ============================================ */
+.dpma-tabs-container {
+    margin-bottom: var(--dpma-spacing-xl);
+}
+
+/* ============================================
+   Tabs Menu
+   ============================================ */
+/* The tab strip is a JavaScript control (dpma/tabs store). Without JavaScript
+   it would be a row of buttons that do nothing, so it only shows once the page
+   is marked tabs-capable (XD-php-008; `.dpma-tabs-js` is set by the inline
+   head marker assets/js/hub/js-marker.js and withdrawn at `load`, on a module
+   load error, or after a last-resort timeout, unless the tabs store has added
+   `.dpma-tabs-ready`, so a tabs module that never loads leaves every panel
+   reachable). The hub module's own rules key on
+   `.dpma-js` instead, so neither module failing hides what the other owns. */
+.dpma-tabs__menu {
+    display: none;
+    flex-wrap: wrap;
+    gap: var(--dpma-spacing-sm);
+    border-bottom: 2px solid var(--dpma-hub-border-light);
+    margin-bottom: var(--dpma-spacing-lg);
+}
+
+.dpma-tabs__menu-item {
+
+    /* One shared reset: a <button> picks up whatever the classic theme styles
+       bare `button` / `[type="button"]` with (font, caps, radius, shadow,
+       native chrome). Neutralise it first; the hub's own look follows. */
+    font: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+    border-radius: 0;
+    box-shadow: none;
+    appearance: none;
+    padding: var(--dpma-spacing-sm) var(--dpma-spacing-md);
+    min-block-size: 44px;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    font-size: var(--dpma-font-size-base);
+    font-weight: 500;
+    color: var(--dpma-hub-text-secondary);
+    cursor: pointer;
+
+    /* No transition: colour / background / border are paint-only, so the tab
+       state changes instantly on hover (INP; same rule as Deep-audit F7). A
+       theme's `button { transition }` would otherwise ease it in. */
+    transition: none;
+    margin-bottom: -2px;
+}
+
+/* The tab owns its paint in every interaction state. A classic theme styles
+   bare `button:hover` / `button:focus` (specificity 0,1,1) with a solid fill
+   and its own text colour (GeneratePress: dark grey + white, eased in by a
+   transition), which beats the resting `background: none` (0,1,0) and leaves
+   the label on the theme's fill. `:is()` takes its most specific argument, so
+   this is 0,2,0 and out-ranks a bare element:pseudo rule with no `!important`.
+   It must come BEFORE the hover rule: a tab that is both focused and hovered
+   keeps the hover tint. The selected colour below is later again, so it holds. */
+.dpma-tabs__menu-item:is(:focus, :focus-visible, :active) {
+    background-color: transparent;
+    color: var(--dpma-hub-text-secondary);
+}
+
+.dpma-tabs__menu-item:hover {
+    color: var(--dpma-hub-text);
+    background-color: var(--dpma-hub-bg-alt);
+}
+
+.dpma-tabs__menu-item:focus {
+    outline: 2px solid var(--dpma-color-primary-text);
+    outline-offset: 2px;
+}
+
+.dpma-tabs__menu-item.dpma-tab-active {
+    color: var(--dpma-hub-tab-active);
+    border-bottom-color: var(--dpma-hub-tab-active);
+    font-weight: 600;
+}
+
+.dpma-tabs__menu-item-text {
+    display: inline-block;
+}
+
+/* ============================================
+   Tabs Content
+   ============================================ */
+.dpma-tabs__items {
+    min-height: 200px;
+}
+
+/* Progressive enhancement (XD-php-008). The panels are server-rendered VISIBLE:
+   every document is reachable with no JavaScript. Once the page is marked
+   tabs-capable (`.dpma-tabs-js`, set by the head marker script) only the open panel shows,
+   from the first paint, so there is no flash of every panel stacked before the
+   tabs store hydrates; the store then keeps `hidden` and the open class in step. */
+.dpma-tabs__item {
+    display: block;
+}
+
+/* Each panel names its type for a reader with no tab strip. */
+.dpma-tabs__item-heading {
+    margin: 0 0 var(--dpma-spacing-md);
+    font-size: var(--dpma-font-size-xl);
+}
+
+/* ============================================
+   Category Grid
+   ============================================ */
+.dpma-hub-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: var(--dpma-spacing-xl);
+    margin-top: var(--dpma-spacing-md);
+}
+
+/* ============================================
+   Category Box
+   ============================================ */
+.dpma-hub-category {
+    background-color: var(--dpma-hub-bg);
+    border-radius: var(--dpma-hub-radius);
+    padding: var(--dpma-spacing-md);
+    box-shadow: var(--dpma-shadow-card);
+
+    /* No box-shadow transition: paint-only animation, instant on hover (INP). Deep-audit F7. */
+}
+
+.dpma-hub-category:hover {
+    box-shadow: var(--dpma-shadow-hover);
+}
+
+/* Category Header */
+.dpma-hub-category-title {
+    display: flex;
+    align-items: center;
+    font-size: var(--dpma-font-size-xl);
+    margin-bottom: var(--dpma-spacing-xs);
+    margin-top: 0;
+    color: var(--dpma-hub-text);
+}
+
+.dpma-hub-category-title a {
+    --dpma-link-color: currentcolor;
+    color: var(--dpma-link-color);
+    text-decoration: none;
+}
+
+.dpma-hub-category-title a:hover {
+    text-decoration: underline;
+}
+
+.dpma-hub-category-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-inline-end: var(--dpma-spacing-sm);
+}
+
+/* Category Underline */
+.dpma-hub-category-divider {
+    height: 2px;
+    border: none;
+    background: var(--dpma-hub-border-light);
+    margin: var(--dpma-spacing-sm) 0 var(--dpma-spacing-md);
+}
+
+/* ============================================
+   Policy/Document List
+   ============================================ */
+.dpma-hub-doc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.dpma-hub-doc-list li {
+    margin: var(--dpma-spacing-sm) 0;
+    font-size: var(--dpma-font-size-base);
+    display: flex;
+    align-items: flex-start;
+}
+
+.dpma-hub-doc-list li a {
+    --dpma-link-color: var(--dpma-hub-text);
+    color: var(--dpma-link-color);
+    text-decoration: none;
+
+    /* `anywhere` (not `break-word`) also lowers the flex item's min-content
+       size, so an unbroken slug or reference number wraps at 320px instead of
+       widening the row. */
+    overflow-wrap: anywhere;
+}
+
+.dpma-hub-doc-list li a:hover {
+    text-decoration: underline;
+    --dpma-link-color: var(--dpma-hub-tab-active);
+    color: var(--dpma-link-color);
+}
+
+/* Document icon, painted on the row instead of a decorative element per
+   document (PERF-F3). Same box as the old icon-font span (20px, glyph
+   0.9rem wide, top-aligned flex child). The glyph (dashicons media-document)
+   is a CSS mask of an inline SVG filled with currentColor, so it needs no icon
+   font and has no text content for any engine or screen reader to announce
+   (S1-03); `content: ""` is empty, not a private-use character. */
+.dpma-hub-doc-list > li:not(.dpma-hub-show-more-wrap):not(.dpma-hub-view-all)::before {
+    content: "";
+    width: 20px;
+    height: 20px;
+    display: inline-block;
+    margin-inline-end: var(--dpma-spacing-sm);
+    flex-shrink: 0;
+    background-color: currentcolor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M12 2l4 4v12H4V2h8zM5 3v1h6V3H5zm7 3h3l-3-3v3zM5 5v1h6V5H5zm10 3V7H5v1h10zM5 9v1h4V9H5zm10 3V9h-5v3h5zM5 11v1h4v-1H5zm10 3v-1H5v1h10zm-3 2v-1H5v1h7z'/%3E%3C/svg%3E") center top / 0.9rem 0.9rem no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M12 2l4 4v12H4V2h8zM5 3v1h6V3H5zm7 3h3l-3-3v3zM5 5v1h6V5H5zm10 3V7H5v1h10zM5 9v1h4V9H5zm10 3V9h-5v3h5zM5 11v1h4v-1H5zm10 3v-1H5v1h10zm-3 2v-1H5v1h7z'/%3E%3C/svg%3E") center top / 0.9rem 0.9rem no-repeat;
+}
+
+/* ============================================
+   Show Remaining Toggle
+   ============================================ */
+
+/* Rendered as <li> so it is a valid direct child of <ul class="dpma-hub-doc-list">;
+   list-style hidden because it is a "show more" control, not a data item.
+   The control is JavaScript-only: without it every row is already listed. The
+   display rules are scoped under the list (0,2,0) so they out-rank the row rule
+   `.dpma-hub-doc-list li { display: flex }` (0,1,1), which otherwise printed the
+   dead button on a page without JavaScript (JC3-01). */
+.dpma-hub-doc-list > .dpma-hub-show-more-wrap {
+    margin-top: var(--dpma-spacing-md);
+    list-style: none;
+    padding-inline-start: 0;
+    display: none;
+}
+
+.dpma-hub-show-more {
+
+    /* Button reset — the control is a <button> since A11Y-01 (was an anchor). */
+    background: none;
+    border: 0;
+    font-family: inherit;
+    text-align: start;
+    cursor: pointer;
+    display: inline-block;
+    padding: var(--dpma-spacing-xs) 0;
+}
+
+/* "View all N documents in {category}" (PERF-F3). A category box prints its
+   first rows and links to the term archive for the rest. It is the path for a
+   reader with no JavaScript, so unlike the toggle above it is never hidden. */
+.dpma-hub-doc-list .dpma-hub-view-all {
+    margin-top: var(--dpma-spacing-md);
+    font-size: var(--dpma-font-size-sm);
+}
+
+/* One visual treatment for a box's "more" affordance (S1-04). A category box
+   links to its archive; the uncategorised boxes have no archive and expand in
+   place with a button. Both read the same: muted, small type, underlined, with the
+   same hover colour and focus ring. The button keeps button semantics. */
+.dpma-hub-show-more,
+.dpma-hub-doc-list .dpma-hub-view-all a {
+    font-size: var(--dpma-font-size-sm);
+    --dpma-link-color: var(--dpma-hub-text-muted);
+    color: var(--dpma-link-color);
+    text-decoration: underline;
+}
+
+.dpma-hub-show-more:hover,
+.dpma-hub-doc-list .dpma-hub-view-all a:hover {
+    --dpma-link-color: var(--dpma-hub-text-secondary);
+    color: var(--dpma-link-color);
+}
+
+.dpma-hub-show-more:focus-visible,
+.dpma-hub-doc-list .dpma-hub-view-all a:focus-visible {
+    outline: 2px solid var(--dpma-color-primary-text);
+    outline-offset: 2px;
+}
+
+/* JavaScript collapse state (screen only). The extra rows and inactive panels
+   are server-rendered visible (XD-php-008); with JavaScript present they are
+   collapsed from the first paint, the show-more action opens rows by adding
+   `.is-open` (and clearing `hidden`), and the tab strip, the show-more control
+   and the panel headings appear. These are affordances of an interactive
+   screen, so they live in `@media screen`: print gets the server-rendered
+   state (every panel with its type heading, every row, no dead control, no tab
+   strip) with no override. Note that the author `display` on `.dpma-tabs__item`
+   and the row rules outranks the UA `[hidden]` rule, which is what keeps a
+   panel the script hid visible in print. */
+@media screen {
+
+    .dpma-tabs-js .dpma-tabs__menu {
+        display: flex;
+    }
+
+    .dpma-tabs__item[hidden],
+    .dpma-tabs-js .dpma-tabs__item:not(.dpma-tabs__item-open) {
+        display: none;
+    }
+
+    .dpma-tabs-js .dpma-tabs__item-heading {
+        display: none;
+    }
+
+    .dpma-js .dpma-hub-doc-list > .dpma-hub-show-more-wrap {
+        display: list-item;
+    }
+
+    .dpma-hub-extra[hidden],
+    .dpma-js .dpma-hub-extra:not(.is-open) {
+        display: none;
+    }
+}
+
+/* ============================================
+   Recently Updated Documents
+   ============================================ */
+
+.dpma-hub-doc-entry {
+    display: block;
+    margin-bottom: var(--dpma-spacing-md);
+    padding-bottom: var(--dpma-spacing-sm);
+    border-bottom: 1px solid var(--dpma-hub-border-light);
+}
+
+.dpma-hub-doc-entry:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.dpma-hub-doc-entry a {
+    font-size: var(--dpma-font-size-base);
+    --dpma-link-color: var(--dpma-hub-text);
+    color: var(--dpma-link-color);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.dpma-hub-doc-entry a:hover {
+    text-decoration: underline;
+    --dpma-link-color: var(--dpma-hub-tab-active);
+    color: var(--dpma-link-color);
+}
+
+/* ============================================
+   Responsive Adjustments
+   ============================================ */
+@container dpma-hub (max-width: 768px) {
+
+    .dpma-hub-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* One horizontally scrolling row, not a stacked list: the strip stays one
+       tab tall however many document types there are, so the first document is
+       never pushed below the fold. Tabs keep their natural width (nowrap) and
+       snap to the row's start edge; focusing a tab scrolls it into view.
+       The xs padding (4px) gives the tabs' 2px focus ring (2px offset) room inside
+       the scrollport, which would otherwise clip it; the tabs lose their -2px
+       margin so the row has no vertical overflow of its own. */
+    .dpma-tabs__menu {
+        flex-wrap: nowrap;
+        padding: var(--dpma-spacing-xs);
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-padding-inline: var(--dpma-spacing-xs);
+        scroll-snap-type: x proximity;
+        scrollbar-width: thin;
+
+        /* Scroll affordance: the row's inline-end edge fades out, so a tab cut
+           off by the edge reads as "more this way". A mask changes opacity, not
+           colour, so it holds in forced-colors mode; the xl (2rem) trailing padding
+           lets the last tab clear the fade when scrolled to the end. */
+        padding-inline-end: var(--dpma-spacing-xl);
+        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--dpma-spacing-xl)), transparent);
+        mask-image: linear-gradient(to right, #000 calc(100% - var(--dpma-spacing-xl)), transparent);
+    }
+
+    .dpma-tabs__menu:dir(rtl) {
+        -webkit-mask-image: linear-gradient(to left, #000 calc(100% - var(--dpma-spacing-xl)), transparent);
+        mask-image: linear-gradient(to left, #000 calc(100% - var(--dpma-spacing-xl)), transparent);
+    }
+
+    .dpma-tabs__menu-item {
+        flex: 0 0 auto;
+        margin-bottom: 0;
+        scroll-snap-align: start;
+        white-space: nowrap;
+    }
+}
+
+/* ============================================
+   Hub Sidebar Grid (Popular + Recent)
+   ============================================ */
+.dpma-hub-sidebar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: var(--dpma-spacing-xl);
+    margin-top: var(--dpma-spacing-xl);
+}
+
+/* ============================================
+   Popular Documents Box
+   ============================================ */
+.dpma-hub-popular,
+.dpma-hub-recent,
+.dpma-hub-recently-viewed {
+    display: flex;
+    flex-direction: column;
+}
+
+.dpma-hub-popular {
+    background-color: var(--dpma-hub-bg-alt);
+    border: 1px solid var(--dpma-hub-border-light);
+    border-radius: var(--dpma-hub-radius);
+    padding: var(--dpma-spacing-lg);
+    box-shadow: var(--dpma-shadow-raised);
+}
+
+.dpma-hub-popular h2 {
+    margin: 0 0 var(--dpma-spacing-md) 0;
+    font-size: var(--dpma-font-size-lg);
+    font-weight: 600;
+    color: var(--dpma-hub-text);
+    display: flex;
+    align-items: center;
+    gap: var(--dpma-spacing-sm);
+}
+
+.dpma-hub-popular h2 .dpma-icon {
+    color: var(--dpma-hub-star-color);
+    width: 1.2rem;
+    height: 1.2rem;
+}
+
+.dpma-popular-range-toggle {
+    display: inline-flex;
+    gap: var(--dpma-spacing-sm);
+    margin: 0 0 var(--dpma-spacing-md);
+    flex-wrap: wrap;
+}
+
+.dpma-popular-range-option {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--dpma-spacing-xs) var(--dpma-spacing-sm);
+    min-height: 44px;
+    border: 1px solid var(--dpma-hub-border);
+    border-radius: 999px;
+    --dpma-link-color: var(--dpma-hub-text-secondary);
+    color: var(--dpma-link-color);
+    background-color: var(--dpma-hub-bg);
+    text-decoration: none;
+    font-size: var(--dpma-font-size-xs);
+    line-height: 1.2;
+}
+
+.dpma-popular-range-option:hover,
+.dpma-popular-range-option:focus-visible {
+    --dpma-link-color: var(--dpma-hub-text);
+    color: var(--dpma-link-color);
+    border-color: var(--dpma-hub-accent);
+}
+
+/* The label sits ON the accent fill, so it reads the on-primary label role
+   (--dpma-color-text-on-primary): white, a dark label on a light brand colour,
+   and the dark layer's own pairing (#121212 on #7cc4f0, 9.82:1). */
+.dpma-popular-range-option.is-active {
+    --dpma-link-color: var(--dpma-color-text-on-primary);
+    color: var(--dpma-link-color);
+    background-color: var(--dpma-hub-accent);
+    border-color: var(--dpma-hub-accent);
+}
+
+.dpma-hub-popular .dpma-hub-doc-entry {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--dpma-spacing-sm);
+    padding: var(--dpma-spacing-sm) 0;
+    border-bottom: 1px solid var(--dpma-color-hairline);
+}
+
+.dpma-hub-popular .dpma-hub-doc-entry:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.dpma-hub-popular .dpma-hub-doc-entry a {
+    --dpma-link-color: var(--dpma-hub-text);
+    color: var(--dpma-link-color);
+    text-decoration: none;
+    font-size: var(--dpma-font-size-base);
+    flex: 1;
+
+    /* Lets the title shrink beside the nowrap view-count chip. */
+    min-width: 0;
+}
+
+.dpma-hub-popular .dpma-hub-doc-entry a:hover {
+    --dpma-link-color: var(--dpma-hub-tab-active);
+    color: var(--dpma-link-color);
+    text-decoration: underline;
+}
+
+.dpma-hub-view-count {
+    font-size: var(--dpma-font-size-xs);
+    color: var(--dpma-hub-text-muted);
+    background: var(--dpma-color-chip-bg);
+    padding: var(--dpma-spacing-xs) var(--dpma-spacing-sm);
+    border-radius: var(--dpma-hub-radius);
+    white-space: nowrap;
+}
+
+/* ============================================
+   Recent Documents Box (enhanced)
+   ============================================ */
+.dpma-hub-recent {
+    background-color: var(--dpma-hub-bg-alt);
+    border: 1px solid var(--dpma-hub-border-light);
+    border-radius: var(--dpma-hub-radius);
+    padding: var(--dpma-spacing-lg);
+    box-shadow: var(--dpma-shadow-raised);
+}
+
+.dpma-hub-recent h2 {
+    margin: 0 0 var(--dpma-spacing-md) 0;
+    font-size: var(--dpma-font-size-lg);
+    font-weight: 600;
+    color: var(--dpma-hub-text);
+}
+
+.dpma-hub-recent .dpma-hub-doc-entry {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--dpma-spacing-xs) var(--dpma-spacing-sm);
+    padding: var(--dpma-spacing-sm) 0;
+    border-bottom: 1px solid var(--dpma-color-hairline);
+}
+
+.dpma-hub-recent .dpma-hub-doc-entry:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.dpma-hub-recent .dpma-hub-doc-entry a {
+    --dpma-link-color: var(--dpma-hub-text);
+    color: var(--dpma-link-color);
+    text-decoration: none;
+    font-size: var(--dpma-font-size-base);
+}
+
+.dpma-hub-recent .dpma-hub-doc-entry a:hover {
+    --dpma-link-color: var(--dpma-hub-tab-active);
+    color: var(--dpma-link-color);
+    text-decoration: underline;
+}
+
+/* "2 days ago" after the title. The entry is a wrapping flex row, so the
+   nowrap date drops under the title on a narrow card instead of overflowing
+   or being squeezed. Muted text (#606060) is 5.97:1 on the #f8f9fa panel. */
+.dpma-hub-doc-entry-date {
+    flex-shrink: 0;
+    font-size: var(--dpma-font-size-sm);
+    color: var(--dpma-hub-text-muted);
+    white-space: nowrap;
+}
+
+/* Focus visible for keyboard navigation — scoped to hub to avoid overriding
+   WP admin or theme focus styles on the same page */
+.dpma-hub *:focus-visible {
+    outline: 2px solid var(--dpma-color-primary-text);
+    outline-offset: 2px;
+}
+
+/* ============================================
+   Recently Viewed Box
+   ============================================ */
+
+/* PF-F10-3 — the entries arrive from a REST fetch after paint (0-5 of them), so
+   while the skeleton is present the box reserves the height of five rows and the
+   result does not shove what is below it. The geometry is spelled out in tokens
+   so the reservation, the entry rows and the skeleton rows cannot drift apart: a
+   row is its padding + one line, rows are separated by the lower padding + the
+   1px rule + the 1rem margin.
+   The reservation is tied to the skeleton (the JS removes it on fill, empty and
+   error), so the empty and error lines collapse to their content instead of
+   sitting in a fixed void. Trade-off: a result of fewer than five rows (or rows
+   that wrap) still changes the box height once. Where :has() is unsupported the
+   box is simply not reserved. */
+.dpma-hub-recently-viewed {
+    --dpma-rv-rows: 5;
+    --dpma-rv-line: calc(var(--dpma-font-size-base) * 1.5);
+    --dpma-rv-pad: var(--dpma-spacing-sm);
+    --dpma-rv-gap: calc(var(--dpma-rv-pad) + 1px + var(--dpma-spacing-md));
+    --dpma-rv-heading: calc(var(--dpma-font-size-lg) * 1.3 + var(--dpma-spacing-md));
+
+    background-color: var(--dpma-hub-bg-alt);
+    border: 1px solid var(--dpma-hub-border-light);
+    border-radius: var(--dpma-hub-radius);
+    padding: var(--dpma-spacing-lg);
+    box-shadow: var(--dpma-shadow-raised);
+}
+
+.dpma-hub-recently-viewed:has(.dpma-recently-viewed-skeleton) {
+    /* border-box: padding (2 x spacing-lg) and border (2 x 1px) are inside this. */
+    min-height: calc(
+        2 * var(--dpma-spacing-lg) + 2px + var(--dpma-rv-heading) +
+        var(--dpma-rv-rows) * (var(--dpma-rv-pad) + var(--dpma-rv-line)) +
+        (var(--dpma-rv-rows) - 1) * var(--dpma-rv-gap)
+    );
+}
+
+.dpma-hub-recently-viewed h2 {
+    margin: 0 0 var(--dpma-spacing-md) 0;
+    font-size: var(--dpma-font-size-lg);
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--dpma-hub-text);
+    display: flex;
+    align-items: center;
+    gap: var(--dpma-spacing-sm);
+}
+
+.dpma-hub-recently-viewed h2 .dpma-icon {
+    color: var(--dpma-hub-accent);
+    width: 1.2rem;
+    height: 1.2rem;
+}
+
+.dpma-hub-recently-viewed .dpma-hub-doc-entry {
+    padding: var(--dpma-rv-pad) 0;
+    border-bottom: 1px solid var(--dpma-color-hairline);
+    font-size: var(--dpma-font-size-base);
+    line-height: 1.5;
+}
+
+.dpma-hub-recently-viewed .dpma-hub-doc-entry:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.dpma-hub-recently-viewed .dpma-hub-doc-entry a {
+    --dpma-link-color: var(--dpma-hub-text);
+    color: var(--dpma-link-color);
+    text-decoration: none;
+    font-size: var(--dpma-font-size-base);
+}
+
+.dpma-hub-recently-viewed .dpma-hub-doc-entry a:hover {
+    --dpma-link-color: var(--dpma-hub-tab-active);
+    color: var(--dpma-link-color);
+    text-decoration: underline;
+}
+
+.dpma-recently-viewed-loading,
+.dpma-recently-viewed-empty {
+    font-size: var(--dpma-font-size-sm);
+    color: var(--dpma-hub-text-muted);
+    margin: 0;
+}
+
+/* Skeleton rows take the geometry of the entry rows they stand in for. A flex
+   column so the row margins do not collapse into each other. */
+.dpma-recently-viewed-skeleton {
+    display: flex;
+    flex-direction: column;
+}
+
+.dpma-recently-viewed-skeleton .dpma-skeleton-text {
+    height: var(--dpma-rv-line);
+    margin: var(--dpma-rv-pad) 0 var(--dpma-rv-gap);
+}
+
+.dpma-recently-viewed-skeleton .dpma-skeleton-text:last-child {
+    margin-bottom: 0;
+}
+
+/* ==========================================================================
+   Windows High Contrast Mode (forced-colors)
+   ========================================================================== */
+
+@media (forced-colors: active) {
+
+    /* The tab's `border-bottom: 3px solid transparent` is forced to a visible
+       system colour, which would draw the "selected" underline under EVERY
+       tab. Hide it on all tabs (Canvas = the page) and let it exist only on
+       the selected one. The selected state is the live class (dpma-tab-active,
+       toggled by the Interactivity store) or aria-selected. */
+    .dpma-tabs__menu-item {
+        border-bottom-color: Canvas;
+    }
+
+    .dpma-tabs__menu-item.dpma-tab-active,
+    .dpma-tabs__menu-item[aria-selected="true"] {
+        border-bottom-color: Highlight;
+    }
+
+    /* Focus has a channel of its own. The selected tab used to carry a
+       permanent ButtonText outline (offset -2px) that out-ranked the focus
+       rule, and roving tabindex keeps focus ON the selected tab, so focus and
+       selection drew the same box. The selected tab now shows only its
+       underline; focus adds a Highlight ring outside it (positive offset, so it
+       never overlaps the underline; an outline, since box-shadow is dropped). */
+    .dpma-tabs__menu-item:focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+    }
+
+    /* Active popular-range pill is a fill (accent background) — in forced
+       colours the fill is dropped, leaving it identical to its sibling. */
+    .dpma-popular-range-option.is-active {
+        background-color: Highlight;
+        border-color: Highlight;
+        --dpma-link-color: HighlightText;
+        color: var(--dpma-link-color);
+    }
+
+    /* Document listing cards + entries — preserve border (the card class is
+       .dpma-hub-category; individual rows are .dpma-hub-doc-entry — the former
+       .dpma-hub-doc-card no longer exists). */
+    .dpma-hub-doc-entry,
+    .dpma-hub-category {
+        outline: 1px solid ButtonText;
+    }
+
+    /* Obligation band — the left urgency border relies on colour alone in
+       forced-colors mode; give the whole card a visible outline instead. */
+    .dpma-hub-obligation {
+        outline: 1px solid ButtonText;
+        border-inline-start-color: ButtonText;
+    }
+
+    /* The row's document icon is a mask filled with background-color, which
+       forced colours would repaint as Canvas (invisible on the page). Opt the
+       pseudo-element out and paint it the system text colour (S1-03). */
+    .dpma-hub-doc-list > li:not(.dpma-hub-show-more-wrap):not(.dpma-hub-view-all)::before {
+        forced-color-adjust: none;
+        background-color: CanvasText;
+    }
+
+    /* Popular view-count chip: the fill is dropped, so give it an outline. The
+       text names the value, so it is NOT opted out of forced colours: it takes
+       the user's palette instead of a grey fixed for the light panel. */
+    .dpma-hub-view-count {
+        outline: 1px solid ButtonText;
+    }
+}
+
+/* ==========================================================================
+   Print Styles
+   ========================================================================== */
+
+@media print {
+
+    /* Hide interactive-only elements (the tab strip and the show-more control
+       are already screen-only above; these are later in the file than their base
+       rules, so source order is enough). */
+    .dpma-hub-search,
+    .dpma-popular-range-toggle,
+    .dpma-hub-recently-viewed {
+        display: none;
+    }
+
+    /* Remove decorative shadows and backgrounds to save ink */
+    .dpma-hub-category,
+    .dpma-hub-doc-entry,
+    .dpma-hub-popular {
+        box-shadow: none;
+        border: 1px solid #000;
+        background: #fff; /* Print: always white background */
+    }
+
+    /* Links should show the URL */
+    .dpma-hub a[href]::after {
+        content: ' (' attr(href) ')';
+        font-size: 0.8em;
+        color: #444; /* Print: dark grey for URLs */
+    }
+}
+
+/* ==========================================================================
+   Dark Mode (admin opt-in + OS preference)
+
+   Hub tokens are overridden here when dark mode is enabled, on the same
+   .dpma-surface scope as the dark layer's remap. The surface also paints
+   the hub's ground (frontend-dark-mode.css), so the hub has no paint here.
+   This block mirrors the gating pattern in frontend.css:
+   BOTH prefers-color-scheme: dark AND body.dpma-dark-mode-enabled
+   must be true. See the double-gate invariant in dev/docs/LEARNING-LOG.md.
+   ========================================================================== */
+@media screen and (prefers-color-scheme: dark) {
+
+    body.dpma-dark-mode-enabled .dpma-surface {
+        --dpma-hub-text: var(--dpma-color-text);
+        --dpma-hub-text-secondary: #b8b8b8;
+        --dpma-hub-text-muted: var(--dpma-color-text-muted);
+        --dpma-hub-bg: var(--dpma-color-bg);
+        --dpma-hub-bg-alt: var(--dpma-color-bg-alt);
+        --dpma-hub-border: var(--dpma-color-border);
+        --dpma-hub-border-input: var(--dpma-color-border-input);
+        --dpma-hub-border-light: var(--dpma-color-border-subtle);
+
+        /* Every hub token with a base role is an alias of that role, re-declared
+           here. On the root an alias resolves to the LIGHT value of its source,
+           and a custom property that is already resolved cannot be reached by the
+           dark layer's surface-level remap; re-declaring it on the surface
+           resolves it where the remap lives (frontend-dark-mode.css), so the
+           hub follows the dark palette instead of carrying a copy of it.
+           Only --dpma-hub-text-secondary has no base role and stays a literal. */
+        --dpma-hub-accent: var(--dpma-color-primary);
+        --dpma-hub-tab-active: var(--dpma-color-primary-text);
+    }
+}

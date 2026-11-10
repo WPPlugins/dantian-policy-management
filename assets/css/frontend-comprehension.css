@@ -1,0 +1,142 @@
+/* ==========================================================================
+   Dpma — Comprehension quiz (G8)
+   --------------------------------------------------------------------------
+   Loaded only when Comprehension::is_enabled_for_document() returns
+   true on the current document. Renders the comprehension-quiz UI
+   inside the acknowledgement banner.
+   Extracted from the monolithic assets/css/frontend.css in the
+   2026-05-07 perf refactor (audit finding H-2). The original
+   bundle no longer ships those rules.
+   ========================================================================== */
+
+/* ==========================================================================
+   Comprehension Quiz (G8)
+   --------------------------------------------------------------------------
+   No explicit background on the card — the surrounding surface owns the
+   background colour, including the dark layer's flip. The card relies on its
+   border alone for visual separation; the border colour is
+   --dpma-color-border, which themes and the dark layer remap.
+   The host is `hidden` until the quiz loads, so its flex layout applies only
+   while it is shown (an author `display` would otherwise override `hidden`
+   and leave an empty group with its margins).
+   ========================================================================== */
+
+.dpma-ack-comprehension {
+    --dpma-compq-row-block: 12rem;
+
+    margin: var(--dpma-spacing-md) 0;
+}
+
+/* css-runtime-token: --dpma-compq-rows */
+/* While the quiz is requested the script opens the host, busy, with a loading
+   line and sets --dpma-compq-rows to the number of questions the document shows
+   (at most five). The room is reserved only for that wait: the attribute is
+   removed before the questions, or a message, take its place. */
+.dpma-ack-comprehension[aria-busy="true"] {
+    min-block-size: calc(var(--dpma-compq-rows, 1) * var(--dpma-compq-row-block));
+}
+
+.dpma-comprehension-loading {
+    margin: 0;
+    color: var(--dpma-color-text-muted);
+}
+
+.dpma-ack-comprehension:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--dpma-spacing-md);
+}
+
+.dpma-comprehension-heading {
+    margin: 0;
+    font-size: 1.05em;
+    font-weight: 600;
+}
+
+.dpma-comprehension-intro {
+    margin: 0 0 var(--dpma-spacing-xs);
+}
+
+.dpma-comprehension-question {
+    border: 1px solid var(--dpma-color-border);
+    border-radius: var(--dpma-radius);
+    padding: var(--dpma-spacing-md);
+
+    /* No background-color: inherit page surface so theme dark modes don't
+       leave the card looking like a white block of mismatched text. */
+}
+
+.dpma-comprehension-question-text {
+    margin: 0 0 var(--dpma-spacing-sm) 0;
+    padding: 0 0 var(--dpma-spacing-sm) 0;
+    font-weight: 600;
+    border-bottom: 1px solid var(--dpma-color-border);
+}
+
+/* The "Select all correct answers." instruction, emitted by the script quiz and
+   the no-JS path alike. Muted #606060 is ~6.2:1 on white and ~5.8:1 on the
+   obligation's warning tint; the dark layer remaps the token. */
+.dpma-comprehension-multi-hint {
+    margin: 0 0 var(--dpma-spacing-sm);
+    font-size: var(--dpma-font-size-sm);
+    color: var(--dpma-color-text-muted);
+}
+
+.dpma-comprehension-option {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--dpma-spacing-sm);
+    padding: var(--dpma-spacing-sm) 0;
+    cursor: pointer;
+    line-height: 1.4;
+}
+
+.dpma-comprehension-option + .dpma-comprehension-option {
+    border-top: 1px solid var(--dpma-color-border);
+    border-top-style: dashed;
+}
+
+.dpma-comprehension-option input {
+    flex: 0 0 auto;
+    inline-size: 1.25em;
+    block-size: 1.25em;
+    min-inline-size: 24px;
+    min-block-size: 24px;
+    margin: 0;
+    accent-color: var(--dpma-color-primary);
+}
+
+.dpma-comprehension-option-text {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.dpma-comprehension-error {
+    margin: 0;
+    padding: var(--dpma-spacing-sm) var(--dpma-spacing-md);
+    border-inline-start: 4px solid var(--dpma-color-danger);
+    background-color: var(--dpma-color-danger-bg);
+    color: var(--dpma-color-danger-text);
+}
+
+/* Non-colour cue: a bold lead-in mark, silent to assistive tech (the message
+   is announced separately). The plain declaration first is the fallback for
+   engines without content alt text, which drop the whole `/ ""` declaration. */
+.dpma-comprehension-error::before {
+    content: "! ";
+    content: "! " / "";
+    font-weight: 700;
+}
+
+@media (forced-colors: active) {
+
+    .dpma-comprehension-question,
+    .dpma-comprehension-option + .dpma-comprehension-option {
+        border-color: CanvasText;
+    }
+
+    .dpma-comprehension-error {
+        border-inline-start-color: CanvasText;
+    }
+}
+

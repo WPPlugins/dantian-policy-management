@@ -1,0 +1,171 @@
+/**
+ * Dpma - Frontend Feedback Widget Styles
+ *
+ * The "Was this helpful?" widget (Yes/No buttons, comment form, collection
+ * notice, thanks and error lines). One source for every surface that renders it:
+ * [dpma_faqs] / single FAQ (via dpma-frontend-faq) and the portal document view.
+ *
+ * @package Dpma
+ */
+
+/* FAQ Feedback */
+.dpma-faq-feedback {
+    margin-top: var(--dpma-spacing-lg);
+    padding-top: var(--dpma-spacing-md);
+    border-top: 1px solid var(--dpma-color-border);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.dpma-faq-feedback-question {
+    grid-row: 1;
+    margin: 0 0 var(--dpma-spacing-sm);
+    font-size: var(--dpma-font-size-sm);
+    color: var(--dpma-color-text-muted);
+}
+
+/* The buttons row and the thanks line share one grid cell, so a vote swaps one
+   for the other without the widget changing height. The buttons are
+   server-rendered `hidden` on the no-JS "thank you" page, so their display must
+   not outrank [hidden]. */
+.dpma-faq-feedback-buttons:not([hidden]) {
+    display: flex;
+    gap: var(--dpma-spacing-sm);
+}
+
+.dpma-faq-feedback-buttons {
+    grid-area: 2 / 1;
+}
+
+/* After a vote (JS) the buttons and comment form keep their space but leave the
+   page: visibility hides them from sight, focus and assistive technology, as
+   [hidden] did. */
+.dpma-faq-feedback-done .dpma-faq-feedback-buttons,
+.dpma-faq-feedback-done .dpma-faq-feedback-comment {
+    visibility: hidden;
+}
+
+.dpma-faq-feedback-btn {
+    padding: var(--dpma-spacing-sm) var(--dpma-spacing-md);
+    border: 1px solid var(--dpma-color-border-input);
+    border-radius: var(--dpma-radius);
+    background: var(--dpma-color-bg);
+    color: var(--dpma-color-text);
+    font-size: var(--dpma-font-size-sm);
+    cursor: pointer;
+}
+
+.dpma-faq-feedback-btn:hover {
+    background: var(--dpma-color-bg-alt);
+}
+
+.dpma-faq-feedback-btn:focus-visible {
+    outline: 2px solid var(--dpma-color-primary-text);
+    outline-offset: 2px;
+}
+
+.dpma-faq-feedback-btn:active {
+    transform: scale(0.98);
+}
+
+.dpma-faq-feedback-yes:hover {
+    border-color: var(--dpma-color-success);
+    color: var(--dpma-color-success-text);
+}
+
+.dpma-faq-feedback-no:hover {
+    border-color: var(--dpma-color-danger);
+    color: var(--dpma-color-danger-text);
+}
+
+.dpma-faq-feedback-thanks {
+    grid-area: 2 / 1;
+    align-self: center;
+    margin: 0;
+    font-size: var(--dpma-font-size-sm);
+    color: var(--dpma-color-success-text);
+    font-weight: 600;
+}
+
+/* Point-of-collection disclosure under the buttons. */
+.dpma-faq-feedback-notice {
+    grid-row: 3;
+    margin: var(--dpma-spacing-xs) 0 0;
+    font-size: var(--dpma-font-size-sm);
+    color: var(--dpma-color-text-muted);
+}
+
+/* Server-rendered outcome of a failed no-JS post. The side bar is the
+   non-colour cue; the tint/text pair is the same one the notices use. */
+.dpma-faq-feedback-error {
+    grid-row: 5;
+    margin: var(--dpma-spacing-sm) 0 0;
+    padding: var(--dpma-spacing-xs) var(--dpma-spacing-sm);
+    border-inline-start: 3px solid var(--dpma-color-danger);
+    background: var(--dpma-color-danger-bg);
+    color: var(--dpma-color-danger-text);
+    font-size: var(--dpma-font-size-sm);
+    font-weight: 600;
+}
+
+/* FAQ Feedback Comment Form */
+.dpma-faq-feedback-comment {
+    grid-row: 4;
+    margin-top: var(--dpma-spacing-sm);
+}
+
+.dpma-faq-feedback-comment-label {
+    display: block;
+    margin-bottom: var(--dpma-spacing-xs);
+    font-size: var(--dpma-font-size-sm);
+    color: var(--dpma-color-text-muted);
+}
+
+/* Scoped to the widget root (0,2,0) so a theme's bare `textarea` rule cannot
+   outrank the plugin's own field colours, border and focus ring. */
+.dpma-faq-feedback .dpma-faq-feedback-text {
+    display: block;
+    width: 100%;
+    padding: var(--dpma-spacing-sm);
+    border: 1px solid var(--dpma-color-border-input);
+    border-radius: var(--dpma-radius);
+    background-color: var(--dpma-color-bg);
+    color: var(--dpma-color-text);
+    font-size: var(--dpma-font-size-sm);
+    font-family: inherit;
+    resize: vertical;
+}
+
+.dpma-faq-feedback .dpma-faq-feedback-text:focus-visible {
+    outline: 2px solid var(--dpma-color-primary-text);
+    outline-offset: 2px;
+}
+
+.dpma-faq-feedback-submit {
+    margin-top: var(--dpma-spacing-sm);
+    padding: var(--dpma-spacing-sm) var(--dpma-spacing-md);
+    background: var(--dpma-color-primary);
+    color: var(--dpma-color-text-on-primary);
+    /* A transparent border: forced-colors paints it in a system colour, whereas
+       the fill alone would be replaced and leave the button boundary-less. */
+    border: 1px solid transparent;
+    border-radius: var(--dpma-radius);
+    font-size: var(--dpma-font-size-sm);
+    cursor: pointer;
+}
+
+.dpma-faq-feedback-submit:hover {
+    background: var(--dpma-color-primary-dark);
+    color: var(--dpma-color-text-on-primary-dark);
+}
+
+.dpma-faq-feedback-submit:focus-visible {
+    outline: 2px solid var(--dpma-color-primary-text);
+    outline-offset: 2px;
+}
+
+.dpma-faq-feedback-submit:disabled,
+.dpma-faq-feedback-submit[aria-disabled="true"] {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

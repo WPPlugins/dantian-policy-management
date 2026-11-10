@@ -1,0 +1,55 @@
+/**
+ * Documents list screen (edit.php for the document CPT).
+ *
+ * "More filters" disclosure (FREE-L15). It sits inline in `.tablenav .actions`
+ * beside the primary filters; the summary reads as a button-link and the
+ * secondary selects flow after it when opened.
+ *
+ * Owned by this screen, so the shared admin-core shell is not loaded here. The
+ * custom property carries the shell's own value (#2271b1, --dpma-admin-wp-blue)
+ * as its fallback.
+ */
+.tablenav .actions .dpma-more-filters {
+    display: inline-block;
+    vertical-align: middle;
+    margin-inline-end: 6px;
+}
+
+.tablenav .actions .dpma-more-filters > summary {
+    display: inline-block;
+    min-height: 30px;
+    padding-inline: 8px;
+    line-height: 2.15384615;
+    color: var(--dpma-admin-color-primary-text, #2271b1);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.tablenav .actions .dpma-more-filters > summary:hover {
+    text-decoration: none;
+}
+
+.tablenav .actions .dpma-more-filters > summary:focus-visible {
+    outline: 2px solid var(--dpma-admin-color-primary-text, #2271b1);
+    outline-offset: 2px;
+}
+
+.tablenav .actions .dpma-more-filters[open] > summary {
+    margin-inline-end: 6px;
+}
+
+.tablenav .actions .dpma-more-filters[open] select {
+    margin-inline-end: 6px;
+}
+
+/*
+ * Title column width (F-17). Core list tables are `table-layout: fixed`, where
+ * a cell's min-width is ignored and the columns split the width evenly, which
+ * left Title near 110px. A plain percentage is honoured by fixed layout; below
+ * 783px core stacks the table, so the rule applies from the tablet breakpoint.
+ */
+@media (min-width: 783px) {
+    .wp-list-table .column-title {
+        width: 30%;
+    }
+}

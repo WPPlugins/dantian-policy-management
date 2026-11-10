@@ -1,0 +1,208 @@
+/* ==========================================================================
+   Dpma — Admin rollback diff styles
+   --------------------------------------------------------------------------
+   Loaded only on document edit screens (post.php / post-new.php for
+   the configured document CPT). Renders the version-rollback diff UI.
+   Extracted from the monolithic assets/css/admin.css in the
+   2026-05-07 perf refactor (audit finding H-1). The original
+   bundle is no longer enqueued — Plugin::enqueue_admin_assets()
+   loads the per-context bundles conditionally per page hook.
+   ========================================================================== */
+
+/* ==========================================================================
+   Rollback Diff Styles
+   ========================================================================== */
+
+:root {
+    --dpma-admin-diff-ins-line-bg: #edfaef; /* Whole-line added row; lighter than the word-level ins tint so highlighted words stay visible. */
+    --dpma-admin-diff-del-line-bg: #fcf0f1; /* Whole-line deleted row. */
+}
+
+.dpma-rollback-diff {
+    background: var(--dpma-admin-color-bg-alt);
+    border: 1px solid var(--dpma-admin-color-border);
+    border-radius: 4px;
+    margin-top: 8px;
+    padding: 12px;
+}
+
+.dpma-version-diff table.diff {
+    width: 100%;
+    border-collapse: collapse;
+
+    /* Fixed layout + wrapping cells: the diff never needs a sideways scroller of its own. */
+    table-layout: fixed;
+}
+
+.dpma-version-diff table.diff th,
+.dpma-version-diff table.diff td {
+    padding: 6px 8px;
+    border: 1px solid var(--dpma-admin-color-border);
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+.dpma-version-diff table.diff ins {
+    background: var(--dpma-admin-diff-ins-bg);
+
+    /* Retain underline for non-color coding (WCAG 1.4.1) — do NOT set none */
+    text-decoration: underline;
+}
+
+.dpma-version-diff table.diff del {
+    background: var(--dpma-admin-diff-del-bg);
+
+    /* Retain strikethrough for non-color coding (WCAG 1.4.1) */
+    text-decoration: line-through;
+}
+
+/* Whole-line rows: core's revisions.css tints are not loaded on post.php. The +/- icon and "Added:/Deleted:" text are the non-colour cue. */
+.dpma-version-diff table.diff td.diff-addedline {
+    background: var(--dpma-admin-diff-ins-line-bg);
+}
+
+.dpma-version-diff table.diff td.diff-deletedline {
+    background: var(--dpma-admin-diff-del-line-bg);
+}
+
+/* Inline (word-level) diff styles */
+.dpma-version-diff--inline .dpma-inline-diff-section {
+    margin-bottom: 16px;
+}
+
+.dpma-version-diff--inline .dpma-inline-diff-heading {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dpma-admin-color-text);
+}
+
+.dpma-version-diff--inline .dpma-inline-diff-body {
+    line-height: 1.8;
+    font-size: 13px;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+}
+
+.dpma-version-diff--inline ins {
+    background: var(--dpma-admin-diff-ins-bg);
+
+    /* Underline (insert) / strikethrough (delete): the tint alone is a hue-only cue (WCAG 1.4.1). */
+    text-decoration: underline;
+    padding: 1px 2px;
+    border-radius: 2px;
+}
+
+.dpma-version-diff--inline del {
+    background: var(--dpma-admin-diff-del-bg);
+    text-decoration: line-through;
+    padding: 1px 2px;
+    border-radius: 2px;
+}
+
+/* Restore result notice (inline span emitted by rollback.js; announced separately through the live region). */
+.dpma-rollback-notice {
+    display: inline-block;
+    margin-inline-start: 8px;
+    padding: 2px 8px;
+    border: 1px solid currentcolor;
+    border-inline-start-width: 4px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.dpma-rollback-notice--error {
+    color: var(--dpma-admin-color-danger-text);
+    background: var(--dpma-admin-color-danger-bg);
+    border-color: var(--dpma-admin-color-danger);
+}
+
+.dpma-rollback-notice--error::before {
+    content: "\2715";
+    content: "\2715" / "";
+    margin-inline-end: 4px;
+}
+
+.dpma-rollback-notice--success {
+    color: var(--dpma-admin-color-success-text-deep);
+    background: var(--dpma-admin-color-success-bg);
+    border-color: var(--dpma-admin-color-success);
+}
+
+.dpma-rollback-notice--success::before {
+    content: "\2713";
+    content: "\2713" / "";
+    margin-inline-end: 4px;
+}
+
+/* Diff mode toggle */
+.dpma-diff-mode-toggle {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Keyed on the real state (aria-pressed); the .wp-core-ui .button prefix outranks core's :hover/:focus/:active resets. */
+.wp-core-ui .button.dpma-diff-mode-btn[aria-pressed="true"] {
+    background: var(--dpma-admin-wp-blue);
+    border-color: var(--dpma-admin-wp-blue);
+    color: var(--dpma-admin-color-text-inverse);
+}
+
+.dpma-diff-mode-btn:focus-visible {
+    outline: 2px solid var(--dpma-admin-color-primary-text);
+    outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Windows High Contrast Mode — Diff View (forced-colors)
+   ========================================================================== */
+
+@media (forced-colors: active) {
+
+    /* Diff ins/del rely on background colour — add decoration for non-color cue */
+    .dpma-version-diff table.diff ins {
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+    }
+
+    .dpma-version-diff table.diff del {
+        forced-color-adjust: none;
+        background: ButtonFace;
+        color: GrayText;
+        text-decoration: line-through;
+    }
+
+    .dpma-version-diff--inline ins {
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+    }
+
+    .dpma-version-diff--inline del {
+        forced-color-adjust: none;
+        background: ButtonFace;
+        color: GrayText;
+    }
+
+    /* Backgrounds are dropped: mark whole-line rows with an edge instead. */
+    .dpma-version-diff table.diff td.diff-addedline,
+    .dpma-version-diff table.diff td.diff-deletedline {
+        border-inline-start: 3px solid CanvasText;
+    }
+
+    .dpma-rollback-notice {
+        border: 1px solid CanvasText;
+        border-inline-start-width: 4px;
+    }
+
+    /* Active diff mode toggle button */
+    .wp-core-ui .button.dpma-diff-mode-btn[aria-pressed="true"] {
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+        border-color: Highlight;
+    }
+}
+
