@@ -137,8 +137,8 @@ class Site_Health {
 	 * web root wherever a place can be used, and the PDF cache stays in
 	 * `wp-content/uploads/dantian-policy-management/`. Without such a place the rest
 	 * stays there too, and exports and imports start only while this server refuses
-	 * direct requests. Apache honours the folder's `.htaccess`; nginx and IIS need the
-	 * deny rule. This check measures the server again, looks for a place again, and
+	 * direct requests. Apache honours the folder's `.htaccess`; nginx, IIS and
+	 * OpenLiteSpeed need the deny rule. This check measures the server again, looks for a place again, and
 	 * says which of those states the site is in.
 	 *
 	 * @return array{label:string,status:string,badge:array{label:string,color:string},description:string,actions:string,test:string}
@@ -194,9 +194,9 @@ class Site_Health {
 			$result['label']          = __( 'Policy Management PDF cache can be opened by its web address', 'dantian-policy-management' );
 			$result['description']    = '<p>' . $safe . ' ' . sprintf(
 				/* translators: %s: URL path of the plugin's uploads folder, for example /wp-content/uploads/dantian-policy-management/ */
-				esc_html__( 'The PDF cache in %s can still be opened by anyone who has a file\'s unguessable address. Apache sites are protected by the folder\'s .htaccess file; nginx and IIS ignore it and need a rule.', 'dantian-policy-management' ),
+				esc_html__( 'The PDF cache in %s can still be opened by anyone who has a file\'s unguessable address. Apache sites are protected by the folder\'s .htaccess file; nginx, IIS and OpenLiteSpeed ignore it and need a rule.', 'dantian-policy-management' ),
 				'<code>' . esc_html( $url_path ) . '</code>'
-			) . '</p>' . $this->nginx_rule_markup( $url_path );
+			) . '</p>' . $this->deny_rule_markup( $url_path );
 			return $result;
 		}
 
@@ -231,7 +231,7 @@ class Site_Health {
 				'<code>wp-config.php</code>'
 			) . '</p>'
 			. '<pre><code>' . esc_html( "define( 'DPMA_PRIVATE_DIR', '/a/folder/outside/the/web/root' );" ) . '</code></pre>'
-			. $this->nginx_rule_markup( $this->private_storage_url_path() );
+			. $this->deny_rule_markup( $this->private_storage_url_path() );
 		return $result;
 	}
 
@@ -280,14 +280,85 @@ class Site_Health {
 	}
 
 	/**
-	 * The nginx deny rule, as Site Health markup (the same rule as the readme FAQ).
+	 * The server rules that close the folder, as Site Health markup (the same rules
+	 * as the readme FAQ): nginx, OpenLiteSpeed, Apache with `.htaccess` turned off,
+	 * and IIS. The server this request reports itself as comes first; the others
+	 * follow, because a proxy or CDN in front can serve the files while PHP names
+	 * the server behind it.
+	 *
+	 * OpenLiteSpeed reads only rewrite rules from `.htaccess` and loads a changed
+	 * file only after a graceful restart
+	 * (https://docs.openlitespeed.org/config/rewriterules/), so the folder's own
+	 * guard may never be read there; a rule in the site root's `.htaccess`, which
+	 * it does load, closes the folder.
 	 *
 	 * @param string $url_path URL path of the private uploads folder, from private_storage_url_path().
 	 * @return string Escaped HTML.
 	 */
-	private function nginx_rule_markup( string $url_path ): string {
-		return '<p>' . esc_html__( 'On nginx, add this to your server block and reload nginx (adjust the path if your uploads folder is elsewhere):', 'dantian-policy-management' ) . '</p>'
-			. '<pre><code>' . esc_html( 'location ^~ ' . $url_path . ' { deny all; return 403; }' ) . '</code></pre>';
+	private function deny_rule_markup( string $url_path ): string {
+		$rules = array(
+			'nginx'     => '<p>' . esc_html__( 'On nginx, add this to your server block and reload nginx (adjust the path if your uploads folder is elsewhere). Where nginx sits in front of Apache and serves files itself, as on Plesk and some cPanel servers, the rule goes in nginx\'s settings too (on Plesk: Additional nginx directives).', 'dantian-policy-management' ) . '</p>'
+				. '<pre><code>' . esc_html( 'location ^~ ' . $url_path . ' { deny all; return 403; }' ) . '</code></pre>',
+			'litespeed' => '<p>' . sprintf(
+				/* translators: 1: the file name .htaccess, 2: the "# BEGIN WordPress" marker line in that file */
+				esc_html__( 'On OpenLiteSpeed, which ignores the folder\'s own deny rule, add these lines to the %1$s file in your site\'s root folder, above the %2$s line, then restart the web server. Site Health checks the folder again each time it runs.', 'dantian-policy-management' ),
+				'<code>.htaccess</code>',
+				'<code># BEGIN WordPress</code>'
+			) . '</p>'
+				. '<pre><code>' . esc_html( "RewriteEngine On\nRewriteRule " . self::root_rewrite_pattern( $url_path ) . ' - [F,L,NC]' ) . '</code></pre>',
+			'apache'    => '<p>' . esc_html__( 'On Apache with .htaccess files turned off (AllowOverride None), add this to the site\'s server configuration and reload Apache:', 'dantian-policy-management' ) . '</p>'
+				. '<pre><code>' . esc_html( '<Directory "' . untrailingslashit( Private_Storage::base_dir() ) . "\">\n    Require all denied\n</Directory>" ) . '</code></pre>',
+			'iis'       => '<p>' . sprintf(
+				/* translators: 1: the file name web.config, 2: the URL path to deny */
+				esc_html__( 'On IIS, the folder\'s own %1$s file closes it once the URL Rewrite module is installed. Otherwise, in IIS Manager open Request Filtering, and on the URL tab deny the sequence %2$s.', 'dantian-policy-management' ),
+				'<code>web.config</code>',
+				'<code>' . esc_html( $url_path ) . '</code>'
+			) . '</p>',
+		);
+
+		$first = self::server_kind();
+		if ( isset( $rules[ $first ] ) ) {
+			$rules = array( $first => $rules[ $first ] ) + $rules;
+		}
+		return implode( '', $rules );
+	}
+
+	/**
+	 * The kind of web server this request reports itself as: nginx, litespeed,
+	 * apache, iis, or '' when the name says nothing known. Only orders the advice.
+	 *
+	 * @return string
+	 */
+	public static function server_kind(): string {
+		$software = isset( $_SERVER['SERVER_SOFTWARE'] ) ? strtolower( sanitize_text_field( wp_unslash( $_SERVER['SERVER_SOFTWARE'] ) ) ) : '';
+		foreach ( array(
+			'litespeed' => 'litespeed',
+			'nginx'     => 'nginx',
+			'iis'       => 'microsoft-iis',
+			'apache'    => 'apache',
+		) as $kind => $needle ) {
+			if ( str_contains( $software, $needle ) ) {
+				return $kind;
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * The RewriteRule pattern for a folder, as written in the site root's
+	 * `.htaccess`: per-directory rewrite patterns match the path without the
+	 * directory's own prefix, so the home URL's path (a site in a subfolder) and
+	 * the leading slash are removed, and a dot is escaped.
+	 *
+	 * @param string $url_path URL path with leading and trailing slash.
+	 * @return string For example ^wp-content/uploads/dantian-policy-management/.
+	 */
+	public static function root_rewrite_pattern( string $url_path ): string {
+		$home = wp_parse_url( home_url( '/' ), PHP_URL_PATH );
+		$home = is_string( $home ) ? trailingslashit( $home ) : '/';
+		$path = str_starts_with( $url_path, $home ) ? substr( $url_path, strlen( $home ) ) : ltrim( $url_path, '/' );
+
+		return '^' . str_replace( '.', '\\.', $path );
 	}
 
 	/**

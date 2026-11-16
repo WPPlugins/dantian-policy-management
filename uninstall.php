@@ -492,7 +492,7 @@ if ( array() !== $dpma_outside_roots && function_exists( 'WP_Filesystem' ) && WP
 		dpma_uninstall_delete_contained( $wp_filesystem, $dpma_outside_root . DIRECTORY_SEPARATOR . 'import-tmp' );
 
 		$dpma_originals = $wp_filesystem->dirlist( $dpma_outside_root . DIRECTORY_SEPARATOR . 'imports', true, false );
-		$dpma_originals = is_array( $dpma_originals ) ? array_diff( array_keys( $dpma_originals ), array( '.htaccess', 'index.php', 'index.html' ) ) : array();
+		$dpma_originals = is_array( $dpma_originals ) ? array_diff( array_keys( $dpma_originals ), array( '.htaccess', 'index.php', 'index.html', 'web.config' ) ) : array();
 		if ( array() === $dpma_originals ) {
 			dpma_uninstall_delete_contained( $wp_filesystem, $dpma_outside_root );
 		}

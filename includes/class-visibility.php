@@ -407,6 +407,13 @@ class Visibility {
 		// provider builds it as a signed-out visitor, whoever requests it. Before
 		// core renders it on template_redirect (priority 10).
 		add_action( 'template_redirect', array( $this, 'build_sitemaps_as_visitor' ), 0 );
+		// SM-1/SM-2 — Slim SEO removes core's sitemap server and serves its own
+		// (`ss_sitemap`), so none of the three core hooks above runs there. The
+		// same gates are applied through Slim SEO's own hooks; nothing fires
+		// them when Slim SEO is inactive.
+		add_action( 'slim_seo_sitemap_before_output', array( $this, 'build_slim_seo_sitemap_as_visitor' ) );
+		add_filter( 'slim_seo_sitemap_post_type_query_args', array( __CLASS__, 'slim_seo_sitemap_post_type_query_args' ) );
+		add_filter( 'slim_seo_taxonomy_query_args', array( $this, 'slim_seo_sitemap_terms_query' ) );
 
 		// Clear visibility cache when document visibility settings change
 		add_action( 'updated_post_meta', array( $this, 'maybe_clear_cache_on_meta_update' ), 10, 4 );
@@ -3743,6 +3750,68 @@ class Visibility {
 	}
 
 	/**
+	 * SM-1 — build a Slim SEO sitemap as a signed-out visitor, for the reason
+	 * {@see build_sitemaps_as_visitor()} gives for core's.
+	 *
+	 * Slim SEO disables core's sitemap server and renders its own on
+	 * `template_redirect` priority 0, so neither the `sitemap` query var nor a
+	 * priority-0 switch can be relied on. `slim_seo_sitemap_before_output` fires
+	 * only for a Slim SEO sitemap request (`SlimSEO\Sitemaps\Manager::output()`,
+	 * after its `ss_sitemap` check, before any provider runs), and the request
+	 * exits once the sitemap is printed.
+	 *
+	 * @return void
+	 */
+	public function build_slim_seo_sitemap_as_visitor(): void {
+		if ( 0 !== get_current_user_id() ) {
+			wp_set_current_user( 0 );
+			self::flush_request_memo();
+		}
+	}
+
+	/**
+	 * SM-1 — opt Slim SEO's post-type sitemap query into the visibility layer,
+	 * the gate {@see sitemap_query_args()} gives core's.
+	 *
+	 * `SlimSEO\Sitemaps\PostType::get_query_args()` filters its merged args,
+	 * `post_type` included, for both the sitemap page and the index's page
+	 * count, so both follow the visitor-visible set.
+	 *
+	 * @param array<string,mixed> $args WP_Query args Slim SEO will run.
+	 * @return array<string,mixed>
+	 */
+	public static function slim_seo_sitemap_post_type_query_args( $args ) {
+		if ( ! is_array( $args ) || ! isset( $args['post_type'] ) || ! is_string( $args['post_type'] ) ) {
+			return $args;
+		}
+
+		return self::sitemap_query_args( $args, $args['post_type'] );
+	}
+
+	/**
+	 * SM-2 — Slim SEO's taxonomy sitemap lists only terms carried by a
+	 * document or FAQ the visitor can view, the rule
+	 * {@see filter_sitemap_terms_query()} applies to core's. A term carried only
+	 * by gated documents would be listed and then answered as missing by
+	 * {@see check_access()}, and its slug would name a gated subject.
+	 *
+	 * `SlimSEO\Sitemaps\Taxonomy::get_query_args()` passes `taxonomy` in the
+	 * merged args on the sitemap page. The index's page count
+	 * (`Index::output_taxonomy_sitemap()`) sets the taxonomy after the filter,
+	 * so those args carry none and pass through unchanged.
+	 *
+	 * @param array<string,mixed> $args WP_Term_Query args Slim SEO will run.
+	 * @return array<string,mixed>
+	 */
+	public function slim_seo_sitemap_terms_query( $args ) {
+		if ( ! is_array( $args ) || ! isset( $args['taxonomy'] ) || ! is_string( $args['taxonomy'] ) ) {
+			return $args;
+		}
+
+		return $this->filter_sitemap_terms_query( $args, $args['taxonomy'] );
+	}
+
+	/**
 	 * F-S20-01 (D-3) — the core taxonomy sitemap lists only terms carried by
 	 * an object the requester can view, the rule {@see filter_rest_terms_query()}
 	 * applies to the REST term routes.
@@ -3772,6 +3841,17 @@ class Visibility {
 		$args['hide_empty'] = true;
 
 		return $args;
+	}
+
+	/**
+	 * The plugin's taxonomies mapped to the post type whose visibility decides
+	 * what each term may disclose ({@see taxonomy_object_map()}), for the
+	 * third-party sitemap adapters ({@see Seo_Sitemaps}).
+	 *
+	 * @return array<string,string> Taxonomy => object post type.
+	 */
+	public function sitemap_taxonomy_object_map(): array {
+		return $this->taxonomy_object_map();
 	}
 
 	/**
@@ -5478,6 +5558,11 @@ class Visibility {
 
 		$this->cache_invalidation_pending = false;
 		$this->bump_visibility_cache_version();
+		// SP-1 — the sitemaps SEO plugins cache were built from the old sets.
+		// Loaded with the plugin; a standalone load of this class has none.
+		if ( class_exists( Seo_Sitemaps::class ) ) {
+			Seo_Sitemaps::purge_caches();
+		}
 	}
 
 	/**

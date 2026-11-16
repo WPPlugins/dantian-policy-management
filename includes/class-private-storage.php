@@ -79,9 +79,26 @@ class Private_Storage {
 
 	/**
 	 * Guard `.htaccess`: Apache 2.4 (`Require all denied`) with a 2.2 fallback
-	 * (F20-08), so neither form relies on mod_access_compat.
+	 * (F20-08), so neither form relies on mod_access_compat, plus a mod_rewrite
+	 * deny for LiteSpeed. OpenLiteSpeed reads only rewrite rules from `.htaccess`
+	 * and ignores `Require`/`Order`/`Deny`. On a live LiteSpeed site (edition
+	 * unconfirmed) the authz-only guard served the canary, 2026-11-15; this
+	 * rewrite form had not yet been seen to deny there (no restart). Source:
+	 * https://docs.openlitespeed.org/config/rewriterules/ — OLS also loads a
+	 * changed `.htaccess` only after a graceful restart, which is why Site Health
+	 * and the readme give the root-`.htaccess` rule too.
 	 */
-	public const GUARD_HTACCESS = "<IfModule mod_authz_core.c>\n\tRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n\tOrder allow,deny\n\tDeny from all\n</IfModule>\n";
+	public const GUARD_HTACCESS = "<IfModule mod_authz_core.c>\n\tRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n\tOrder allow,deny\n\tDeny from all\n</IfModule>\n<IfModule mod_rewrite.c>\n\tRewriteEngine On\n\tRewriteRule .* - [F,L]\n</IfModule>\n";
+
+	/**
+	 * Guard `web.config` for IIS, which ignores `.htaccess`: a URL Rewrite rule that
+	 * answers 403 for anything in the folder. `<clear />` drops the rules the folder
+	 * inherits, so a nested guard never repeats a parent's rule name (a duplicate
+	 * is a configuration error). Without the URL Rewrite module IIS refuses the
+	 * unknown section with a 500, which serves nothing either. Source:
+	 * https://learn.microsoft.com/iis/extensions/url-rewrite-module/url-rewrite-module-configuration-reference
+	 */
+	public const GUARD_WEBCONFIG = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<configuration>\n\t<system.webServer>\n\t\t<rewrite>\n\t\t\t<rules>\n\t\t\t\t<clear />\n\t\t\t\t<rule name=\"dpma-deny\" stopProcessing=\"true\">\n\t\t\t\t\t<match url=\".*\" />\n\t\t\t\t\t<action type=\"CustomResponse\" statusCode=\"403\" statusReason=\"Forbidden\" statusDescription=\"Forbidden\" />\n\t\t\t\t</rule>\n\t\t\t</rules>\n\t\t</rewrite>\n\t</system.webServer>\n</configuration>\n";
 
 	/**
 	 * Free's uploads root, named for Free's own slug (WPORG §7). Every Free
@@ -119,7 +136,7 @@ class Private_Storage {
 	 *
 	 * @var string[]
 	 */
-	private const GUARD_FILES = array( '.htaccess', 'index.php', 'index.html' );
+	private const GUARD_FILES = array( '.htaccess', 'index.php', 'index.html', 'web.config' );
 
 	/**
 	 * Where the outside root was found (not autoloaded): parent, root, site (md5 of
@@ -857,6 +874,7 @@ class Private_Storage {
 			'.htaccess'  => self::GUARD_HTACCESS,
 			'index.php'  => "<?php\n// Silence is golden.\n",
 			'index.html' => '',
+			'web.config' => self::GUARD_WEBCONFIG,
 		);
 		foreach ( $files as $name => $contents ) {
 			$path = $dir . $name;

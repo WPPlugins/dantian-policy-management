@@ -650,16 +650,40 @@ class Activator {
 	/**
 	 * The ordered migration steps: gate => callable(): bool.
 	 *
-	 * Empty at the 1.0.0 baseline: a fresh install is built in its final shape,
-	 * so nothing is owed. To add one, key it by the DB_VERSION that introduces
-	 * the change (the last gate equals {@see DB_VERSION}); it runs when the
+	 * A fresh install is built in its final shape, so nothing is owed. To add
+	 * one, key it by the DB_VERSION that introduces the change (the last gate equals {@see DB_VERSION}); it runs when the
 	 * stored version is below its gate and returns true only once its work is
 	 * complete, so the stored version advances to its gate only then.
+	 *
+	 * 1.0.1: rewrite the private-storage guard files, whose `.htaccess` gained a
+	 * mod_rewrite deny for OpenLiteSpeed (which ignores `Require`/`Deny`). An
+	 * in-place update fires no activation hook, so without this step an updated
+	 * site keeps the authz-only guard. protect_all_dirs() rewrites only files
+	 * whose content differs.
+	 *
+	 * Known gap, accepted: the step returns true even when a guard write fails
+	 * (no direct filesystem, a refused put_contents()), so such a site is stamped
+	 * and not retried. Returning false would re-run the filesystem pass on every
+	 * administrator page load until it succeeds, which PF-F22-1 removed from the
+	 * request path. On Apache that site keeps a guard that works; elsewhere Site
+	 * Health measures the folder and gives the root-.htaccess and nginx rules,
+	 * and a reactivation rewrites the guards.
 	 *
 	 * @return array<string,callable():bool>
 	 */
 	private static function migration_steps(): array {
-		return array();
+		return array(
+			'1.0.1' => static function (): bool {
+				// Only a site stamped below this gate was activated on a 1.0.0 build
+				// and holds its guard. A site with no stamp, or one this pass just
+				// stamped current, has only guards dir() wrote with current content.
+				$stored = get_option( 'dpma_db_version' );
+				if ( is_string( $stored ) && version_compare( $stored, '1.0.1', '<' ) ) {
+					Private_Storage::protect_all_dirs();
+				}
+				return true;
+			},
+		);
 	}
 
 	/**

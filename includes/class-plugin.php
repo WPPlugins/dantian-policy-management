@@ -283,6 +283,8 @@ class Plugin {
 			// class-<name>.php mapping cannot find, so it is loaded by name.
 			'class-role-terms.php',
 			'class-visibility.php',
+			// SP-1 — the visibility rule on third-party SEO plugin sitemaps.
+			'class-seo-sitemaps.php',
 			'class-page-gating.php',
 			'class-ack-campaigns.php',
 			// G15 — saved-selector distribution lists. Audience first
@@ -381,6 +383,7 @@ class Plugin {
 		Ack_Role_Store::register();
 		Meta_Fields::instance();
 		Visibility::instance();
+		Seo_Sitemaps::register();
 		// WS6-A — central archived/superseded exclusion for non-admin queries.
 		// Registers its pre_get_posts filter (priority 11, after Visibility's
 		// effective-date filter) in its constructor, so it must boot every request.

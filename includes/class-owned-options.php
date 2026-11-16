@@ -163,6 +163,7 @@ final class Owned_Options {
 		'dpma_search_suggest_from_log',
 		'dpma_search_suggest_pool',
 		'dpma_search_title_only',
+		'dpma_seo_sitemaps_purged',
 		'dpma_setup_complete',
 		'dpma_setup_notice_dismissed',
 		'dpma_show_view_counts',

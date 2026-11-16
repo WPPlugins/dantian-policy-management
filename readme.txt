@@ -4,7 +4,7 @@ Tags: policy, compliance, acknowledgement, document management, audit trail
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -349,19 +349,28 @@ Document types, categories and the plugin's other taxonomies are available throu
 
 By default these endpoints require a logged-in user, so document, search, and FAQ content is never exposed to anonymous visitors. If you run a public knowledge base and want anyone to read documents without signing in, enable **Settings → Access & Privacy → Public REST API Access** (off by default). Per-document visibility and confidentiality restrictions still apply when it is on, and anonymous requests are rate limited to deter abuse.
 
-= Does the plugin store files in my uploads folder? Do I need an nginx rule? =
+= Does the plugin store files in my uploads folder? Do I need a web server rule? =
 
-The plugin keeps background export files such as attestation PDFs (kept for one day, then deleted), temporary import sandboxes, and the original of each imported PDF whose text could not be read in a private folder beside your web folder, named `dantian-policy-management-private-` plus a short code. Nothing there has a web address, on any server, and files leave it only through the plugin's permission checks. The PDF render and font cache stays in `wp-content/uploads/dantian-policy-management/`; its files have unguessable names and the folder carries an Apache `.htaccess` deny rule.
+The plugin keeps background export files such as attestation PDFs (kept for one day, then deleted), temporary import sandboxes, and the original of each imported PDF whose text could not be read in a private folder beside your web folder, named `dantian-policy-management-private-` plus a short code. Nothing there has a web address, on any server, and files leave it only through the plugin's permission checks. The PDF render and font cache stays in `wp-content/uploads/dantian-policy-management/`; its files have unguessable names and the folder carries deny files for Apache, LiteSpeed (`.htaccess`) and IIS (`web.config`).
 
 If no folder outside the web root can be used, the private files stay in that uploads folder too, but only while this server is measured refusing direct requests for it (checked daily). If it is not, exports and imports do not start, nothing personal is written, and Tools → Site Health gives two fixes. Name a folder outside the web root in wp-config.php:
 
     define( 'DPMA_PRIVATE_DIR', '/a/folder/outside/the/web/root' );
 
-Or, because nginx does not read `.htaccess`, add this server-block rule (Tools → Site Health also recommends it for the PDF cache if the folder can be opened by its web address):
+Or close the uploads folder with a rule for your web server (Tools → Site Health also gives these, with the server it detects first, for the PDF cache if the folder can be opened by its web address). nginx does not read `.htaccess`: add this server-block rule and reload nginx. Where nginx sits in front of Apache and serves files itself (Plesk, some cPanel servers), it goes in nginx's settings too:
 
     location ^~ /wp-content/uploads/dantian-policy-management/ { deny all; return 403; }
 
 The `^~` prefix makes it win over any regex location (such as a static-file caching rule).
+
+OpenLiteSpeed reads only rewrite rules from `.htaccess` and loads a changed one only after a restart, so the folder's own deny rule may not take effect there. Add these lines to the `.htaccess` file in your site's root folder, above the `# BEGIN WordPress` line, then restart the web server (a graceful restart is enough):
+
+    RewriteEngine On
+    RewriteRule ^wp-content/uploads/dantian-policy-management/ - [F,L,NC]
+
+Tools → Site Health checks the folder again each time it runs.
+
+On Apache with `.htaccess` files turned off (`AllowOverride None`), add a `<Directory>` block for the folder with `Require all denied` to the site's server configuration (Site Health shows it with your server's path). On IIS, the folder's `web.config` closes it once the URL Rewrite module is installed; otherwise, under Request Filtering → URL, deny the sequence `/wp-content/uploads/dantian-policy-management/`.
 
 On a host with several web servers, a folder beside the web folder may exist on only one of them, so a task can fail or a download can come back "not found"; nothing is exposed, and setting `DPMA_PRIVATE_DIR` to shared storage fixes it. If you set `DPMA_PRIVATE_DIR` to a new folder, imported originals move there by themselves within a day and stay downloadable meanwhile, then the old private folder is removed; a task running at that moment may fail and can be started again. If you move a site to a new folder on the same server, its old private folder is left behind for you to delete, because it could belong to another live site.
 
@@ -473,6 +482,12 @@ Background export and import jobs and their generated files are temporary workin
 
 == Changelog ==
 
+= 1.0.1 =
+* Security: **SEO plugin sitemaps** — the XML sitemaps of Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework and Slim SEO now follow the same visibility rules as WordPress's own sitemaps. Before, all but Slim SEO listed the address of every restricted document and FAQ to anyone, search engines included, and Slim SEO did so for signed-in visitors. A sitemap is now always built as a signed-out visitor would see it, whoever requests it. The same applies to the HTML sitemaps of Rank Math and SEOPress and to Rank Math's llms.txt.
+* Security: **Private folders on OpenLiteSpeed and IIS** — the deny file the plugin writes into its uploads folders now also blocks requests with a rewrite rule, which OpenLiteSpeed reads (it ignores the Apache access rules the file held before), and each folder also gets a `web.config` that denies them on IIS. Existing folders get the new files on update. Where the server still serves the folder, Tools → Site Health and the readme FAQ give the rule for every server, the one this server reports first: nginx (including nginx in front of Apache, as on Plesk and cPanel), the site-root `.htaccess` rule for OpenLiteSpeed, a `<Directory>` rule for Apache with `AllowOverride None`, and the IIS setting.
+* Security: **Cached sitemaps** — Rank Math and The SEO Framework cache their sitemaps; the plugin now clears those caches when a document's visibility or the "hide documents from guests" setting changes, and on the first request after updating or after the SEO plugin is reactivated.
+* Fixed: **SEO plugin sitemaps** — the document category, type, tag, regulatory framework and FAQ category sitemaps list only terms that a visitor can open, which removes the dead (404) links search engines were being sent to.
+
 = 1.0.0 =
 Initial release.
 
@@ -491,3 +506,8 @@ Initial release.
 * **Works without JavaScript** — acknowledging, search, approvals, FAQ paging and feedback, bookmarks and page-gating rules all have server paths; the front end is built on the WordPress Interactivity API and Script Modules.
 * **Accessibility and performance** — WCAG 2.2 AA throughout, an opt-in dark mode, forced-colours, print and 320px reflow support; indexed tables, batched access checks and cached dashboard figures.
 * **For developers** — `dpma_`-prefixed content types (`dpma_document`, `dpma_faq`) and taxonomies, a REST API, filters and actions, and the `Dpma\Clock`, `Dpma\Content_Gate` and `Dpma\Privacy_Registry` classes for extensions. Requires the PHP mbstring extension.
+
+== Upgrade Notice ==
+
+= 1.0.1 =
+Security update. SEO plugin sitemaps (Yoast, Rank Math, AIOSEO, SEOPress, The SEO Framework, Slim SEO) no longer list restricted documents, and private folders are now also closed on OpenLiteSpeed and IIS.

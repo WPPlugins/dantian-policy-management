@@ -462,6 +462,7 @@ final class Privacy_Registry {
 		'dpma_search_did_you_mean'               => 'Setting.',
 		'dpma_search_suggest_from_log'           => 'Setting.',
 		'dpma_hide_documents_from_guests'        => 'Setting.',
+		'dpma_seo_sitemaps_purged'               => 'Marker: which SEO plugins\' cached sitemaps were purged.',
 		'dpma_enable_regulatory_frameworks'      => 'Setting.',
 		'dpma_analytics_excluded_roles'          => 'Setting (roles).',
 		'dpma_search_log_retention_days'         => 'Setting.',

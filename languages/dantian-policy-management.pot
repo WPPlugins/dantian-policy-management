@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Dantian Policy Management & Acknowledgements 1.0.0\n"
+"Project-Id-Version: Dantian Policy Management & Acknowledgements 1.0.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/dantian-policy-management\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-09T11:38:10+00:00\n"
+"POT-Creation-Date: 2026-11-15T21:39:06+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: dantian-policy-management\n"
@@ -59,7 +59,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/admin/class-acknowledgements-admin.php:207
-#: includes/class-plugin.php:1945
+#: includes/class-plugin.php:1948
 #: includes/trait-shortcodes-user-views.php:173
 msgid "Loading..."
 msgstr ""
@@ -67,7 +67,7 @@ msgstr ""
 #: includes/admin/class-acknowledgements-admin.php:208
 #: includes/admin/class-moderation.php:1237
 #: includes/class-edit-suggestions.php:1818
-#: includes/class-plugin.php:1947
+#: includes/class-plugin.php:1950
 #: includes/class-search-results.php:505
 #: includes/trait-shortcodes-approvals.php:357
 msgid "An error occurred. Please try again."
@@ -99,8 +99,8 @@ msgstr[1] ""
 #: includes/class-attestation-export.php:332
 #: includes/class-cpt-manager.php:1340
 #: includes/class-edit-suggestions.php:1888
-#: includes/class-plugin.php:2116
-#: includes/class-plugin.php:2150
+#: includes/class-plugin.php:2119
+#: includes/class-plugin.php:2153
 #: includes/jobs/class-job-status-page.php:305
 #: includes/jobs/class-jobs-rest.php:440
 #: includes/trait-meta-fields-metaboxes.php:1719
@@ -114,8 +114,8 @@ msgid "Cancel"
 msgstr ""
 
 #: includes/admin/class-acknowledgements-admin.php:218
-#: includes/class-plugin.php:2149
-#: includes/class-plugin.php:2151
+#: includes/class-plugin.php:2152
+#: includes/class-plugin.php:2154
 #: includes/trait-meta-fields-metaboxes.php:2042
 #: includes/trait-meta-fields-metaboxes.php:2252
 msgid "Confirm"
@@ -1201,8 +1201,8 @@ msgstr ""
 
 #: includes/admin/class-admin.php:234
 #: includes/admin/class-site-health.php:151
-#: includes/admin/class-site-health.php:314
-#: includes/admin/class-site-health.php:354
+#: includes/admin/class-site-health.php:385
+#: includes/admin/class-site-health.php:425
 msgid "Policy Management"
 msgstr ""
 
@@ -1665,7 +1665,7 @@ msgstr ""
 #: includes/admin/class-analytics.php:2247
 #: includes/admin/class-analytics.php:2545
 #: includes/admin/class-analytics.php:2662
-#: includes/class-plugin.php:2195
+#: includes/class-plugin.php:2198
 #: includes/class-view-counter.php:853
 #: includes/class-view-counter.php:919
 msgid "Views"
@@ -1673,7 +1673,7 @@ msgstr ""
 
 #: includes/admin/class-analytics.php:2253
 #: includes/admin/class-analytics.php:2547
-#: includes/class-plugin.php:2196
+#: includes/class-plugin.php:2199
 msgid "Visitors"
 msgstr ""
 
@@ -1723,7 +1723,7 @@ msgstr ""
 
 #: includes/admin/class-analytics.php:2858
 #: includes/admin/class-analytics.php:2983
-#: includes/class-plugin.php:2200
+#: includes/class-plugin.php:2203
 msgid "Downloads"
 msgstr ""
 
@@ -1748,7 +1748,7 @@ msgid "Daily PDF downloads and unique users from %1$s to %2$s."
 msgstr ""
 
 #: includes/admin/class-analytics.php:2987
-#: includes/class-plugin.php:2201
+#: includes/class-plugin.php:2204
 msgid "Users"
 msgstr ""
 
@@ -1952,7 +1952,7 @@ msgstr ""
 #: includes/admin/class-moderation.php:1653
 #: includes/admin/class-pending-approvals-list-table.php:402
 #: includes/class-document-template.php:3045
-#: includes/class-plugin.php:2111
+#: includes/class-plugin.php:2114
 #: includes/trait-meta-fields-metaboxes.php:1846
 #: includes/trait-shortcodes-approvals.php:617
 #: templates/emails/version-approval-request.php:84
@@ -1964,7 +1964,7 @@ msgstr ""
 #: includes/admin/class-pending-approvals-list-table.php:403
 #: includes/class-document-template.php:3055
 #: includes/class-pdf-manager.php:419
-#: includes/class-plugin.php:2110
+#: includes/class-plugin.php:2113
 #: includes/trait-meta-fields-metaboxes.php:1848
 #: includes/trait-shortcodes-approvals.php:616
 #: templates/emails/version-approval-request.php:83
@@ -1977,7 +1977,7 @@ msgstr ""
 #: includes/class-document-template.php:3040
 #: includes/class-pdf-manager.php:426
 #: includes/class-pdf-manager.php:433
-#: includes/class-plugin.php:2109
+#: includes/class-plugin.php:2112
 #: includes/trait-meta-fields-metaboxes.php:1844
 #: includes/trait-shortcodes-approvals.php:615
 #: templates/emails/version-approval-request.php:82
@@ -2121,7 +2121,7 @@ msgstr ""
 
 #: includes/admin/class-moderation.php:1349
 #: includes/admin/class-setup-wizard.php:2279
-#: includes/class-privacy-registry.php:1909
+#: includes/class-privacy-registry.php:1910
 msgid "Edit suggestions"
 msgstr ""
 
@@ -2552,7 +2552,7 @@ msgstr ""
 
 #: includes/admin/class-settings.php:1142
 #: includes/class-document-template.php:3375
-#: includes/class-plugin.php:1952
+#: includes/class-plugin.php:1955
 #: includes/trait-shortcodes-docsite.php:3199
 #: includes/trait-shortcodes-documents.php:100
 #: includes/trait-shortcodes-documents.php:104
@@ -2655,7 +2655,7 @@ msgstr ""
 #: includes/admin/trait-settings-document-types.php:314
 #: includes/admin/trait-settings-document-types.php:323
 #: includes/class-faq-feedback.php:1022
-#: includes/class-plugin.php:2122
+#: includes/class-plugin.php:2125
 #: includes/class-privacy.php:1262
 #: includes/trait-meta-fields-sanitize.php:1162
 msgid "Yes"
@@ -2669,7 +2669,7 @@ msgstr ""
 #: includes/admin/trait-settings-document-types.php:317
 #: includes/admin/trait-settings-document-types.php:326
 #: includes/class-faq-feedback.php:1025
-#: includes/class-plugin.php:2123
+#: includes/class-plugin.php:2126
 #: includes/class-privacy.php:1262
 #: includes/trait-meta-fields-sanitize.php:1162
 msgid "No"
@@ -2861,7 +2861,7 @@ msgstr ""
 #: includes/admin/class-setup-wizard.php:1685
 #: includes/admin/class-setup-wizard.php:1874
 #: includes/admin/views/compliance-overview.php:486
-#: includes/class-activator.php:716
+#: includes/class-activator.php:740
 msgid "Compliance"
 msgstr ""
 
@@ -3292,7 +3292,7 @@ msgstr ""
 #. translators: %s: URL path of the plugin's uploads folder, for example /wp-content/uploads/dantian-policy-management
 #: includes/admin/class-site-health.php:197
 #, php-format
-msgid "The PDF cache in %s can still be opened by anyone who has a file's unguessable address. Apache sites are protected by the folder's .htaccess file; nginx and IIS ignore it and need a rule."
+msgid "The PDF cache in %s can still be opened by anyone who has a file's unguessable address. Apache sites are protected by the folder's .htaccess file; nginx, IIS and OpenLiteSpeed ignore it and need a rule."
 msgstr ""
 
 #: includes/admin/class-site-health.php:203
@@ -3351,46 +3351,62 @@ msgstr ""
 msgid "The folder set with %1$s or the dpma_private_storage_parent filter cannot be used: %2$s. Choose a folder outside the web root that PHP can write to."
 msgstr ""
 
-#: includes/admin/class-site-health.php:289
-msgid "On nginx, add this to your server block and reload nginx (adjust the path if your uploads folder is elsewhere):"
+#: includes/admin/class-site-health.php:300
+msgid "On nginx, add this to your server block and reload nginx (adjust the path if your uploads folder is elsewhere). Where nginx sits in front of Apache and serves files itself, as on Plesk and some cPanel servers, the rule goes in nginx's settings too (on Plesk: Additional nginx directives)."
 msgstr ""
 
-#: includes/admin/class-site-health.php:311
+#. translators: 1: the file name .htaccess, 2: the "# BEGIN WordPress" marker line in that file
+#: includes/admin/class-site-health.php:304
+#, php-format
+msgid "On OpenLiteSpeed, which ignores the folder's own deny rule, add these lines to the %1$s file in your site's root folder, above the %2$s line, then restart the web server. Site Health checks the folder again each time it runs."
+msgstr ""
+
+#: includes/admin/class-site-health.php:309
+msgid "On Apache with .htaccess files turned off (AllowOverride None), add this to the site's server configuration and reload Apache:"
+msgstr ""
+
+#. translators: 1: the file name web.config, 2: the URL path to deny
+#: includes/admin/class-site-health.php:313
+#, php-format
+msgid "On IIS, the folder's own %1$s file closes it once the URL Rewrite module is installed. Otherwise, in IIS Manager open Request Filtering, and on the URL tab deny the sequence %2$s."
+msgstr ""
+
+#: includes/admin/class-site-health.php:382
 msgid "Policy Management feedback throttle is ready"
 msgstr ""
 
-#: includes/admin/class-site-health.php:317
+#: includes/admin/class-site-health.php:388
 msgid "The storage that limits how often a visitor can send FAQ feedback and register a view is in place."
 msgstr ""
 
-#: includes/admin/class-site-health.php:328
+#: includes/admin/class-site-health.php:399
 msgid "Policy Management feedback is paused: a database table is missing"
 msgstr ""
 
-#: includes/admin/class-site-health.php:329
+#: includes/admin/class-site-health.php:400
 msgid "FAQ feedback is refused because the table that limits how often a visitor can send it could not be created. The plugin tries to create it again at most once an hour; if this notice stays, check that the database user may create tables. Document and FAQ views are counted as usual in the meantime."
 msgstr ""
 
-#: includes/admin/class-site-health.php:351
+#: includes/admin/class-site-health.php:422
 msgid "Policy Management audience records are consistent"
 msgstr ""
 
-#: includes/admin/class-site-health.php:363
+#: includes/admin/class-site-health.php:434
 msgid "Policy Management audience records have not been checked yet"
 msgstr ""
 
-#: includes/admin/class-site-health.php:364
+#: includes/admin/class-site-health.php:435
 msgid "A daily background check looks for documents and FAQs whose audience record is missing or inconsistent. It has not run yet; its result will appear here."
 msgstr ""
 
 #. translators: %s: post IDs, such as "#12, #15"
-#: includes/admin/class-site-health.php:385
+#: includes/admin/class-site-health.php:456
 #, php-format
 msgid "For example: %s."
 msgstr ""
 
 #. translators: %d: number of documents or FAQs
-#: includes/admin/class-site-health.php:399
+#: includes/admin/class-site-health.php:470
 #, php-format
 msgid "%d document or FAQ has no audience record, so it is hidden from everyone except administrators and auditors. Open it and save its audience to restore access."
 msgid_plural "%d documents or FAQs have no audience record, so they are hidden from everyone except administrators and auditors. Open each one and save its audience to restore access."
@@ -3398,7 +3414,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of documents or FAQs
-#: includes/admin/class-site-health.php:411
+#: includes/admin/class-site-health.php:482
 #, php-format
 msgid "%d document or FAQ has both the \"no Target Audience\" marker and a role audience. The role audience applies. Save its audience again to repair it."
 msgid_plural "%d documents or FAQs have both the \"no Target Audience\" marker and a role audience. The role audience applies. Save each audience again to repair them."
@@ -3406,7 +3422,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: role key, 2: number of documents
-#: includes/admin/class-site-health.php:429
+#: includes/admin/class-site-health.php:500
 #, php-format
 msgid "%1$s (%2$d document, acknowledgement list)"
 msgid_plural "%1$s (%2$d documents, acknowledgement list)"
@@ -3414,7 +3430,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: role key, 2: number of documents
-#: includes/admin/class-site-health.php:435
+#: includes/admin/class-site-health.php:506
 #, php-format
 msgid "%1$s (%2$d document)"
 msgid_plural "%1$s (%2$d documents)"
@@ -3422,7 +3438,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of further roles that are not named above
-#: includes/admin/class-site-health.php:447
+#: includes/admin/class-site-health.php:518
 #, php-format
 msgid "%d more role is not named here."
 msgid_plural "%d more roles are not named here."
@@ -3430,7 +3446,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of roles, 2: list of role keys
-#: includes/admin/class-site-health.php:456
+#: includes/admin/class-site-health.php:527
 #, php-format
 msgid "%1$d role named in an audience or acknowledgement list no longer exists: %2$s. Nothing was changed, because removing it could open a restricted document. Add the role back, or choose a new audience for those documents."
 msgid_plural "%1$d roles named in audience or acknowledgement lists no longer exist: %2$s. Nothing was changed, because removing them could open a restricted document. Add the roles back, or choose a new audience for those documents."
@@ -3438,7 +3454,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of documents or FAQs
-#: includes/admin/class-site-health.php:469
+#: includes/admin/class-site-health.php:540
 #, php-format
 msgid "%d document or FAQ lists only roles that no longer exist, so only administrators and auditors can open it."
 msgid_plural "%d documents or FAQs list only roles that no longer exist, so only administrators and auditors can open them."
@@ -3446,7 +3462,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of documents or FAQs
-#: includes/admin/class-site-health.php:483
+#: includes/admin/class-site-health.php:554
 #, php-format
 msgid "%d document or FAQ is restricted to roles by its stored audience copy but carries the \"no Target Audience\" marker, so more people can open it than that copy names (every signed-in user, unless it is Restricted or Confidential)."
 msgid_plural "%d documents or FAQs are restricted to roles by their stored audience copy but carry the \"no Target Audience\" marker, so more people can open them than that copy names (every signed-in user, unless they are Restricted or Confidential)."
@@ -3454,7 +3470,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of documents or FAQs
-#: includes/admin/class-site-health.php:494
+#: includes/admin/class-site-health.php:565
 #, php-format
 msgid "%d document or FAQ has an audience role its stored copy does not list."
 msgid_plural "%d documents or FAQs have an audience role their stored copy does not list."
@@ -3462,7 +3478,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of documents or FAQs
-#: includes/admin/class-site-health.php:505
+#: includes/admin/class-site-health.php:576
 #, php-format
 msgid "%d document or FAQ lists a different number of roles than its stored copy."
 msgid_plural "%d documents or FAQs list a different number of roles than their stored copy."
@@ -3470,34 +3486,34 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: post ID
-#: includes/admin/class-site-health.php:515
+#: includes/admin/class-site-health.php:586
 #, php-format
 msgid "The comparison with the stored copy has covered documents up to number %d so far and carries on tomorrow."
 msgstr ""
 
 #. translators: %d: number of posts
-#: includes/admin/class-site-health.php:527
+#: includes/admin/class-site-health.php:598
 #, php-format
 msgid "%d audience record points at something that is not a document or FAQ."
 msgid_plural "%d audience records point at something that is not a document or FAQ."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-site-health.php:543
+#: includes/admin/class-site-health.php:614
 msgid "Some Policy Management audience records are missing or inconsistent"
 msgstr ""
 
-#: includes/admin/class-site-health.php:547
+#: includes/admin/class-site-health.php:618
 msgid "Policy Management audience records have items to review"
 msgstr ""
 
 #. translators: %s: date and time of the last check
-#: includes/admin/class-site-health.php:554
+#: includes/admin/class-site-health.php:625
 #, php-format
 msgid "Last checked: %s."
 msgstr ""
 
-#: includes/admin/class-site-health.php:559
+#: includes/admin/class-site-health.php:630
 msgid "Every document and FAQ has an audience record that agrees with its stored copy."
 msgstr ""
 
@@ -4707,7 +4723,7 @@ msgid "Show in Docs Portal ([dpma_docs])"
 msgstr ""
 
 #: includes/admin/trait-settings-document-types.php:381
-#: includes/class-plugin.php:2115
+#: includes/class-plugin.php:2118
 msgid "Save"
 msgstr ""
 
@@ -7268,12 +7284,12 @@ msgid "Acknowledgement Required"
 msgstr ""
 
 #: includes/class-acknowledgements.php:3436
-#: includes/class-plugin.php:1978
+#: includes/class-plugin.php:1981
 msgid "Acknowledge"
 msgstr ""
 
 #: includes/class-acknowledgements.php:3486
-#: includes/class-plugin.php:1989
+#: includes/class-plugin.php:1992
 msgid "Quick comprehension check"
 msgstr ""
 
@@ -7282,7 +7298,7 @@ msgid "Answer every question before you acknowledge; your answers are checked wh
 msgstr ""
 
 #: includes/class-acknowledgements.php:3525
-#: includes/class-plugin.php:2052
+#: includes/class-plugin.php:2055
 msgid "Select all correct answers."
 msgstr ""
 
@@ -7324,39 +7340,39 @@ msgstr ""
 msgid "Read the full <a href=\"%s\">privacy policy</a>."
 msgstr ""
 
-#: includes/class-activator.php:695
+#: includes/class-activator.php:719
 #: includes/class-pdf-manager.php:477
 #: includes/class-pdf-manager.php:549
 msgid "Policy"
 msgstr ""
 
-#: includes/class-activator.php:696
+#: includes/class-activator.php:720
 #: includes/class-pdf-manager.php:553
 msgid "Procedure"
 msgstr ""
 
-#: includes/class-activator.php:697
+#: includes/class-activator.php:721
 msgid "Guide"
 msgstr ""
 
-#: includes/class-activator.php:698
+#: includes/class-activator.php:722
 msgid "Form"
 msgstr ""
 
-#: includes/class-activator.php:713
+#: includes/class-activator.php:737
 msgid "Technical"
 msgstr ""
 
-#: includes/class-activator.php:714
+#: includes/class-activator.php:738
 msgid "Policy Questions"
 msgstr ""
 
-#: includes/class-activator.php:715
+#: includes/class-activator.php:739
 msgid "Getting Started"
 msgstr ""
 
 #. translators: 1: database schema version stored on this site, 2: schema version this release supports.
-#: includes/class-activator.php:970
+#: includes/class-activator.php:994
 #, php-format
 msgid "Dantian Policy Management: this site's database was upgraded by a newer version of the plugin (schema %1$s; this version supports %2$s). This version does not run its upgrades over it. Reinstall the newer version."
 msgstr ""
@@ -9139,24 +9155,24 @@ msgid "Target Audience (Roles)"
 msgstr ""
 
 #: includes/class-cpt-manager.php:1868
-#: includes/class-visibility.php:3036
+#: includes/class-visibility.php:3043
 msgid "Visible to: everyone, signed in or not"
 msgstr ""
 
 #: includes/class-cpt-manager.php:1869
-#: includes/class-visibility.php:3060
+#: includes/class-visibility.php:3067
 msgid "Visible to: every signed-in user"
 msgstr ""
 
 #: includes/class-cpt-manager.php:1870
-#: includes/class-visibility.php:3055
+#: includes/class-visibility.php:3062
 msgid "Visible to: administrators, auditors and editors of this document only — no Target Audience set"
 msgstr ""
 
 #. translators: %s: list of role names, already joined in the reader's language.
 #. translators: %s: comma-separated role names.
 #: includes/class-cpt-manager.php:1872
-#: includes/class-visibility.php:3049
+#: includes/class-visibility.php:3056
 #, php-format
 msgid "Visible to: %s, plus administrators, auditors and editors of this document"
 msgstr ""
@@ -9788,7 +9804,7 @@ msgstr ""
 
 #: includes/class-faq-feedback.php:426
 #: includes/class-faq-feedback.php:1037
-#: includes/class-plugin.php:2053
+#: includes/class-plugin.php:2056
 msgid "Thank you for your feedback!"
 msgstr ""
 
@@ -10147,12 +10163,12 @@ msgid "Text could not be extracted automatically. The original PDF is stored pri
 msgstr ""
 
 #: includes/class-file-import.php:2732
-#: includes/class-private-storage.php:973
+#: includes/class-private-storage.php:991
 msgid "You are not allowed to access this file."
 msgstr ""
 
 #: includes/class-file-import.php:2737
-#: includes/class-private-storage.php:970
+#: includes/class-private-storage.php:988
 msgid "File not found."
 msgstr ""
 
@@ -10701,61 +10717,61 @@ msgstr ""
 msgid "RESTRICTED"
 msgstr ""
 
-#: includes/class-plugin.php:616
+#: includes/class-plugin.php:619
 msgctxt "User role"
 msgid "Policy Auditor"
 msgstr ""
 
-#: includes/class-plugin.php:1946
+#: includes/class-plugin.php:1949
 #: includes/trait-shortcodes-faqs.php:420
 msgid "No results found."
 msgstr ""
 
-#: includes/class-plugin.php:1948
-#: includes/class-plugin.php:1949
+#: includes/class-plugin.php:1951
+#: includes/class-plugin.php:1952
 #: includes/trait-shortcodes-approvals.php:359
 msgid "Your session has expired. Reload the page and sign in again."
 msgstr ""
 
-#: includes/class-plugin.php:1950
+#: includes/class-plugin.php:1953
 #: includes/class-search-results.php:498
 msgid "Please log in to search."
 msgstr ""
 
-#: includes/class-plugin.php:1951
+#: includes/class-plugin.php:1954
 #: includes/class-search-results.php:498
-#: includes/class-visibility.php:3226
+#: includes/class-visibility.php:3233
 #: includes/trait-shortcodes-saved-items.php:90
 msgid "Log in"
 msgstr ""
 
-#: includes/class-plugin.php:1953
+#: includes/class-plugin.php:1956
 msgid "Clear"
 msgstr ""
 
-#: includes/class-plugin.php:1954
+#: includes/class-plugin.php:1957
 msgid "I acknowledge that I have read and understood this document."
 msgstr ""
 
-#: includes/class-plugin.php:1955
+#: includes/class-plugin.php:1958
 #: includes/class-saved-items.php:1063
 msgid "Enter a search term before saving."
 msgstr ""
 
-#: includes/class-plugin.php:1956
+#: includes/class-plugin.php:1959
 msgid "Saving search…"
 msgstr ""
 
-#: includes/class-plugin.php:1957
+#: includes/class-plugin.php:1960
 #: includes/class-saved-items.php:1059
 msgid "Search saved."
 msgstr ""
 
-#: includes/class-plugin.php:1958
+#: includes/class-plugin.php:1961
 msgid "Unable to save search."
 msgstr ""
 
-#: includes/class-plugin.php:1959
+#: includes/class-plugin.php:1962
 #: includes/class-search-results.php:232
 #: includes/class-search-results.php:244
 #: includes/class-search-results.php:261
@@ -10764,103 +10780,103 @@ msgstr ""
 msgid "Search results"
 msgstr ""
 
-#: includes/class-plugin.php:1960
+#: includes/class-plugin.php:1963
 #: includes/class-search-results.php:263
 msgid "No results found. Try different keywords."
 msgstr ""
 
 #. translators: {count} is replaced client-side with the number of results; keep the token as written.
-#: includes/class-plugin.php:1967
+#: includes/class-plugin.php:1970
 msgid "{count} result found"
 msgid_plural "{count} results found"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-plugin.php:1970
+#: includes/class-plugin.php:1973
 msgid "Loading search results"
 msgstr ""
 
-#: includes/class-plugin.php:1971
+#: includes/class-plugin.php:1974
 msgid "Search failed"
 msgstr ""
 
-#: includes/class-plugin.php:1972
+#: includes/class-plugin.php:1975
 #: includes/class-search-results.php:267
 msgid "Showing approximate matches for your search."
 msgstr ""
 
-#: includes/class-plugin.php:1974
+#: includes/class-plugin.php:1977
 msgid "Showing matches from the newest documents only."
 msgstr ""
 
-#: includes/class-plugin.php:1975
+#: includes/class-plugin.php:1978
 #: includes/class-search-results.php:475
 msgid "Did you mean:"
 msgstr ""
 
-#: includes/class-plugin.php:1976
+#: includes/class-plugin.php:1979
 #: includes/class-search-results.php:474
 msgid "Search suggestions"
 msgstr ""
 
-#: includes/class-plugin.php:1977
+#: includes/class-plugin.php:1980
 msgid "Processing..."
 msgstr ""
 
-#: includes/class-plugin.php:1979
+#: includes/class-plugin.php:1982
 msgid "Thank you!"
 msgstr ""
 
-#: includes/class-plugin.php:1980
+#: includes/class-plugin.php:1983
 msgid "You have acknowledged this document."
 msgstr ""
 
 #. translators: {date} is replaced client-side with the date the acknowledgement expires; keep the token as written.
-#: includes/class-plugin.php:1982
+#: includes/class-plugin.php:1985
 msgid "Expires: {date}"
 msgstr ""
 
-#: includes/class-plugin.php:1983
+#: includes/class-plugin.php:1986
 msgid "Document acknowledged successfully"
 msgstr ""
 
 #. translators: {title} is replaced client-side with the title of the page the reader came from; keep the token as written.
-#: includes/class-plugin.php:1985
+#: includes/class-plugin.php:1988
 msgid "Document acknowledged successfully. Return to: {title}"
 msgstr ""
 
 #. translators: {attempt} is replaced client-side with the current retry number and {max} with the retry limit; keep both tokens as written.
-#: includes/class-plugin.php:1987
+#: includes/class-plugin.php:1990
 msgid "Retrying… ({attempt}/{max})"
 msgstr ""
 
-#: includes/class-plugin.php:1988
+#: includes/class-plugin.php:1991
 msgid "Unable to connect. Please check your connection and try again."
 msgstr ""
 
 #. translators: {count} is replaced client-side with the number of comprehension questions added to the form; keep the token as written.
-#: includes/class-plugin.php:1994
+#: includes/class-plugin.php:1997
 msgid "Comprehension check added — {count} question must be answered before you can acknowledge."
 msgid_plural "Comprehension check added — {count} questions must be answered before you can acknowledge."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-plugin.php:2002
+#: includes/class-plugin.php:2005
 #: includes/class-search-results.php:277
 msgid "Load more results"
 msgstr ""
 
-#: includes/class-plugin.php:2003
+#: includes/class-plugin.php:2006
 #: includes/trait-shortcodes-faqs.php:442
 msgid "Load more FAQs"
 msgstr ""
 
-#: includes/class-plugin.php:2004
+#: includes/class-plugin.php:2007
 msgid "Retry loading FAQs"
 msgstr ""
 
 #. translators: {count} is replaced client-side with the number of additional results; keep the token as written.
-#: includes/class-plugin.php:2009
+#: includes/class-plugin.php:2012
 msgid "{count} more result loaded"
 msgid_plural "{count} more results loaded"
 msgstr[0] ""
@@ -10868,193 +10884,193 @@ msgstr[1] ""
 
 #. translators: {shown} is replaced client-side with the number of results shown, {total} with the total; keep both tokens as written.
 #. translators: {shown} is replaced with the number of results shown, {total} with the total; keep both tokens as written.
-#: includes/class-plugin.php:2018
+#: includes/class-plugin.php:2021
 #: includes/class-search-results.php:319
 msgid "Showing {shown} of {total} result"
 msgid_plural "Showing {shown} of {total} results"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-plugin.php:2022
+#: includes/class-plugin.php:2025
 #: includes/class-saved-items.php:1061
 msgid "Saved search removed."
 msgstr ""
 
-#: includes/class-plugin.php:2023
+#: includes/class-plugin.php:2026
 msgid "Unable to remove saved search."
 msgstr ""
 
 #. translators: {title} is replaced client-side with the title of the next document to acknowledge; keep the token as written.
-#: includes/class-plugin.php:2027
+#: includes/class-plugin.php:2030
 msgid "Next required document: {title}"
 msgstr ""
 
 #. translators: {title} is replaced client-side with a link to the page the reader came from; keep the token as written.
-#: includes/class-plugin.php:2031
+#: includes/class-plugin.php:2034
 msgid "Return to: {title}"
 msgstr ""
 
-#: includes/class-plugin.php:2032
+#: includes/class-plugin.php:2035
 msgid "Show highlights"
 msgstr ""
 
-#: includes/class-plugin.php:2033
+#: includes/class-plugin.php:2036
 msgid "Hide highlights"
 msgstr ""
 
-#: includes/class-plugin.php:2034
+#: includes/class-plugin.php:2037
 msgid "Highlights visible"
 msgstr ""
 
-#: includes/class-plugin.php:2035
+#: includes/class-plugin.php:2038
 msgid "Highlights hidden"
 msgstr ""
 
 #. translators: {count} is replaced client-side with the number of matches highlighted, {query} with the search query; keep the tokens as written.
-#: includes/class-plugin.php:2040
+#: includes/class-plugin.php:2043
 msgid "{count} match highlighted for “{query}”"
 msgid_plural "{count} matches highlighted for “{query}”"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: the search query.
-#: includes/class-plugin.php:2048
+#: includes/class-plugin.php:2051
 #, php-format
 msgid "No matches for “%s”"
 msgstr ""
 
-#: includes/class-plugin.php:2049
+#: includes/class-plugin.php:2052
 msgid "Answer every question to enable the acknowledge button; your answers are checked when you submit."
 msgstr ""
 
-#: includes/class-plugin.php:2050
+#: includes/class-plugin.php:2053
 msgid "Could not load comprehension questions. Please reload the page."
 msgstr ""
 
-#: includes/class-plugin.php:2051
+#: includes/class-plugin.php:2054
 msgid "Too many failed attempts. Please try again later."
 msgstr ""
 
-#: includes/class-plugin.php:2054
+#: includes/class-plugin.php:2057
 msgid "Error submitting feedback. Please try again."
 msgstr ""
 
 #. translators: {count} is replaced client-side with the number of FAQs found; keep the token as written.
-#: includes/class-plugin.php:2059
+#: includes/class-plugin.php:2062
 msgid "{count} FAQ found"
 msgid_plural "{count} FAQs found"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: {shown} is replaced client-side with the number of FAQs loaded so far, {total} with the total number; keep both tokens as written.
-#: includes/class-plugin.php:2066
+#: includes/class-plugin.php:2069
 msgid "{shown} of {total} FAQ loaded"
 msgid_plural "{shown} of {total} FAQs loaded"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-plugin.php:2069
+#: includes/class-plugin.php:2072
 msgid "Dismiss notification"
 msgstr ""
 
 #. translators: Read out by screen readers as the name of a table of contents entry whose section the reader has read on this page (for example "Scope, read"). {title} is replaced client-side with the entry's title; keep the token as written.
-#: includes/class-plugin.php:2071
+#: includes/class-plugin.php:2074
 msgid "{title}, read"
 msgstr ""
 
-#: includes/class-plugin.php:2104
+#: includes/class-plugin.php:2107
 msgid "Missing post metadata."
 msgstr ""
 
-#: includes/class-plugin.php:2105
+#: includes/class-plugin.php:2108
 msgid "Update failed."
 msgstr ""
 
-#: includes/class-plugin.php:2106
+#: includes/class-plugin.php:2109
 msgid "Delete failed."
 msgstr ""
 
-#: includes/class-plugin.php:2107
+#: includes/class-plugin.php:2110
 msgid "AJAX request failed."
 msgstr ""
 
-#: includes/class-plugin.php:2108
+#: includes/class-plugin.php:2111
 msgid "Saving..."
 msgstr ""
 
-#: includes/class-plugin.php:2117
+#: includes/class-plugin.php:2120
 msgid "Updated."
 msgstr ""
 
-#: includes/class-plugin.php:2118
+#: includes/class-plugin.php:2121
 msgid "Deleted."
 msgstr ""
 
 #. translators: %s: version number being deleted.
-#: includes/class-plugin.php:2120
+#: includes/class-plugin.php:2123
 #, php-format
 msgid "Delete v%s?"
 msgstr ""
 
-#: includes/class-plugin.php:2121
+#: includes/class-plugin.php:2124
 msgid "Delete this entry?"
 msgstr ""
 
-#: includes/class-plugin.php:2130
+#: includes/class-plugin.php:2133
 msgid "Editing changelog entry."
 msgstr ""
 
-#: includes/class-plugin.php:2131
+#: includes/class-plugin.php:2134
 #: includes/trait-meta-fields-sanitize.php:964
 msgid "Changelog entry updated."
 msgstr ""
 
-#: includes/class-plugin.php:2132
+#: includes/class-plugin.php:2135
 msgid "Edit cancelled."
 msgstr ""
 
-#: includes/class-plugin.php:2133
+#: includes/class-plugin.php:2136
 msgid "Deletion cancelled."
 msgstr ""
 
-#: includes/class-plugin.php:2152
+#: includes/class-plugin.php:2155
 #: templates/emails/suggestion-rejected.php:53
 #: templates/emails/version-rejected.php:54
 msgid "Reason:"
 msgstr ""
 
-#: includes/class-plugin.php:2153
+#: includes/class-plugin.php:2156
 msgid "Please enter a reason."
 msgstr ""
 
-#: includes/class-plugin.php:2163
+#: includes/class-plugin.php:2166
 msgid "Suggestion to integrate"
 msgstr ""
 
-#: includes/class-plugin.php:2164
+#: includes/class-plugin.php:2167
 msgid "Collapse suggestion panel"
 msgstr ""
 
-#: includes/class-plugin.php:2165
+#: includes/class-plugin.php:2168
 msgid "Show suggestion panel"
 msgstr ""
 
-#: includes/class-plugin.php:2175
+#: includes/class-plugin.php:2178
 msgid "Chart unavailable"
 msgstr ""
 
-#: includes/class-plugin.php:2176
+#: includes/class-plugin.php:2179
 msgid "Chart data could not be read. The same data is in the table below."
 msgstr ""
 
 #. translators: Legend of the analytics search-count chart series, a plural noun that sits beside the "Views" and "Downloads" series labels.
-#: includes/class-plugin.php:2178
+#: includes/class-plugin.php:2181
 msgctxt "analytics chart series label"
 msgid "Searches"
 msgstr ""
 
 #. translators: %s is the page-view count, formatted for the viewing user's locale; keep %s as written. "view" is the noun, not the verb "to view".
-#: includes/class-plugin.php:2185
+#: includes/class-plugin.php:2188
 #, php-format
 msgctxt "analytics count unit: page views (noun)"
 msgid "%s view"
@@ -11063,7 +11079,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s is the file-download count, formatted for the viewing user's locale; keep %s as written. "download" is the noun, not the verb "to download".
-#: includes/class-plugin.php:2192
+#: includes/class-plugin.php:2195
 #, php-format
 msgctxt "analytics count unit: file downloads (noun)"
 msgid "%s download"
@@ -11071,94 +11087,94 @@ msgid_plural "%s downloads"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-privacy-registry.php:1577
+#: includes/class-privacy-registry.php:1578
 #: includes/class-privacy.php:1399
 msgid "Document Acknowledgements"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1579
+#: includes/class-privacy-registry.php:1580
 #: includes/class-privacy.php:1241
 msgid "Document Edit Suggestions"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1581
+#: includes/class-privacy-registry.php:1582
 msgid "Suggestion Being Applied (Kept on the Document)"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1583
+#: includes/class-privacy-registry.php:1584
 msgid "Applying a Suggestion (Kept on the Document)"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1585
+#: includes/class-privacy-registry.php:1586
 msgid "Document Owner Assignments"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1587
+#: includes/class-privacy-registry.php:1588
 #: includes/class-privacy.php:1258
 msgid "FAQ and Document Feedback"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1589
+#: includes/class-privacy-registry.php:1590
 #: includes/class-privacy.php:1271
 msgid "PDF Download History"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1591
+#: includes/class-privacy-registry.php:1592
 #: includes/class-privacy.php:1282
 msgid "Document View History"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1593
+#: includes/class-privacy-registry.php:1594
 #: includes/class-privacy.php:1293
 msgid "Search History"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1595
+#: includes/class-privacy-registry.php:1596
 msgid "Search Suggestion List"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1597
+#: includes/class-privacy-registry.php:1598
 msgid "Version Snapshots"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1599
+#: includes/class-privacy-registry.php:1600
 msgid "Event Log"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1601
+#: includes/class-privacy-registry.php:1602
 msgid "Event Log Index"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1603
+#: includes/class-privacy-registry.php:1604
 #: includes/class-privacy.php:2263
 #: includes/trait-shortcodes-saved-items.php:255
 msgid "Bookmarked Documents"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1605
+#: includes/class-privacy-registry.php:1606
 #: includes/class-privacy.php:2282
 #: includes/trait-shortcodes-saved-items.php:438
 msgid "Saved Searches"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1607
+#: includes/class-privacy-registry.php:1608
 msgid "Reminder Email Preference"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1609
+#: includes/class-privacy-registry.php:1610
 msgid "Dismissed Notices"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1611
+#: includes/class-privacy-registry.php:1612
 msgid "Notices After an Action (On the User Profile)"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1613
+#: includes/class-privacy-registry.php:1614
 #: includes/class-privacy.php:2335
 msgid "Comprehension Quiz Attempts"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1615
+#: includes/class-privacy-registry.php:1616
 #: includes/class-privacy.php:2851
 #: includes/class-privacy.php:2864
 #: includes/class-privacy.php:2877
@@ -11167,290 +11183,290 @@ msgstr ""
 msgid "Document Version History"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1617
+#: includes/class-privacy-registry.php:1618
 msgid "Changes Awaiting Approval"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1619
+#: includes/class-privacy-registry.php:1620
 msgid "Scheduled Versions"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1621
+#: includes/class-privacy-registry.php:1622
 msgid "Approval Decisions"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1623
+#: includes/class-privacy-registry.php:1624
 msgid "Kept Change Text"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1625
+#: includes/class-privacy-registry.php:1626
 msgid "Owner Review Sign-offs"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1627
+#: includes/class-privacy-registry.php:1628
 msgid "Audience Lists"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1629
+#: includes/class-privacy-registry.php:1630
 msgid "Acknowledgement Reminder History"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1631
+#: includes/class-privacy-registry.php:1632
 msgid "Compliance Reminder History"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1633
+#: includes/class-privacy-registry.php:1634
 msgid "Queued Reminders"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1635
+#: includes/class-privacy-registry.php:1636
 msgid "Scheduled Reminders"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1637
+#: includes/class-privacy-registry.php:1638
 msgid "Browser Search Cache"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1639
+#: includes/class-privacy-registry.php:1640
 msgid "View Throttle Cookie"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1641
+#: includes/class-privacy-registry.php:1642
 msgid "Email Sender Address"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1643
+#: includes/class-privacy-registry.php:1644
 msgid "Rate-Limit Counters"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1645
+#: includes/class-privacy-registry.php:1646
 msgid "Notices After an Action (Short-Lived Copy)"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1647
+#: includes/class-privacy-registry.php:1648
 msgid "Document File Imports in Progress"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1649
+#: includes/class-privacy-registry.php:1650
 msgid "Cached Document Lists"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1651
+#: includes/class-privacy-registry.php:1652
 msgid "Repeat-View Throttle"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1653
+#: includes/class-privacy-registry.php:1654
 msgid "Background Export and Import Jobs"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1655
+#: includes/class-privacy-registry.php:1656
 msgid "Generated Export Files"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1657
+#: includes/class-privacy-registry.php:1658
 msgid "Cached PDFs"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1659
+#: includes/class-privacy-registry.php:1660
 msgid "Embedded Content in FAQ Answers and Documents"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1661
+#: includes/class-privacy-registry.php:1662
 msgid "Remote Content in PDFs"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1663
+#: includes/class-privacy-registry.php:1664
 msgid "Deleted Account Records"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1685
+#: includes/class-privacy-registry.php:1686
 msgid "An entry recorded without a user ID cannot be found by an export or erasure request and is kept until the retention window deletes it."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1700
+#: includes/class-privacy-registry.php:1701
 msgid "Document acknowledgements: user ID, document ID, version, acknowledgement timestamp, the person's role at the time, how the acknowledgement was given (in person, on someone's behalf, or by owner sign-off), and optional expiry date. When the person acknowledges in person, the IP address of their device is also recorded if the site administrator turns this on (Settings → Access & Privacy → \"Record IP Address with Acknowledgements\" — off by default); no IP address is recorded on an acknowledgement given on someone's behalf or by owner sign-off. Where a comprehension gate is active: the question IDs presented, the answers submitted, and the score. Where a proxy/delegation acknowledgement is performed by an administrator: the admin user ID and the free-text reason entered. This record is retained as a compliance audit trail; when a person's data is erased, their identifiers are removed from it, the record's integrity checksum is recomputed over the anonymised record, and the redaction is logged. Staff with permission to manage acknowledgements can download these records as a CSV or PDF report — including each person's name, username, email address, IP address, comprehension answers and delegation details — to hand to auditors; users with the view-only auditor role get the same report without the email address, the IP address, the comprehension answers and the reason given for an acknowledgement made on someone's behalf. In that report a username or display name that is an email address is masked. An erasure request does not reach a file that has already been downloaded. Reading behaviour on acknowledgements: how long the document was open (dwell seconds) and how many of its content blocks the reader paused on (reach percentage), stored on the acknowledgement record. Collected only when \"Capture Read Time and Reading Reach\" is enabled in Settings → Acknowledgements & Notifications — off by default. When it is enabled, the acknowledgement screen tells the reader before they begin. Both are measured in the reader's browser: the reading time is capped by the server at the elapsed time it could confirm from its own clock (and not recorded when that cannot be confirmed), and the reading reach is recorded as the browser reports it, without server verification."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1702
+#: includes/class-privacy-registry.php:1703
 msgid "Suggestion being applied (kept on the document): while an editor applies an edit suggestion to a document, a copy of the suggested text and its note is kept on the document, with the suggestion's ID, while the suggestion is still pending. It is deleted when the change is finished or cancelled, when the suggestion is approved or rejected, and when the suggestion itself is deleted."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1704
+#: includes/class-privacy-registry.php:1705
 msgid "Document owner assignments: which user is the owner (reviewer and approver) for each owner title, set by an administrator. The owner's name is shown on document pages and in PDF downloads — by default to any logged-in user, under the same \"Version History Details Visibility\" setting."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1706
+#: includes/class-privacy-registry.php:1707
 msgid "Edit suggestions: user ID, suggested content, the optional note sent with it, review status, the reviewer's note and the review time, and the user ID of the reviewer, for documents that support user-submitted edits. When a reviewer's data is erased, their user ID and the notes they wrote are removed from the suggestions they reviewed."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1708
+#: includes/class-privacy-registry.php:1709
 msgid "FAQ and document feedback: user ID (when logged in), the IP address (only when \"Store FAQ Feedback IP Address\" is enabled under Settings → Access & Privacy → Analytics & Data Retention — off by default), whether feedback was positive or negative, optional free-text feedback, and whether it was about an FAQ or a document. An IP address, when stored, is kept for as long as the feedback it belongs to; there is no shorter period for the address alone."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1710
+#: includes/class-privacy-registry.php:1711
 msgid "PDF downloads: user ID, user role, document ID, and timestamp — recorded only when \"Track PDF Downloads\" is enabled under Settings → Access & Privacy → Analytics & Data Retention, which is off by default. Separately, and whether or not Track PDF Downloads is on, a PDF that a logged-in user downloads of a confidential or restricted document — including a document with no confidentiality level of its own, which takes the site's default level (restricted unless an administrator changes it) — ends with the name of the person who downloaded it and the date, and its file properties hold their user ID, so a copy shared onward can be traced to them. The Analytics screen withholds the per-document and per-day download reports for a role with fewer than three people, because they could identify one person."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1712
+#: includes/class-privacy-registry.php:1713
 msgid "Document view history: user role, document ID, and timestamp — recorded while \"Enable View Logging\" is on under Settings → Access & Privacy → Analytics & Data Retention, which it is by default; with it off no views are logged, and only the anonymous view count on each document goes up. The user ID is recorded only when \"Track View User Identity\" is enabled under Settings → Access & Privacy → Analytics & Data Retention — off by default, so views are otherwise recorded against role alone and are not attributed to a named account — although where a role has only one holder, the role alone can identify that person. The Analytics screen withholds the per-document and per-day view reports for a role with fewer than three people, because they could identify one person."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1714
+#: includes/class-privacy-registry.php:1715
 msgid "Search queries: query text, result count, user role, and user ID (when logged in and \"Track Search User Identity\" is enabled under Settings → Access & Privacy → Analytics & Data Retention — off by default). Query text is retained for site search analytics and, where enabled, to suggest alternative searches to other users of this site — only after the same phrase has been searched at least three times, counted in searches (not of distinct people, because searches are not tied to a user by default; a site can raise the minimum). Suggestions are turned off with the \"Suggest From Search History\" setting. When a person's data is erased, the searches recorded against their account are deleted. Where no user ID is recorded, the person's role is kept instead; where a role has only one holder, the role alone can identify that person."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1716
+#: includes/class-privacy-registry.php:1717
 msgid "Search suggestion list: when \"Suggest From Search History\" is on, a copy of the search queries that have been searched at least three times in the last 90 days (or the higher minimum a site sets) is kept as a single list, so \"Did you mean\" suggestions do not have to be worked out again on every search. It holds the query text only: no user ID, role or time. Because it is deleted whenever search history is deleted or erased, a search that has been erased is not suggested to anyone."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1718
+#: includes/class-privacy-registry.php:1719
 msgid "Document version snapshots: for each saved version, the document ID, version label, the document content at that version, and the user ID of the editor who created it."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1720
+#: includes/class-privacy-registry.php:1721
 msgid "Governance event log: a record of governance actions (for example version approvals and acknowledgement-setting changes) including the acting user ID; where relevant, the user ID of the person the entry is about (for example who acknowledged a document or signed it off), of the person who approved or rejected a version, and of the version's author, and the reason given for a rejection; the action performed; and a timestamp — kept as an audit trail. When a person's data is erased, their user ID is removed from the entries that name them, and the reason they gave for a rejection is cleared."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1722
+#: includes/class-privacy-registry.php:1723
 msgid "Event log index: for each governance event log entry, the user IDs it names (the person who acted and anyone the entry is about), so that a request to export or erase a person's data finds their entries without reading the whole log. It holds nothing else; it is deleted with the entry, and when a person's data is erased their user ID is removed from it."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1724
+#: includes/class-privacy-registry.php:1725
 msgid "Bookmarks: the documents each person bookmarks, stored on their WordPress user profile. The entry for a document that has since been deleted is dropped the next time the person adds or removes a bookmark."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1726
+#: includes/class-privacy-registry.php:1727
 msgid "Saved searches: the searches each person saves, stored on their WordPress user profile."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1728
+#: includes/class-privacy-registry.php:1729
 msgid "Reminder email preference: whether a person has opted out of repeat acknowledgement reminder emails."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1730
+#: includes/class-privacy-registry.php:1731
 msgid "Dismissed notices: which plugin notices a staff member has dismissed on the admin screens."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1732
+#: includes/class-privacy-registry.php:1733
 msgid "Notices after an action (on the user profile): a short notice of what just happened after a staff member took an action (for example, a setting turned on) — a code and, for some settings screens, the message text shown, or the counts from a regulatory framework import. When a signed-in reader's suggested edit is refused, their own refused suggestion text is kept as well, so the form can be refilled. It is kept on their WordPress user profile until the next screen shows it, and for no more than five minutes, after which the daily cleanup removes it."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1734
+#: includes/class-privacy-registry.php:1735
 msgid "Comprehension quiz attempts: after a failed comprehension quiz, how many attempts a person has used on a document and when their waiting period ends, so the attempt limit holds."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1736
+#: includes/class-privacy-registry.php:1737
 msgid "Version history: for each document version, the user IDs of the person who made the change and of the person who approved it, with their names, which are shown in the version history on document pages and in PDF downloads — by default to any logged-in user; an administrator can change who sees them with the \"Version History Details Visibility\" setting (Settings → Access & Privacy). Entries carried over from older versions may name an editor or approver as text instead; such a name is linked to the matching account when exactly one account has it, and a name that matches no single account (for example a committee) stays as text, is not linked to anyone, and is not changed by an erasure request. When a person's data is erased, their user ID is removed from the versions that name them."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1738
+#: includes/class-privacy-registry.php:1739
 msgid "Changes awaiting approval: the user ID of the person whose change to a document is held for approval, until the change is approved, rejected or withdrawn."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1740
+#: includes/class-privacy-registry.php:1741
 msgid "Approval decisions: when a document owner or an approver approves or rejects a held change, the user IDs of the person who decided and of the change's author, the date, and the reason given for a rejection — shown to the author in the editor."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1742
+#: includes/class-privacy-registry.php:1743
 msgid "Kept change text: when a document owner rejects a held change, or a change cannot be held because another author's change is already awaiting approval, the text of that change is kept as a revision of the document, recorded with the user ID of the person who wrote it, so it can be compared and restored from the document's revisions screen. When that person's data is erased, their user ID is removed from these revisions; the text is kept as part of the document."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1744
+#: includes/class-privacy-registry.php:1745
 msgid "Scheduled versions: when a new version of a document is scheduled to take effect on a later date, the user ID of the person who scheduled it and of the version's author and approver."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1746
+#: includes/class-privacy-registry.php:1747
 msgid "Owner review sign-offs: for documents with owner attestation enabled, the reviewing user ID, an optional free-text note, and the sign-off timestamp — retained as part of the document compliance audit trail, up to the newest 50 sign-offs for each document: recording one more drops the oldest. The reviewer's user ID is removed when their data is erased; the timestamp and the note are kept when their data is erased, as part of the audit trail."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1748
+#: includes/class-privacy-registry.php:1749
 msgid "Audience lists: the user IDs an administrator adds to a named list, used to decide who a document applies to."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1750
+#: includes/class-privacy-registry.php:1751
 msgid "Reminder history: which acknowledgement reminder emails were sent to which user, for which document and when, kept so the same reminder is not sent twice."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1752
+#: includes/class-privacy-registry.php:1753
 msgid "Compliance reminder history: which annual compliance reminder emails were sent to which user, kept so the same reminder is not sent twice."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1754
+#: includes/class-privacy-registry.php:1755
 msgid "Queued reminders: when an administrator sends reminders to many people at once, or the daily schedule finds expiring, overdue, document review or annual compliance reminders to send, or a person acknowledges a document and is to be sent a confirmation, the recipients' user IDs are queued, with the document and the dates each email is about, until the emails are sent."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1756
+#: includes/class-privacy-registry.php:1757
 msgid "Scheduled reminders: when an administrator schedules reminders for a later date, the recipients' user IDs are kept until that date, then queued and sent."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1758
+#: includes/class-privacy-registry.php:1759
 msgid "Email sender address: the address plugin emails are sent from, set by the site administrator (blank by default, in which case plugin emails use WordPress's own default sender)."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1760
+#: includes/class-privacy-registry.php:1761
 msgid "Applying a suggestion (kept on the document): while an editor applies an edit suggestion, the editor's user ID, and the changelog entry and review note they entered, are kept on the document until the change is saved or cancelled, for up to an hour. A record left unused after that hour is deleted by the daily cleanup, and an erasure request for the editor deletes it at once."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1762
+#: includes/class-privacy-registry.php:1763
 msgid "Rate limiting: short-lived counters that limit repeated requests, keyed by a one-way hash of the visitor's IP address or, for edit suggestions, for cloning an acknowledgement campaign, and for signed-in users downloading PDFs or opening approval links, by user ID. The IP address itself is not stored."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1764
+#: includes/class-privacy-registry.php:1765
 msgid "Notices after an action (short-lived copy): after a staff member saves a document or applies an edit suggestion, a notice for their next screen is kept under their user ID for up to 5 minutes — a flag, the ID of the document concerned (for example one whose change was held for approval) — and deleted once shown."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1766
+#: includes/class-privacy-registry.php:1767
 msgid "File imports: while a staff member imports documents from an uploaded file or ZIP archive, the upload's name and the list of files found in it, and then the import result or error message, are kept under their user ID for up to 15 minutes. Temporary copies of the uploaded files are kept in a private folder until the import finishes or is cancelled; any left behind are deleted by a daily clean-up once they are more than an hour old, or after 24 hours if an import had already started on them. An erasure request deletes these details of the person's imports, with the temporary copies of an upload still waiting to be imported."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1768
+#: includes/class-privacy-registry.php:1769
 msgid "Cached document lists: so a document or knowledge-base listing loads quickly, the IDs of the documents a visitor may see are kept for up to 5 minutes, under a key that stands for their access profile — guest, or the roles they hold, whether they can see every document, whether they can author documents and, for someone who can edit only their own items, a one-way hash of their user ID made with a key unique to this site. No name or user ID is stored in the list."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1770
+#: includes/class-privacy-registry.php:1771
 msgid "Repeat-view throttle: when an FAQ or document view is counted or FAQ feedback is submitted, a one-way hash of the visitor's user ID, IP address (an IPv6 address is reduced to its network prefix first) or throttle-cookie token, made with a key unique to this site, is stored with the item's ID so a repeat view within a few seconds, or a repeat feedback submission within a minute, is not counted twice. The user ID and IP address themselves are not stored. Sites with a persistent object cache keep this in the cache instead."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1772
+#: includes/class-privacy-registry.php:1773
 msgid "Background export and import jobs: when a staff member starts a large export or import that runs in the background, the job's type, the options they chose, its progress and outcome, their user ID, and the start and finish times are kept until 24 hours after the job finishes, then deleted."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1774
+#: includes/class-privacy-registry.php:1775
 msgid "Generated export files: a file built by a background export (for example a PDF of acknowledgement records) is kept in a private folder, outside the site's web folder wherever the server allows it, and can only be downloaded by the person who started it. It can contain other people's data from the export. Generated export files are kept until 24 hours after the job finishes, then deleted. An erasure request deletes the files that person started; it does not change export files other staff members have already generated that include them alongside other people, which are deleted when they expire."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1776
+#: includes/class-privacy-registry.php:1777
 msgid "Cached PDFs: a downloaded document PDF is kept in a private folder so the next download does not render it again. It can show the names of the document's owners and of the people who approved its versions. Cached PDFs are deleted after 7 days; any change to a document or to what its PDF shows makes the cached copy unused at once, and an erasure request deletes every cached PDF."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1778
+#: includes/class-privacy-registry.php:1779
 msgid "Browser search cache: the search terms and their results from searches made by signed-out visitors are kept in the browser's IndexedDB storage and used for up to 5 minutes, to avoid duplicate network requests, and are removed the next time that browser opens a page that uses the plugin's search or documents; if it never does, they stay until the visitor clears site data. Results for signed-in users are held in memory only. The cache never leaves the user's device and holds no identifier."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1780
+#: includes/class-privacy-registry.php:1781
 msgid "View throttle cookie: a functional first-party cookie named \"dpma_faq_throttle\" (expires after 24 hours; HttpOnly, SameSite=Lax, and Secure when the site is served over HTTPS) is set for logged-out visitors when the plugin cannot determine a request IP address. It is used to rate-limit repeat view tracking of FAQs and documents. It is not used for feedback. It holds a random token that identifies the browser for rate limiting only; the token is not linked to an account and is not used for tracking, on this site or across sites."
 msgstr ""
 
 #. translators: %s: comma-separated names of online services, e.g. "YouTube, Vimeo, Loom".
-#: includes/class-privacy-registry.php:1784
+#: includes/class-privacy-registry.php:1785
 #, php-format
 msgid "Embedded content: an FAQ answer or a document may embed a video, document, form, presentation or audio player from an allowed service — by default %s. Site code can change the allowed services with the dpma_faq_allowed_iframe_hosts filter. When a visitor opens that answer or document, their browser loads the embedded content from that service, which receives the visitor's IP address and browser details under its own privacy policy."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1788
+#: includes/class-privacy-registry.php:1789
 msgid "Deleted accounts: when a user account is deleted, a one-way hash of its email address, made with a key unique to this site, is kept with the former user IDs (more than one when an address was reused and deleted again) and the time of deletion, so that a later request to export or erase that person's data still finds the records this plugin holds about them. The email address itself is not stored. Deleting an account does not anonymise or delete those records; an erasure request does, and then removes this entry."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1790
+#: includes/class-privacy-registry.php:1791
 msgid "Remote content in PDFs: PDF generation does not fetch remote images or fonts. Site code can turn remote fetching on with the dpma_dompdf_options filter; if it does, the server requests those files from the sites hosting them when a PDF is built, which gives those sites the server's IP address and the address of each file requested."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1808
+#: includes/class-privacy-registry.php:1809
 msgid "kept indefinitely"
 msgstr ""
 
 #. translators: %s: number of days, formatted for the site locale.
-#: includes/class-privacy-registry.php:1812
+#: includes/class-privacy-registry.php:1813
 #, php-format
 msgid "deleted after %s day"
 msgid_plural "deleted after %s days"
@@ -11458,157 +11474,157 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a duration, e.g. "24 hours" or "60 days".
-#: includes/class-privacy-registry.php:1820
+#: includes/class-privacy-registry.php:1821
 #, php-format
 msgid "kept for up to %s"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1830
+#: includes/class-privacy-registry.php:1831
 msgid "kept indefinitely as part of the document's compliance history (a Version Snapshot Limit under Settings → Content Management deletes older versions)"
 msgstr ""
 
 #. translators: %s: maximum number of version snapshots kept per document, formatted for the site locale.
-#: includes/class-privacy-registry.php:1834
+#: includes/class-privacy-registry.php:1835
 #, php-format
 msgid "only the newest %s saved version of each document is kept (Settings → Content Management → Version Snapshot Limit)"
 msgid_plural "only the newest %s saved versions of each document are kept (Settings → Content Management → Version Snapshot Limit)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-privacy-registry.php:1838
+#: includes/class-privacy-registry.php:1839
 msgid "kept only until the queued emails are sent, normally within minutes"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1840
+#: includes/class-privacy-registry.php:1841
 msgid "kept until the scheduled send time, which can be at most one year ahead, then queued and sent"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1844
+#: includes/class-privacy-registry.php:1845
 msgid "kept until the document is next saved after its author has seen it (the Edit Suggestion Retention setting is 0, so older decisions are not deleted)"
 msgstr ""
 
 #. translators: %s: number of days, formatted for the site locale.
-#: includes/class-privacy-registry.php:1848
+#: includes/class-privacy-registry.php:1849
 #, php-format
 msgid "removed when the document is next saved after its author has seen it, and deleted after %s day at most (the Edit Suggestion Retention setting)"
 msgid_plural "removed when the document is next saved after its author has seen it, and deleted after %s days at most (the Edit Suggestion Retention setting)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-privacy-registry.php:1852
+#: includes/class-privacy-registry.php:1853
 msgid "cleared when the person passes, and deleted by the weekly cleanup once the waiting period has ended"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1854
+#: includes/class-privacy-registry.php:1855
 msgid "deleted by the hourly cleanup once its repeat-view window (10 seconds by default) has ended"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1856
+#: includes/class-privacy-registry.php:1857
 msgid "rebuilt weekly and kept for up to 8 days, and deleted as soon as search history is deleted or erased"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1858
+#: includes/class-privacy-registry.php:1859
 msgid "kept for up to an hour, then deleted by the daily cleanup"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1860
+#: includes/class-privacy-registry.php:1861
 msgid "shown once, or removed by the daily cleanup after five minutes"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1862
+#: includes/class-privacy-registry.php:1863
 msgid "used for up to five minutes; removed the next time the browser opens a page that uses the plugin's search or documents, and otherwise kept until the visitor clears site data"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1864
+#: includes/class-privacy-registry.php:1865
 msgid "kept while the suggestion is pending; a copy whose suggestion has been decided or deleted is removed by the daily cleanup"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1870
+#: includes/class-privacy-registry.php:1871
 msgid "kept until the person removes it or their data is erased"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1872
+#: includes/class-privacy-registry.php:1873
 msgid "kept as long as the event log entry it belongs to, and deleted with it"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1874
+#: includes/class-privacy-registry.php:1875
 msgid "kept as part of the document's compliance history; the person's identity is removed if their data is erased"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1876
+#: includes/class-privacy-registry.php:1877
 msgid "kept until the change is approved, rejected or withdrawn"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1878
+#: includes/class-privacy-registry.php:1879
 msgid "kept while the assignment stands, and removed when the user account is deleted"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1880
+#: includes/class-privacy-registry.php:1881
 msgid "kept until the scheduled version takes effect or the schedule is cancelled — or, when the document was changed after it was scheduled, until an editor resolves the conflict, or, when the schedule cannot be verified, until an editor reschedules or cancels it"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1882
+#: includes/class-privacy-registry.php:1883
 msgid "kept with the document's revisions until the revision or the document is deleted; the person's identity is removed if their data is erased"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1884
+#: includes/class-privacy-registry.php:1885
 msgid "kept while the list exists"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1886
+#: includes/class-privacy-registry.php:1887
 msgid "kept until the administrator changes it"
 msgstr ""
 
 #. translators: 1: maximum number of email addresses kept, 2: maximum number of former accounts kept for each address; both formatted for the site locale.
-#: includes/class-privacy-registry.php:1890
+#: includes/class-privacy-registry.php:1891
 #, php-format
 msgid "kept until an erasure request for that email address is completed; only the %1$s most recently recorded email addresses are kept (up to %2$s former accounts each)"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1908
+#: includes/class-privacy-registry.php:1909
 msgid "Acknowledgement records"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1910
+#: includes/class-privacy-registry.php:1911
 msgid "FAQ feedback"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1911
+#: includes/class-privacy-registry.php:1912
 msgid "PDF download logs"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1912
+#: includes/class-privacy-registry.php:1913
 msgid "View logs"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1913
+#: includes/class-privacy-registry.php:1914
 msgid "Search logs"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1914
+#: includes/class-privacy-registry.php:1915
 msgid "Governance event log"
 msgstr ""
 
-#: includes/class-privacy-registry.php:1915
+#: includes/class-privacy-registry.php:1916
 msgid "Document version snapshots"
 msgstr ""
 
 #. translators: 1: kind of data, e.g. "Search logs", 2: how long it is kept, e.g. "deleted after 90 days".
-#: includes/class-privacy-registry.php:1919
+#: includes/class-privacy-registry.php:1920
 #, php-format
 msgid "%1$s: %2$s."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1926
+#: includes/class-privacy-registry.php:1927
 msgid "Entries that record an erasure or a correction are kept indefinitely, so a changed record can always be explained. Each records the user ID of the staff member who made the erasure or correction, not the person whose data it was; that ID is removed if the staff member's own data is erased."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1931
+#: includes/class-privacy-registry.php:1932
 msgid "Only earlier acknowledgements a person has since renewed are deleted; each person's most recent acknowledgement of a document is always kept."
 msgstr ""
 
 #. translators: %s: number of days.
-#: includes/class-privacy-registry.php:1948
+#: includes/class-privacy-registry.php:1949
 #, php-format
 msgid "%s day"
 msgid_plural "%s days"
@@ -11616,7 +11632,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of hours.
-#: includes/class-privacy-registry.php:1953
+#: includes/class-privacy-registry.php:1954
 #, php-format
 msgid "%s hour"
 msgid_plural "%s hours"
@@ -11624,22 +11640,22 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of minutes.
-#: includes/class-privacy-registry.php:1957
+#: includes/class-privacy-registry.php:1958
 #, php-format
 msgid "%s minute"
 msgid_plural "%s minutes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-privacy-registry.php:1969
+#: includes/class-privacy-registry.php:1970
 msgid "Audience-list memberships naming this person were kept: removing them would change who is required to acknowledge a policy. An administrator can remove the person from each list."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1971
+#: includes/class-privacy-registry.php:1972
 msgid "Document owner assignments naming this person were kept: removing them would leave documents with no reviewer or approver. An administrator can reassign them; they are removed when the user account is deleted."
 msgstr ""
 
-#: includes/class-privacy-registry.php:1973
+#: includes/class-privacy-registry.php:1974
 msgid "Some records naming this person were kept because they are needed for the site's compliance records."
 msgstr ""
 
@@ -11923,7 +11939,7 @@ msgstr ""
 #. translators: %d: ID of a bookmarked document that has since been deleted.
 #. translators: %d: document ID.
 #: includes/class-privacy.php:2260
-#: includes/class-visibility.php:1919
+#: includes/class-visibility.php:1926
 #, php-format
 msgid "Deleted document (ID %d)"
 msgstr ""
@@ -12138,7 +12154,7 @@ msgstr ""
 msgid "%1$s: terms of service %2$s"
 msgstr ""
 
-#: includes/class-private-storage.php:430
+#: includes/class-private-storage.php:447
 msgid "This task was not started because this server could open its files by web address. An administrator can fix this: see Tools → Site Health."
 msgstr ""
 
@@ -12503,78 +12519,78 @@ msgstr ""
 msgid "Restore submitted for owner approval."
 msgstr ""
 
-#: includes/class-visibility.php:1597
+#: includes/class-visibility.php:1604
 msgid "Restricted FAQ"
 msgstr ""
 
-#: includes/class-visibility.php:1598
+#: includes/class-visibility.php:1605
 msgid "Restricted document"
 msgstr ""
 
-#: includes/class-visibility.php:1669
+#: includes/class-visibility.php:1676
 msgid "Not Yet Effective"
 msgstr ""
 
 #. translators: %s: date the document becomes effective.
-#: includes/class-visibility.php:1672
+#: includes/class-visibility.php:1679
 #, php-format
 msgid "This document is not yet in effect. It becomes effective on %s and will be available to read then."
 msgstr ""
 
 #. translators: %d: FAQ ID.
-#: includes/class-visibility.php:1900
+#: includes/class-visibility.php:1907
 #, php-format
 msgid "Restricted FAQ #%d"
 msgstr ""
 
 #. translators: %d: document ID.
-#: includes/class-visibility.php:1903
+#: includes/class-visibility.php:1910
 #, php-format
 msgid "Restricted document #%d"
 msgstr ""
 
 #. translators: %d: number of documents.
-#: includes/class-visibility.php:3150
+#: includes/class-visibility.php:3157
 #, php-format
 msgid "%d Restricted or Confidential document has no Target Audience, so only administrators, auditors and the people who can edit it can open it. Choose its Target Audience roles to let staff read it."
 msgid_plural "%d Restricted or Confidential documents have no Target Audience, so only administrators, auditors and the people who can edit them can open them. Choose their Target Audience roles to let staff read them."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-visibility.php:3160
+#: includes/class-visibility.php:3167
 msgid "Show them"
 msgstr ""
 
-#: includes/class-visibility.php:3296
+#: includes/class-visibility.php:3303
 msgid "Login Required"
 msgstr ""
 
-#: includes/class-visibility.php:3298
+#: includes/class-visibility.php:3305
 msgid "Access Restricted"
 msgstr ""
 
-#: includes/class-visibility.php:3301
+#: includes/class-visibility.php:3308
 msgid "Please log in to view this FAQ."
 msgstr ""
 
-#: includes/class-visibility.php:3302
+#: includes/class-visibility.php:3309
 msgid "Please log in to view this document."
 msgstr ""
 
-#: includes/class-visibility.php:3305
+#: includes/class-visibility.php:3312
 msgid "You do not have permission to view this FAQ. Please contact your administrator if you believe you should have access."
 msgstr ""
 
-#: includes/class-visibility.php:3306
+#: includes/class-visibility.php:3313
 msgid "You do not have permission to view this document. Please contact your administrator if you believe you should have access."
 msgstr ""
 
-#: includes/class-visibility.php:4603
-#: includes/class-visibility.php:4849
+#: includes/class-visibility.php:4683
+#: includes/class-visibility.php:4929
 msgid "You are not permitted to view this item."
 msgstr ""
 
-#: includes/class-visibility.php:4651
+#: includes/class-visibility.php:4731
 msgid "Term does not exist."
 msgstr ""
 
