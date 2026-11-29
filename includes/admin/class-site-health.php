@@ -32,6 +32,7 @@ namespace Dpma\Admin;
 
 use Dpma\Cron;
 use Dpma\Private_Storage;
+use Dpma\Robots_Txt;
 use Dpma\View_Throttle;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -100,6 +101,11 @@ class Site_Health {
 		$tests['direct']['dpma_view_throttle_table'] = array(
 			'label' => __( 'Policy Management feedback throttle', 'dantian-policy-management' ),
 			'test'  => array( $this, 'test_view_throttle_table' ),
+		);
+
+		$tests['direct']['dpma_robots_txt'] = array(
+			'label' => __( 'Policy Management PDF downloads in robots.txt', 'dantian-policy-management' ),
+			'test'  => array( $this, 'test_robots_txt' ),
 		);
 
 		return $tests;
@@ -400,6 +406,70 @@ class Site_Health {
 		$result['description']    = '<p>' . esc_html__( 'FAQ feedback is refused because the table that limits how often a visitor can send it could not be created. The plugin tries to create it again at most once an hour; if this notice stays, check that the database user may create tables. Document and FAQ views are counted as usual in the meantime.', 'dantian-policy-management' ) . '</p>';
 
 		return $result;
+	}
+
+	/**
+	 * Test: does robots.txt ask crawlers to skip document PDF downloads? (F-6)
+	 *
+	 * The robots.txt WordPress generates gets the rule from {@see \Dpma\Robots_Txt}.
+	 * A physical robots.txt in the site root is served by the web server instead,
+	 * so no filter reaches it: when one exists without the rule, this says which
+	 * lines to add. A direct test: one small file read, on the Site Health screen only.
+	 *
+	 * @return array{label:string,status:string,badge:array{label:string,color:string},description:string,actions:string,test:string}
+	 */
+	public function test_robots_txt(): array {
+		$result = array(
+			'label'       => __( 'Search crawlers skip Policy Management PDF downloads', 'dantian-policy-management' ),
+			'status'      => 'good',
+			'badge'       => array(
+				'label' => __( 'Policy Management', 'dantian-policy-management' ),
+				'color' => 'blue',
+			),
+			'description' => '<p>' . esc_html__( 'Each "Download PDF" link creates a PDF of its document. robots.txt asks search crawlers not to follow these links, because the document page itself is what search engines index.', 'dantian-policy-management' ) . '</p>',
+			'actions'     => '',
+			'test'        => 'dpma_robots_txt',
+		);
+
+		if ( ! get_option( 'blog_public' ) ) {
+			// WordPress asks search engines to stay away from the whole site.
+			return $result;
+		}
+
+		$path = self::physical_robots_txt_path();
+		if ( '' === $path ) {
+			return $result;
+		}
+
+		$fs   = Private_Storage::filesystem();
+		$text = $fs ? $fs->get_contents( $path ) : false;
+		if ( is_string( $text ) && Robots_Txt::has_rules( $text ) ) {
+			return $result;
+		}
+
+		$result['status']         = 'recommended';
+		$result['badge']['color'] = 'orange';
+		$result['label']          = __( 'Search crawlers may follow Policy Management PDF download links', 'dantian-policy-management' );
+		$result['description']    = '<p>' . esc_html__( 'This site has its own robots.txt file, which the web server sends instead of the one WordPress writes, so the plugin cannot add its rule to it. Crawlers that follow a document\'s "Download PDF" link make the site create a PDF for each visit. Add these lines under "User-agent: *" in that file (or in your SEO plugin\'s robots.txt editor, if it writes the file):', 'dantian-policy-management' ) . '</p>'
+			. '<pre><code>' . esc_html( implode( "\n", Robots_Txt::rules() ) ) . '</code></pre>';
+		if ( ! is_string( $text ) ) {
+			$result['description'] .= '<p>' . esc_html__( 'The file could not be read, so it may already have these lines.', 'dantian-policy-management' ) . '</p>';
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Path of a physical robots.txt in the site root, or '' when there is none.
+	 *
+	 * @return string
+	 */
+	private static function physical_robots_txt_path(): string {
+		if ( ! function_exists( 'get_home_path' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+		}
+		$path = trailingslashit( get_home_path() ) . 'robots.txt';
+		return is_file( $path ) ? $path : '';
 	}
 
 	/**

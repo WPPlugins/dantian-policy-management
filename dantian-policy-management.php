@@ -3,7 +3,7 @@
  * Plugin Name:       Dantian Policy Management & Acknowledgements
  * Plugin URI:        https://studio.dantianhealth.com.au/plugins/policy-management/
  * Description:       The WordPress plugin that answers "did everyone read the new policy?" — policy management with built-in acknowledgement tracking, version control, and role-based access. Self-hosted, WordPress-native, no SaaS account required.
- * Version: 1.0.1
+ * Version: 1.0.2
  * Requires at least: 6.7
  * Requires PHP:      8.2
  * Author:            Dantian Health Digital Wellness
@@ -64,7 +64,7 @@ if ( ! extension_loaded( 'mbstring' ) ) {
 /**
  * Plugin constants
  */
-define( 'DPMA_VERSION', '1.0.1' );
+define( 'DPMA_VERSION', '1.0.2' );
 define( 'DPMA_PLUGIN_FILE', __FILE__ );
 define( 'DPMA_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DPMA_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

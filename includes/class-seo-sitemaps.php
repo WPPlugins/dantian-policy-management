@@ -34,6 +34,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * query is limited to the visitor-visible IDs (fail-closed: a post the set does
  * not name is not listed); where it takes an exclusion list, it gets the rest.
  *
+ * SmartCrawl was added on 2026-11-17 (the 1.0.2 compatibility check).
+ *
  * Slim SEO is handled in {@see Visibility} (SM-1/SM-2), beside the core hooks.
  */
 final class Seo_Sitemaps {
@@ -113,6 +115,16 @@ final class Seo_Sitemaps {
 
 		// The SEO Framework — an ID exclusion list (it has no term sitemap).
 		add_filter( 'the_seo_framework_sitemap_exclude_ids', array( __CLASS__, 'merge_hidden_post_ids' ) );
+
+		// SmartCrawl 3.17.1 (added 2026-11-17) — an ID exclusion list per post
+		// type for the SQL post query of its general and News sitemaps (News is
+		// opt-in per post type). Its term query takes only an include list, so
+		// the built items are filtered by address too (posts and terms alike).
+		foreach ( self::post_types() as $post_type ) {
+			add_filter( "wds_sitemap_ignored_{$post_type}_ids", array( __CLASS__, 'merge_hidden_post_ids' ) );
+			add_filter( "wds_news_sitemap_ignored_{$post_type}_ids", array( __CLASS__, 'merge_hidden_post_ids' ) );
+		}
+		add_filter( 'wds_partial_sitemap_items', array( __CLASS__, 'smartcrawl_items' ) );
 
 		// The guests-see-no-documents setting changes the visitor set without
 		// a gate-meta write: move the visibility version (and so purge).
@@ -572,6 +584,74 @@ final class Seo_Sitemaps {
 		return array_values( array_unique( array_merge( $ids, self::hidden_post_ids() ) ) );
 	}
 
+	/* ── SmartCrawl ─────────────────────────────────────────────────────── */
+
+	/**
+	 * `wds_partial_sitemap_items`: drop the items whose address is a
+	 * restricted document or FAQ, or a term of the plugin's taxonomies that no
+	 * visitor-visible object carries. SmartCrawl's items return their address
+	 * urldecoded and use a term's own `wds_canonical` when an editor set one,
+	 * so both forms are compared decoded.
+	 *
+	 * @param mixed $items SmartCrawl sitemap items (objects with get_location()).
+	 * @return mixed
+	 */
+	public static function smartcrawl_items( $items ) {
+		if ( ! is_array( $items ) || array() === $items ) {
+			return $items;
+		}
+		$key    = static function ( string $url ): string {
+			return untrailingslashit( urldecode( trim( $url ) ) );
+		};
+		$hidden = array();
+		foreach ( self::hidden_post_ids() as $post_id ) {
+			$hidden[ $key( (string) get_permalink( $post_id ) ) ] = true;
+		}
+		$term_meta = get_option( 'wds_taxonomy_meta' );
+		foreach ( array_keys( Visibility::instance()->sitemap_taxonomy_object_map() ) as $taxonomy ) {
+			foreach ( self::hidden_term_ids( $taxonomy ) as $term_id ) {
+				$link = get_term_link( (int) $term_id, $taxonomy );
+				if ( is_string( $link ) ) {
+					$hidden[ $key( $link ) ] = true;
+				}
+				$canonical = is_array( $term_meta ) ? ( $term_meta[ $taxonomy ][ (int) $term_id ]['wds_canonical'] ?? '' ) : '';
+				if ( is_string( $canonical ) && '' !== $canonical ) {
+					$hidden[ $key( $canonical ) ] = true;
+				}
+			}
+		}
+		if ( array() === $hidden ) {
+			return $items;
+		}
+		return array_values(
+			array_filter(
+				$items,
+				static function ( $item ) use ( $hidden, $key ): bool {
+					if ( ! is_object( $item ) || ! method_exists( $item, 'get_location' ) ) {
+						return true;
+					}
+					return ! isset( $hidden[ $key( (string) $item->get_location() ) ] );
+				}
+			)
+		);
+	}
+
+	/**
+	 * Mark SmartCrawl's cached sitemap files out of date; it drops them on the
+	 * next sitemap request.
+	 *
+	 * @return void
+	 */
+	public static function smartcrawl_purge(): void {
+		$cache = 'SmartCrawl\\Sitemaps\\Cache';
+		if ( class_exists( $cache ) && is_callable( array( $cache, 'get' ) ) ) {
+			$instance = call_user_func( array( $cache, 'get' ) );
+			if ( is_object( $instance ) && method_exists( $instance, 'invalidate' ) ) {
+				$instance->invalidate();
+			}
+		}
+	}
+
 	/* ── Cached sitemaps ────────────────────────────────────────────────── */
 
 	/**
@@ -590,6 +670,8 @@ final class Seo_Sitemaps {
 			'rank_math' => array( 'RANK_MATH_VERSION', array( 'RankMath\\Sitemap\\Cache', 'invalidate_storage' ) ),
 			// Per-endpoint transients.
 			'tsf'       => array( 'THE_SEO_FRAMEWORK_VERSION', array( 'The_SEO_Framework\\Sitemap\\Cache', 'clear_sitemap_caches' ) ),
+			// Cache files, kept until SmartCrawl marks them out of date.
+			'smartcrawl' => array( 'SMARTCRAWL_PLUGIN_DIR', array( __CLASS__, 'smartcrawl_purge' ) ),
 		);
 	}
 

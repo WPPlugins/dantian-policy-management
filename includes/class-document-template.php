@@ -3013,7 +3013,8 @@ class Document_Template {
 			<a href="<?php echo esc_url( $pdf_url ); ?>"
 				class="<?php echo esc_attr( $pdf_class ); ?>"
 				target="_blank"
-				rel="noopener noreferrer"
+				<?php // F-5 — crawlers are not to follow the download: each visit renders a PDF. ?>
+				rel="nofollow noopener noreferrer"
 				aria-label="<?php echo esc_attr( $pdf_aria_label ); ?>">
 				<?php dpma_icon( 'pdf' ); ?>
 				<?php esc_html_e( 'Download PDF', 'dantian-policy-management' ); ?>

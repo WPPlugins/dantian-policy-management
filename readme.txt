@@ -4,7 +4,7 @@ Tags: policy, compliance, acknowledgement, document management, audit trail
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -375,6 +375,21 @@ On Apache with `.htaccess` files turned off (`AllowOverride None`), add a `<Dire
 On a host with several web servers, a folder beside the web folder may exist on only one of them, so a task can fail or a download can come back "not found"; nothing is exposed, and setting `DPMA_PRIVATE_DIR` to shared storage fixes it. If you set `DPMA_PRIVATE_DIR` to a new folder, imported originals move there by themselves within a day and stay downloadable meanwhile, then the old private folder is removed; a task running at that moment may fail and can be started again. If you move a site to a new folder on the same server, its old private folder is left behind for you to delete, because it could belong to another live site.
 
 
+= Do search crawlers download document PDFs? =
+
+Each "Download PDF" link creates a PDF of its document, so the plugin asks crawlers to leave those links alone: the link carries `rel="nofollow"`, the PDF is sent with `X-Robots-Tag: noindex, nofollow`, and the robots.txt WordPress writes gets these lines under `User-agent: *`:
+
+`Disallow: /*?dpma_download_pdf=`
+`Disallow: /*&dpma_download_pdf=`
+
+If your site has its own robots.txt file in the site root, the web server sends that file instead and the plugin cannot add to it: add the two lines yourself. Tools → Site Health tells you when they are missing. The document page itself stays indexable when the document is public.
+
+= Does it work with my SEO plugin? =
+
+Yes. SEO plugins work as usual for your public documents, FAQs and the rest of your site. The plugin adjusts them in one respect only, privacy: for a document or FAQ a visitor may not open, the SEO plugin prints nothing about it on the restricted page (no description, social or structured-data tags, title or address), its public SEO-data routes answer "not found", and its sitemaps leave it out.
+
+Checked with Yoast SEO 28.8, Rank Math 1.0.282, All in One SEO 5.0.5.1, SEOPress 10.4, The SEO Framework 5.2.1, Slim SEO 4.11.6, SmartCrawl 3.17.1, Jetpack 16.4, Open Graph and Twitter Card Tags 3.5.2, and Schema & Structured Data for WP 1.70. Yoast SEO's llms.txt (off by default) in automatic mode lists recent documents whatever their visibility, so leave it off or choose its pages manually. SmartCrawl's experimental video sitemap is not covered. Other plugins that print page metadata have not been checked: sign out and view the source of a restricted document's page to confirm it shows nothing about the document.
+
 == Third Party Services ==
 
 = Embedded Content in FAQ Answers and Documents =
@@ -482,6 +497,14 @@ Background export and import jobs and their generated files are temporary workin
 
 == Changelog ==
 
+= 1.0.2 =
+* Security: **Restricted pages with an SEO plugin** — on the page that asks a visitor to sign in (or tells a member the document is not for them), Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework and Slim SEO no longer print anything about the document. Before, their description, social and structured-data tags carried the opening words of the document (or the description an editor wrote for it), and most also gave its title, address and dates, to anyone who asked for it by address or by ID. On that page the SEO plugin is now switched off: the head shows the neutral "Restricted document" title, no canonical address, and a noindex robots tag (also sent as an `X-Robots-Tag` header), including with All in One SEO, which removed it. The public REST routes that hand out an SEO plugin's head or SEO data for any address or ID (Yoast SEO's `get_head`, Rank Math's `getHead` when headless support is on, and SEOPress's `posts/<id>` and `posts/by-url`) now answer "not found" for a document or FAQ the visitor may not see, or a file attached to one, whatever query arguments the request adds. Rank Math and All in One SEO no longer redirect such a file's attachment page to the document's address or to the file, which named them; the page is "not found" as without an SEO plugin. Every other page keeps the SEO plugin as before.
+* Security: **SmartCrawl** — SmartCrawl 3.17.1 is covered the same way. On a restricted page it no longer prints the document's title, description, Open Graph, Twitter or structured-data tags, and its sitemaps (including its News sitemap, if documents are added to it) no longer list restricted documents or terms that carry only restricted documents, including terms with non-English addresses or an editor-set canonical address; its sitemap cache is cleared when visibility changes. Jetpack 16.4, Open Graph and Twitter Card Tags 3.5.2, and Schema & Structured Data for WP 1.70 were checked and showed nothing about a restricted document, so they needed no change. These changes affect privacy only: every SEO plugin keeps working as before on public pages.
+* Security: **Links to documents a reader can't open** — a link in a document, FAQ or page to a document or FAQ the reader may not open no longer gives away that document's address, which names it. Signed-out visitors get a link by number that leads to the usual sign-in prompt, and then on to the document for a member who signs in. Signed-in members outside the audience get the link's words without a link. Readers who may open the document see no change. This applies on the page, in the REST API, in feeds and in PDFs, and in manual excerpts, widgets and comments, whichever way the address is written (with or without `www.`, or as a path), and to scheduled or draft documents until they are published. A person named on a document as approver or owner keeps the link. A PDF whose body has such links is no longer shared through the PDF cache between a signed-in member and the next reader, and is rendered again when a linked document's visibility changes. The signed-out copy of such a page is safe to cache for anyone; a signed-in reader's copy relies on the page cache not sharing signed-in copies, as restricted documents already do. Navigation menus are not changed.
+* Security: **Short link on restricted pages** — the page no longer sends the `?p=<id>` short link, in the page head or the HTTP Link header, which confirmed that the ID belongs to a restricted document.
+* Changed: **Document PDFs and search crawlers** — a document's PDF is sent with `X-Robots-Tag: noindex, nofollow`, its "Download PDF" link carries `rel="nofollow"`, and the robots.txt WordPress writes asks crawlers to skip PDF download links (`Disallow: /*?dpma_download_pdf=` and `/*&dpma_download_pdf=`), also when Slim SEO's robots.txt editor is in use. A site with its own robots.txt file is told in Tools → Site Health which lines to add. Members and visitors download PDFs as before.
+* Changed: **Forms have no PDF** — a document of the Form type has no Download PDF button, and now its PDF address answers "not found" too, for every reader. Before, the address still produced a PDF when typed in. Other documents' PDFs are unchanged.
+
 = 1.0.1 =
 * Security: **SEO plugin sitemaps** — the XML sitemaps of Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework and Slim SEO now follow the same visibility rules as WordPress's own sitemaps. Before, all but Slim SEO listed the address of every restricted document and FAQ to anyone, search engines included, and Slim SEO did so for signed-in visitors. A sitemap is now always built as a signed-out visitor would see it, whoever requests it. The same applies to the HTML sitemaps of Rank Math and SEOPress and to Rank Math's llms.txt.
 * Security: **Private folders on OpenLiteSpeed and IIS** — the deny file the plugin writes into its uploads folders now also blocks requests with a rewrite rule, which OpenLiteSpeed reads (it ignores the Apache access rules the file held before), and each folder also gets a `web.config` that denies them on IIS. Existing folders get the new files on update. Where the server still serves the folder, Tools → Site Health and the readme FAQ give the rule for every server, the one this server reports first: nginx (including nginx in front of Apache, as on Plesk and cPanel), the site-root `.htaccess` rule for OpenLiteSpeed, a `<Directory>` rule for Apache with `AllowOverride None`, and the IIS setting.
@@ -508,6 +531,9 @@ Initial release.
 * **For developers** — `dpma_`-prefixed content types (`dpma_document`, `dpma_faq`) and taxonomies, a REST API, filters and actions, and the `Dpma\Clock`, `Dpma\Content_Gate` and `Dpma\Privacy_Registry` classes for extensions. Requires the PHP mbstring extension.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Security update. With an SEO plugin active, restricted pages no longer show the document's description, title or address, and links to documents a reader cannot open no longer name them. Form documents have no PDF.
 
 = 1.0.1 =
 Security update. SEO plugin sitemaps (Yoast, Rank Math, AIOSEO, SEOPress, The SEO Framework, Slim SEO) no longer list restricted documents, and private folders are now also closed on OpenLiteSpeed and IIS.

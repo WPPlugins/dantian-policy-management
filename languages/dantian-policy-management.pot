@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Dantian Policy Management & Acknowledgements 1.0.1\n"
+"Project-Id-Version: Dantian Policy Management & Acknowledgements 1.0.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/dantian-policy-management\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-15T21:39:06+00:00\n"
+"POT-Creation-Date: 2026-11-17T05:06:31+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: dantian-policy-management\n"
@@ -59,7 +59,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/admin/class-acknowledgements-admin.php:207
-#: includes/class-plugin.php:1948
+#: includes/class-plugin.php:1952
 #: includes/trait-shortcodes-user-views.php:173
 msgid "Loading..."
 msgstr ""
@@ -67,7 +67,7 @@ msgstr ""
 #: includes/admin/class-acknowledgements-admin.php:208
 #: includes/admin/class-moderation.php:1237
 #: includes/class-edit-suggestions.php:1818
-#: includes/class-plugin.php:1950
+#: includes/class-plugin.php:1954
 #: includes/class-search-results.php:505
 #: includes/trait-shortcodes-approvals.php:357
 msgid "An error occurred. Please try again."
@@ -99,8 +99,8 @@ msgstr[1] ""
 #: includes/class-attestation-export.php:332
 #: includes/class-cpt-manager.php:1340
 #: includes/class-edit-suggestions.php:1888
-#: includes/class-plugin.php:2119
-#: includes/class-plugin.php:2153
+#: includes/class-plugin.php:2123
+#: includes/class-plugin.php:2157
 #: includes/jobs/class-job-status-page.php:305
 #: includes/jobs/class-jobs-rest.php:440
 #: includes/trait-meta-fields-metaboxes.php:1719
@@ -114,8 +114,8 @@ msgid "Cancel"
 msgstr ""
 
 #: includes/admin/class-acknowledgements-admin.php:218
-#: includes/class-plugin.php:2152
-#: includes/class-plugin.php:2154
+#: includes/class-plugin.php:2156
+#: includes/class-plugin.php:2158
 #: includes/trait-meta-fields-metaboxes.php:2042
 #: includes/trait-meta-fields-metaboxes.php:2252
 msgid "Confirm"
@@ -413,7 +413,7 @@ msgstr ""
 #: includes/admin/views/compliance-overview.php:658
 #: includes/class-attestation-export.php:269
 #: includes/class-attestation-export.php:1518
-#: includes/class-pdf-manager.php:594
+#: includes/class-pdf-manager.php:600
 #: includes/class-privacy.php:1244
 #: includes/class-privacy.php:1261
 #: includes/class-privacy.php:1274
@@ -443,8 +443,8 @@ msgstr ""
 #: includes/admin/views/compliance-overview.php:659
 #: includes/class-attestation-export.php:1519
 #: includes/class-document-template.php:2919
-#: includes/class-pdf-manager.php:1211
-#: includes/class-pdf-manager.php:1501
+#: includes/class-pdf-manager.php:1224
+#: includes/class-pdf-manager.php:1514
 #: includes/class-privacy.php:1310
 #: includes/class-privacy.php:1361
 #: includes/class-privacy.php:2855
@@ -688,7 +688,7 @@ msgstr ""
 #: includes/admin/views/file-import.php:157
 #: includes/class-ack-campaigns.php:499
 #: includes/class-document-template.php:2893
-#: includes/class-pdf-manager.php:1213
+#: includes/class-pdf-manager.php:1226
 #: includes/class-privacy.php:1247
 #: includes/class-privacy.php:1442
 #: includes/class-privacy.php:2869
@@ -728,7 +728,7 @@ msgstr ""
 #: includes/admin/class-acknowledgements-admin.php:2704
 #: includes/admin/class-acknowledgements-admin.php:3435
 #: includes/admin/class-acknowledgements-admin.php:3675
-#: includes/class-pdf-manager.php:788
+#: includes/class-pdf-manager.php:794
 #: includes/class-versioning.php:1839
 #: includes/trait-shortcodes-acknowledgements.php:380
 #: includes/trait-shortcodes-acknowledgements.php:387
@@ -1088,7 +1088,7 @@ msgstr ""
 
 #: includes/admin/class-acknowledgements-admin.php:3604
 #: includes/admin/class-compliance-overview.php:1447
-#: includes/class-pdf-manager.php:1539
+#: includes/class-pdf-manager.php:1552
 #: includes/class-privacy.php:1309
 msgid "Document Title"
 msgstr ""
@@ -1200,9 +1200,10 @@ msgid "Dantian Policy Management"
 msgstr ""
 
 #: includes/admin/class-admin.php:234
-#: includes/admin/class-site-health.php:151
-#: includes/admin/class-site-health.php:385
-#: includes/admin/class-site-health.php:425
+#: includes/admin/class-site-health.php:157
+#: includes/admin/class-site-health.php:391
+#: includes/admin/class-site-health.php:426
+#: includes/admin/class-site-health.php:495
 msgid "Policy Management"
 msgstr ""
 
@@ -1649,7 +1650,7 @@ msgstr ""
 #: includes/admin/class-analytics.php:2138
 #: includes/admin/class-moderation.php:1355
 #: includes/class-faq-feedback.php:1156
-#: includes/class-pdf-manager.php:1502
+#: includes/class-pdf-manager.php:1515
 #: includes/class-privacy.php:2856
 #: includes/trait-meta-fields-metaboxes.php:1929
 #: includes/trait-meta-fields-metaboxes.php:2069
@@ -1665,7 +1666,7 @@ msgstr ""
 #: includes/admin/class-analytics.php:2247
 #: includes/admin/class-analytics.php:2545
 #: includes/admin/class-analytics.php:2662
-#: includes/class-plugin.php:2198
+#: includes/class-plugin.php:2202
 #: includes/class-view-counter.php:853
 #: includes/class-view-counter.php:919
 msgid "Views"
@@ -1673,7 +1674,7 @@ msgstr ""
 
 #: includes/admin/class-analytics.php:2253
 #: includes/admin/class-analytics.php:2547
-#: includes/class-plugin.php:2199
+#: includes/class-plugin.php:2203
 msgid "Visitors"
 msgstr ""
 
@@ -1723,7 +1724,7 @@ msgstr ""
 
 #: includes/admin/class-analytics.php:2858
 #: includes/admin/class-analytics.php:2983
-#: includes/class-plugin.php:2203
+#: includes/class-plugin.php:2207
 msgid "Downloads"
 msgstr ""
 
@@ -1748,7 +1749,7 @@ msgid "Daily PDF downloads and unique users from %1$s to %2$s."
 msgstr ""
 
 #: includes/admin/class-analytics.php:2987
-#: includes/class-plugin.php:2204
+#: includes/class-plugin.php:2208
 msgid "Users"
 msgstr ""
 
@@ -1951,8 +1952,8 @@ msgstr ""
 #: includes/admin/class-moderation.php:428
 #: includes/admin/class-moderation.php:1653
 #: includes/admin/class-pending-approvals-list-table.php:402
-#: includes/class-document-template.php:3045
-#: includes/class-plugin.php:2114
+#: includes/class-document-template.php:3046
+#: includes/class-plugin.php:2118
 #: includes/trait-meta-fields-metaboxes.php:1846
 #: includes/trait-shortcodes-approvals.php:617
 #: templates/emails/version-approval-request.php:84
@@ -1962,9 +1963,9 @@ msgstr ""
 #: includes/admin/class-moderation.php:429
 #: includes/admin/class-moderation.php:1658
 #: includes/admin/class-pending-approvals-list-table.php:403
-#: includes/class-document-template.php:3055
-#: includes/class-pdf-manager.php:419
-#: includes/class-plugin.php:2113
+#: includes/class-document-template.php:3056
+#: includes/class-pdf-manager.php:425
+#: includes/class-plugin.php:2117
 #: includes/trait-meta-fields-metaboxes.php:1848
 #: includes/trait-shortcodes-approvals.php:616
 #: templates/emails/version-approval-request.php:83
@@ -1974,10 +1975,10 @@ msgstr ""
 #: includes/admin/class-moderation.php:430
 #: includes/admin/class-moderation.php:1663
 #: includes/admin/class-pending-approvals-list-table.php:404
-#: includes/class-document-template.php:3040
-#: includes/class-pdf-manager.php:426
-#: includes/class-pdf-manager.php:433
-#: includes/class-plugin.php:2112
+#: includes/class-document-template.php:3041
+#: includes/class-pdf-manager.php:432
+#: includes/class-pdf-manager.php:439
+#: includes/class-plugin.php:2116
 #: includes/trait-meta-fields-metaboxes.php:1844
 #: includes/trait-shortcodes-approvals.php:615
 #: templates/emails/version-approval-request.php:82
@@ -2339,7 +2340,7 @@ msgid "Change Type"
 msgstr ""
 
 #: includes/admin/class-pending-approvals-list-table.php:90
-#: includes/class-pdf-manager.php:1504
+#: includes/class-pdf-manager.php:1517
 msgid "Description"
 msgstr ""
 
@@ -2551,8 +2552,8 @@ msgid "Approval & Review"
 msgstr ""
 
 #: includes/admin/class-settings.php:1142
-#: includes/class-document-template.php:3375
-#: includes/class-plugin.php:1955
+#: includes/class-document-template.php:3376
+#: includes/class-plugin.php:1959
 #: includes/trait-shortcodes-docsite.php:3199
 #: includes/trait-shortcodes-documents.php:100
 #: includes/trait-shortcodes-documents.php:104
@@ -2655,7 +2656,7 @@ msgstr ""
 #: includes/admin/trait-settings-document-types.php:314
 #: includes/admin/trait-settings-document-types.php:323
 #: includes/class-faq-feedback.php:1022
-#: includes/class-plugin.php:2125
+#: includes/class-plugin.php:2129
 #: includes/class-privacy.php:1262
 #: includes/trait-meta-fields-sanitize.php:1162
 msgid "Yes"
@@ -2669,7 +2670,7 @@ msgstr ""
 #: includes/admin/trait-settings-document-types.php:317
 #: includes/admin/trait-settings-document-types.php:326
 #: includes/class-faq-feedback.php:1025
-#: includes/class-plugin.php:2126
+#: includes/class-plugin.php:2130
 #: includes/class-privacy.php:1262
 #: includes/trait-meta-fields-sanitize.php:1162
 msgid "No"
@@ -3260,153 +3261,177 @@ msgstr ""
 msgid "Go back"
 msgstr ""
 
-#: includes/admin/class-site-health.php:89
-#: includes/admin/class-site-health.php:148
+#: includes/admin/class-site-health.php:90
+#: includes/admin/class-site-health.php:154
 msgid "Policy Management uploads folder is private"
 msgstr ""
 
-#: includes/admin/class-site-health.php:96
+#: includes/admin/class-site-health.php:97
 msgid "Policy Management audience records"
 msgstr ""
 
-#: includes/admin/class-site-health.php:101
+#: includes/admin/class-site-health.php:102
 msgid "Policy Management feedback throttle"
 msgstr ""
 
-#: includes/admin/class-site-health.php:180
-msgid "Background exports, import sandboxes and imported originals are kept outside the web folder, so no web address reaches them."
-msgstr ""
-
-#: includes/admin/class-site-health.php:185
-msgid "Policy Management still has files in an old folder"
+#: includes/admin/class-site-health.php:107
+msgid "Policy Management PDF downloads in robots.txt"
 msgstr ""
 
 #: includes/admin/class-site-health.php:186
+msgid "Background exports, import sandboxes and imported originals are kept outside the web folder, so no web address reaches them."
+msgstr ""
+
+#: includes/admin/class-site-health.php:191
+msgid "Policy Management still has files in an old folder"
+msgstr ""
+
+#: includes/admin/class-site-health.php:192
 msgid "Old export files and imported originals have not been cleared from their old folder yet. This happens by itself in the background; if this message stays for more than a day, check that scheduled tasks are running."
 msgstr ""
 
-#: includes/admin/class-site-health.php:194
+#: includes/admin/class-site-health.php:200
 msgid "Policy Management PDF cache can be opened by its web address"
 msgstr ""
 
 #. translators: %s: URL path of the plugin's uploads folder, for example /wp-content/uploads/dantian-policy-management
-#: includes/admin/class-site-health.php:197
+#: includes/admin/class-site-health.php:203
 #, php-format
 msgid "The PDF cache in %s can still be opened by anyone who has a file's unguessable address. Apache sites are protected by the folder's .htaccess file; nginx, IIS and OpenLiteSpeed ignore it and need a rule."
 msgstr ""
 
-#: includes/admin/class-site-health.php:203
+#: includes/admin/class-site-health.php:209
 msgid "Policy Management keeps private files outside the web folder"
 msgstr ""
 
-#: includes/admin/class-site-health.php:205
+#: includes/admin/class-site-health.php:211
 msgid "The web server refuses requests for the plugin's uploads folder too."
 msgstr ""
 
-#: includes/admin/class-site-health.php:206
+#: includes/admin/class-site-health.php:212
 msgid "The check of the plugin's uploads folder, which now holds only the PDF cache, did not complete."
 msgstr ""
 
-#: includes/admin/class-site-health.php:220
+#: includes/admin/class-site-health.php:226
 msgid "No folder outside the web root could be used, so background exports and imports stay in the plugin's uploads folder, and this server refuses direct requests for it. This is checked again daily."
 msgstr ""
 
-#: includes/admin/class-site-health.php:226
+#: includes/admin/class-site-health.php:232
 msgid "Policy Management exports and imports cannot start on this server"
 msgstr ""
 
-#: includes/admin/class-site-health.php:227
+#: includes/admin/class-site-health.php:233
 msgid "Background exports and imports will not start on this server, because no folder outside the web root could be used and the server has not been shown to refuse direct requests for the plugin's uploads folder. Nothing personal has been written. Either of these fixes it."
 msgstr ""
 
 #. translators: %s: the name of the configuration file, wp-config.php
-#: includes/admin/class-site-health.php:230
+#: includes/admin/class-site-health.php:236
 #, php-format
 msgid "Add this line to %s, naming a folder outside the web root that PHP can write to:"
 msgstr ""
 
-#: includes/admin/class-site-health.php:247
+#: includes/admin/class-site-health.php:253
 msgid "PHP's open_basedir setting does not allow it"
 msgstr ""
 
-#: includes/admin/class-site-health.php:248
+#: includes/admin/class-site-health.php:254
 msgid "it is missing or not writable"
 msgstr ""
 
-#: includes/admin/class-site-health.php:249
+#: includes/admin/class-site-health.php:255
 msgid "WordPress cannot write to it directly"
 msgstr ""
 
-#: includes/admin/class-site-health.php:250
+#: includes/admin/class-site-health.php:256
 msgid "it is inside the web root"
 msgstr ""
 
-#: includes/admin/class-site-health.php:255
+#: includes/admin/class-site-health.php:261
 msgid "Policy Management ignored the private folder set for it"
 msgstr ""
 
 #. translators: 1: the DPMA_PRIVATE_DIR constant, 2: why the folder cannot be used, for example "it is inside the web root"
-#: includes/admin/class-site-health.php:258
+#: includes/admin/class-site-health.php:264
 #, php-format
 msgid "The folder set with %1$s or the dpma_private_storage_parent filter cannot be used: %2$s. Choose a folder outside the web root that PHP can write to."
 msgstr ""
 
-#: includes/admin/class-site-health.php:300
+#: includes/admin/class-site-health.php:306
 msgid "On nginx, add this to your server block and reload nginx (adjust the path if your uploads folder is elsewhere). Where nginx sits in front of Apache and serves files itself, as on Plesk and some cPanel servers, the rule goes in nginx's settings too (on Plesk: Additional nginx directives)."
 msgstr ""
 
 #. translators: 1: the file name .htaccess, 2: the "# BEGIN WordPress" marker line in that file
-#: includes/admin/class-site-health.php:304
+#: includes/admin/class-site-health.php:310
 #, php-format
 msgid "On OpenLiteSpeed, which ignores the folder's own deny rule, add these lines to the %1$s file in your site's root folder, above the %2$s line, then restart the web server. Site Health checks the folder again each time it runs."
 msgstr ""
 
-#: includes/admin/class-site-health.php:309
+#: includes/admin/class-site-health.php:315
 msgid "On Apache with .htaccess files turned off (AllowOverride None), add this to the site's server configuration and reload Apache:"
 msgstr ""
 
 #. translators: 1: the file name web.config, 2: the URL path to deny
-#: includes/admin/class-site-health.php:313
+#: includes/admin/class-site-health.php:319
 #, php-format
 msgid "On IIS, the folder's own %1$s file closes it once the URL Rewrite module is installed. Otherwise, in IIS Manager open Request Filtering, and on the URL tab deny the sequence %2$s."
 msgstr ""
 
-#: includes/admin/class-site-health.php:382
+#: includes/admin/class-site-health.php:388
 msgid "Policy Management feedback throttle is ready"
 msgstr ""
 
-#: includes/admin/class-site-health.php:388
+#: includes/admin/class-site-health.php:394
 msgid "The storage that limits how often a visitor can send FAQ feedback and register a view is in place."
 msgstr ""
 
-#: includes/admin/class-site-health.php:399
+#: includes/admin/class-site-health.php:405
 msgid "Policy Management feedback is paused: a database table is missing"
 msgstr ""
 
-#: includes/admin/class-site-health.php:400
+#: includes/admin/class-site-health.php:406
 msgid "FAQ feedback is refused because the table that limits how often a visitor can send it could not be created. The plugin tries to create it again at most once an hour; if this notice stays, check that the database user may create tables. Document and FAQ views are counted as usual in the meantime."
 msgstr ""
 
-#: includes/admin/class-site-health.php:422
+#: includes/admin/class-site-health.php:423
+msgid "Search crawlers skip Policy Management PDF downloads"
+msgstr ""
+
+#: includes/admin/class-site-health.php:429
+msgid "Each \"Download PDF\" link creates a PDF of its document. robots.txt asks search crawlers not to follow these links, because the document page itself is what search engines index."
+msgstr ""
+
+#: includes/admin/class-site-health.php:452
+msgid "Search crawlers may follow Policy Management PDF download links"
+msgstr ""
+
+#: includes/admin/class-site-health.php:453
+msgid "This site has its own robots.txt file, which the web server sends instead of the one WordPress writes, so the plugin cannot add its rule to it. Crawlers that follow a document's \"Download PDF\" link make the site create a PDF for each visit. Add these lines under \"User-agent: *\" in that file (or in your SEO plugin's robots.txt editor, if it writes the file):"
+msgstr ""
+
+#: includes/admin/class-site-health.php:456
+msgid "The file could not be read, so it may already have these lines."
+msgstr ""
+
+#: includes/admin/class-site-health.php:492
 msgid "Policy Management audience records are consistent"
 msgstr ""
 
-#: includes/admin/class-site-health.php:434
+#: includes/admin/class-site-health.php:504
 msgid "Policy Management audience records have not been checked yet"
 msgstr ""
 
-#: includes/admin/class-site-health.php:435
+#: includes/admin/class-site-health.php:505
 msgid "A daily background check looks for documents and FAQs whose audience record is missing or inconsistent. It has not run yet; its result will appear here."
 msgstr ""
 
 #. translators: %s: post IDs, such as "#12, #15"
-#: includes/admin/class-site-health.php:456
+#: includes/admin/class-site-health.php:526
 #, php-format
 msgid "For example: %s."
 msgstr ""
 
 #. translators: %d: number of documents or FAQs
-#: includes/admin/class-site-health.php:470
+#: includes/admin/class-site-health.php:540
 #, php-format
 msgid "%d document or FAQ has no audience record, so it is hidden from everyone except administrators and auditors. Open it and save its audience to restore access."
 msgid_plural "%d documents or FAQs have no audience record, so they are hidden from everyone except administrators and auditors. Open each one and save its audience to restore access."
@@ -3414,7 +3439,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of documents or FAQs
-#: includes/admin/class-site-health.php:482
+#: includes/admin/class-site-health.php:552
 #, php-format
 msgid "%d document or FAQ has both the \"no Target Audience\" marker and a role audience. The role audience applies. Save its audience again to repair it."
 msgid_plural "%d documents or FAQs have both the \"no Target Audience\" marker and a role audience. The role audience applies. Save each audience again to repair them."
@@ -3422,7 +3447,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: role key, 2: number of documents
-#: includes/admin/class-site-health.php:500
+#: includes/admin/class-site-health.php:570
 #, php-format
 msgid "%1$s (%2$d document, acknowledgement list)"
 msgid_plural "%1$s (%2$d documents, acknowledgement list)"
@@ -3430,7 +3455,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: role key, 2: number of documents
-#: includes/admin/class-site-health.php:506
+#: includes/admin/class-site-health.php:576
 #, php-format
 msgid "%1$s (%2$d document)"
 msgid_plural "%1$s (%2$d documents)"
@@ -3438,7 +3463,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of further roles that are not named above
-#: includes/admin/class-site-health.php:518
+#: includes/admin/class-site-health.php:588
 #, php-format
 msgid "%d more role is not named here."
 msgid_plural "%d more roles are not named here."
@@ -3446,7 +3471,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of roles, 2: list of role keys
-#: includes/admin/class-site-health.php:527
+#: includes/admin/class-site-health.php:597
 #, php-format
 msgid "%1$d role named in an audience or acknowledgement list no longer exists: %2$s. Nothing was changed, because removing it could open a restricted document. Add the role back, or choose a new audience for those documents."
 msgid_plural "%1$d roles named in audience or acknowledgement lists no longer exist: %2$s. Nothing was changed, because removing them could open a restricted document. Add the roles back, or choose a new audience for those documents."
@@ -3454,7 +3479,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of documents or FAQs
-#: includes/admin/class-site-health.php:540
+#: includes/admin/class-site-health.php:610
 #, php-format
 msgid "%d document or FAQ lists only roles that no longer exist, so only administrators and auditors can open it."
 msgid_plural "%d documents or FAQs list only roles that no longer exist, so only administrators and auditors can open them."
@@ -3462,7 +3487,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of documents or FAQs
-#: includes/admin/class-site-health.php:554
+#: includes/admin/class-site-health.php:624
 #, php-format
 msgid "%d document or FAQ is restricted to roles by its stored audience copy but carries the \"no Target Audience\" marker, so more people can open it than that copy names (every signed-in user, unless it is Restricted or Confidential)."
 msgid_plural "%d documents or FAQs are restricted to roles by their stored audience copy but carry the \"no Target Audience\" marker, so more people can open them than that copy names (every signed-in user, unless they are Restricted or Confidential)."
@@ -3470,7 +3495,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of documents or FAQs
-#: includes/admin/class-site-health.php:565
+#: includes/admin/class-site-health.php:635
 #, php-format
 msgid "%d document or FAQ has an audience role its stored copy does not list."
 msgid_plural "%d documents or FAQs have an audience role their stored copy does not list."
@@ -3478,7 +3503,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of documents or FAQs
-#: includes/admin/class-site-health.php:576
+#: includes/admin/class-site-health.php:646
 #, php-format
 msgid "%d document or FAQ lists a different number of roles than its stored copy."
 msgid_plural "%d documents or FAQs list a different number of roles than their stored copy."
@@ -3486,34 +3511,34 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: post ID
-#: includes/admin/class-site-health.php:586
+#: includes/admin/class-site-health.php:656
 #, php-format
 msgid "The comparison with the stored copy has covered documents up to number %d so far and carries on tomorrow."
 msgstr ""
 
 #. translators: %d: number of posts
-#: includes/admin/class-site-health.php:598
+#: includes/admin/class-site-health.php:668
 #, php-format
 msgid "%d audience record points at something that is not a document or FAQ."
 msgid_plural "%d audience records point at something that is not a document or FAQ."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-site-health.php:614
+#: includes/admin/class-site-health.php:684
 msgid "Some Policy Management audience records are missing or inconsistent"
 msgstr ""
 
-#: includes/admin/class-site-health.php:618
+#: includes/admin/class-site-health.php:688
 msgid "Policy Management audience records have items to review"
 msgstr ""
 
 #. translators: %s: date and time of the last check
-#: includes/admin/class-site-health.php:625
+#: includes/admin/class-site-health.php:695
 #, php-format
 msgid "Last checked: %s."
 msgstr ""
 
-#: includes/admin/class-site-health.php:630
+#: includes/admin/class-site-health.php:700
 msgid "Every document and FAQ has an audience record that agrees with its stored copy."
 msgstr ""
 
@@ -4723,7 +4748,7 @@ msgid "Show in Docs Portal ([dpma_docs])"
 msgstr ""
 
 #: includes/admin/trait-settings-document-types.php:381
-#: includes/class-plugin.php:2118
+#: includes/class-plugin.php:2122
 msgid "Save"
 msgstr ""
 
@@ -6862,7 +6887,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/admin/views/file-import.php:252
-#: includes/class-pdf-manager.php:1503
+#: includes/class-pdf-manager.php:1516
 #: includes/trait-meta-fields-metaboxes.php:1928
 msgid "Type"
 msgstr ""
@@ -7047,7 +7072,7 @@ msgstr ""
 #: includes/class-ack-campaigns.php:560
 #: includes/class-cpt-manager.php:1849
 #: includes/class-document-template.php:2880
-#: includes/class-pdf-manager.php:1266
+#: includes/class-pdf-manager.php:1279
 #: includes/trait-meta-fields-columns.php:72
 #: includes/trait-meta-fields-columns.php:391
 #: includes/trait-meta-fields-metaboxes.php:774
@@ -7284,12 +7309,12 @@ msgid "Acknowledgement Required"
 msgstr ""
 
 #: includes/class-acknowledgements.php:3436
-#: includes/class-plugin.php:1981
+#: includes/class-plugin.php:1985
 msgid "Acknowledge"
 msgstr ""
 
 #: includes/class-acknowledgements.php:3486
-#: includes/class-plugin.php:1992
+#: includes/class-plugin.php:1996
 msgid "Quick comprehension check"
 msgstr ""
 
@@ -7298,7 +7323,7 @@ msgid "Answer every question before you acknowledge; your answers are checked wh
 msgstr ""
 
 #: includes/class-acknowledgements.php:3525
-#: includes/class-plugin.php:2055
+#: includes/class-plugin.php:2059
 msgid "Select all correct answers."
 msgstr ""
 
@@ -7341,13 +7366,13 @@ msgid "Read the full <a href=\"%s\">privacy policy</a>."
 msgstr ""
 
 #: includes/class-activator.php:719
-#: includes/class-pdf-manager.php:477
-#: includes/class-pdf-manager.php:549
+#: includes/class-pdf-manager.php:483
+#: includes/class-pdf-manager.php:555
 msgid "Policy"
 msgstr ""
 
 #: includes/class-activator.php:720
-#: includes/class-pdf-manager.php:553
+#: includes/class-pdf-manager.php:559
 msgid "Procedure"
 msgstr ""
 
@@ -9109,8 +9134,8 @@ msgid "Governance"
 msgstr ""
 
 #: includes/class-cpt-manager.php:1856
-#: includes/class-pdf-manager.php:579
-#: includes/class-pdf-manager.php:1221
+#: includes/class-pdf-manager.php:585
+#: includes/class-pdf-manager.php:1234
 #: includes/trait-meta-fields-metaboxes.php:272
 msgid "Document Owner"
 msgstr ""
@@ -9139,7 +9164,7 @@ msgid "Add them under User Management"
 msgstr ""
 
 #: includes/class-cpt-manager.php:1863
-#: includes/class-pdf-manager.php:1238
+#: includes/class-pdf-manager.php:1251
 #: includes/trait-meta-fields-metaboxes.php:230
 msgid "Confidentiality"
 msgstr ""
@@ -9155,24 +9180,24 @@ msgid "Target Audience (Roles)"
 msgstr ""
 
 #: includes/class-cpt-manager.php:1868
-#: includes/class-visibility.php:3043
+#: includes/class-visibility.php:3253
 msgid "Visible to: everyone, signed in or not"
 msgstr ""
 
 #: includes/class-cpt-manager.php:1869
-#: includes/class-visibility.php:3067
+#: includes/class-visibility.php:3277
 msgid "Visible to: every signed-in user"
 msgstr ""
 
 #: includes/class-cpt-manager.php:1870
-#: includes/class-visibility.php:3062
+#: includes/class-visibility.php:3272
 msgid "Visible to: administrators, auditors and editors of this document only — no Target Audience set"
 msgstr ""
 
 #. translators: %s: list of role names, already joined in the reader's language.
 #. translators: %s: comma-separated role names.
 #: includes/class-cpt-manager.php:1872
-#: includes/class-visibility.php:3056
+#: includes/class-visibility.php:3266
 #, php-format
 msgid "Visible to: %s, plus administrators, auditors and editors of this document"
 msgstr ""
@@ -9440,7 +9465,7 @@ msgstr ""
 #. translators: %s: formatted view count number
 #. translators: %s: formatted view count
 #: includes/class-document-template.php:2656
-#: includes/class-document-template.php:3921
+#: includes/class-document-template.php:3922
 #: includes/trait-shortcodes-hub.php:2122
 #, php-format
 msgid "%s view"
@@ -9515,95 +9540,95 @@ msgstr ""
 msgid "Download PDF of \"%s\""
 msgstr ""
 
-#: includes/class-document-template.php:3019
-#: includes/class-pdf-manager.php:249
+#: includes/class-document-template.php:3020
+#: includes/class-pdf-manager.php:255
 msgid "Download PDF"
 msgstr ""
 
-#: includes/class-document-template.php:3050
+#: includes/class-document-template.php:3051
 msgid "Restored"
 msgstr ""
 
-#: includes/class-document-template.php:3121
-#: includes/class-pdf-manager.php:1497
+#: includes/class-document-template.php:3122
+#: includes/class-pdf-manager.php:1510
 #: includes/trait-meta-fields-metaboxes.php:1914
 msgid "Version History"
 msgstr ""
 
 #. translators: %s: version number
-#: includes/class-document-template.php:3139
+#: includes/class-document-template.php:3140
 #, php-format
 msgid "Version %s (Pending)"
 msgstr ""
 
 #. translators: %s: document version number
-#: includes/class-document-template.php:3145
+#: includes/class-document-template.php:3146
 #, php-format
 msgid "Version %s"
 msgstr ""
 
 #. translators: %s: document author display name
-#: includes/class-document-template.php:3203
+#: includes/class-document-template.php:3204
 #, php-format
 msgid "Author: %s"
 msgstr ""
 
 #. translators: %s: name of the person who approved the version
-#: includes/class-document-template.php:3230
+#: includes/class-document-template.php:3231
 #, php-format
 msgid "Approved by: %s"
 msgstr ""
 
-#: includes/class-document-template.php:3262
+#: includes/class-document-template.php:3263
 msgid "Related Documents"
 msgstr ""
 
-#: includes/class-document-template.php:3327
+#: includes/class-document-template.php:3328
 msgid "Related FAQs"
 msgstr ""
 
-#: includes/class-document-template.php:3362
+#: includes/class-document-template.php:3363
 msgid "Search all documents"
 msgstr ""
 
-#: includes/class-document-template.php:3371
+#: includes/class-document-template.php:3372
 msgid "Search all documents..."
 msgstr ""
 
-#: includes/class-document-template.php:3384
+#: includes/class-document-template.php:3385
 #: includes/trait-shortcodes-docsite.php:3208
 #: includes/trait-shortcodes-documents.php:119
 msgid "Type to search. Results will appear below."
 msgstr ""
 
-#: includes/class-document-template.php:3493
+#: includes/class-document-template.php:3494
 msgid "Quarterly"
 msgstr ""
 
-#: includes/class-document-template.php:3495
+#: includes/class-document-template.php:3496
 msgid "Bi-Annual"
 msgstr ""
 
-#: includes/class-document-template.php:3497
+#: includes/class-document-template.php:3498
 msgid "Annual"
 msgstr ""
 
-#: includes/class-document-template.php:3499
+#: includes/class-document-template.php:3500
 msgid "Biennial"
 msgstr ""
 
-#: includes/class-document-template.php:3501
+#: includes/class-document-template.php:3502
 msgid "Triennial"
 msgstr ""
 
 #. translators: %d: number of days in the document review cycle
-#: includes/class-document-template.php:3504
+#: includes/class-document-template.php:3505
 #, php-format
 msgid "Every %d days"
 msgstr ""
 
 #. translators: %d: estimated reading time in minutes
-#: includes/class-document-template.php:3800
+#: includes/class-document-template.php:3801
 #, php-format
 msgid "%d min read"
 msgid_plural "%d min read"
@@ -9611,27 +9636,27 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: formatted date
-#: includes/class-document-template.php:3900
+#: includes/class-document-template.php:3901
 #, php-format
 msgid "Updated %s"
 msgstr ""
 
 #. translators: %s: version number
 #. translators: %s: document version number
-#: includes/class-document-template.php:3909
+#: includes/class-document-template.php:3910
 #: includes/trait-shortcodes-documents.php:1082
 #, php-format
 msgid "v%s"
 msgstr ""
 
 #. translators: %s: formatted date
-#: includes/class-document-template.php:3933
+#: includes/class-document-template.php:3934
 #, php-format
 msgid "Effective %s"
 msgstr ""
 
 #. translators: %s: formatted date
-#: includes/class-document-template.php:3942
+#: includes/class-document-template.php:3943
 #, php-format
 msgid "Reviewed %s"
 msgstr ""
@@ -9804,7 +9829,7 @@ msgstr ""
 
 #: includes/class-faq-feedback.php:426
 #: includes/class-faq-feedback.php:1037
-#: includes/class-plugin.php:2056
+#: includes/class-plugin.php:2060
 msgid "Thank you for your feedback!"
 msgstr ""
 
@@ -10423,355 +10448,355 @@ msgid "Click each document link above, review the content, and complete the ackn
 msgstr ""
 
 #. translators: %s: document title
-#: includes/class-pdf-manager.php:245
+#: includes/class-pdf-manager.php:251
 #, php-format
 msgid "Download PDF for \"%s\""
 msgstr ""
 
-#: includes/class-pdf-manager.php:268
+#: includes/class-pdf-manager.php:274
 msgid "Invalid sample request."
 msgstr ""
 
-#: includes/class-pdf-manager.php:276
+#: includes/class-pdf-manager.php:282
 msgid "You do not have permission to generate sample PDFs."
 msgstr ""
 
-#: includes/class-pdf-manager.php:351
-#: includes/class-pdf-manager.php:374
+#: includes/class-pdf-manager.php:357
+#: includes/class-pdf-manager.php:380
 msgid "Sample Policy Document"
 msgstr ""
 
-#: includes/class-pdf-manager.php:352
-#: includes/class-pdf-manager.php:375
+#: includes/class-pdf-manager.php:358
+#: includes/class-pdf-manager.php:381
 msgid "Generated to preview the selected PDF template."
 msgstr ""
 
-#: includes/class-pdf-manager.php:413
+#: includes/class-pdf-manager.php:419
 msgid "Chief Information Security Officer"
 msgstr ""
 
-#: includes/class-pdf-manager.php:420
+#: includes/class-pdf-manager.php:426
 msgid "Annual review; clarified access-control responsibilities."
 msgstr ""
 
-#: includes/class-pdf-manager.php:427
+#: includes/class-pdf-manager.php:433
 msgid "Full rewrite aligned to the current control framework."
 msgstr ""
 
-#: includes/class-pdf-manager.php:434
+#: includes/class-pdf-manager.php:440
 msgid "Initial issue."
 msgstr ""
 
-#: includes/class-pdf-manager.php:482
+#: includes/class-pdf-manager.php:488
 msgid "A.5.15 — Access control"
 msgstr ""
 
-#: includes/class-pdf-manager.php:483
+#: includes/class-pdf-manager.php:489
 msgid "A.5.12 — Classification of information"
 msgstr ""
 
-#: includes/class-pdf-manager.php:501
+#: includes/class-pdf-manager.php:507
 msgid "This sample document is generated from the Dantian Policy Management settings page so you can preview how the selected template renders a typical policy. Page chrome — header band, footer line, cover layout — is governed by the template; governance metadata such as version, effective date, owner, and regulatory identifiers comes from your saved settings and the sample document used as a base."
 msgstr ""
 
-#: includes/class-pdf-manager.php:505
+#: includes/class-pdf-manager.php:511
 msgid "This sample applies to every member of staff, contractor, and authorised third party who interacts with organisational systems and information assets. It demonstrates the multi-page flow you can expect from longer published documents: where the cover page sits, how the running header and footer behave on body pages, and how appendix material is presented after the main content."
 msgstr ""
 
-#: includes/class-pdf-manager.php:509
+#: includes/class-pdf-manager.php:515
 msgid "Policies should be discoverable, accessible to the people they apply to, and presented consistently across formats. The PDF export honours your branding and regulatory identifiers, includes per-version metadata, and produces an auditor-ready footer line on every page."
 msgstr ""
 
-#: includes/class-pdf-manager.php:513
+#: includes/class-pdf-manager.php:519
 msgid "Where the rendering pipeline cannot honour a setting (for example an unsupported logo image format), the export degrades gracefully without raising errors. Export-time validation is always preferred over runtime fallbacks."
 msgstr ""
 
-#: includes/class-pdf-manager.php:517
+#: includes/class-pdf-manager.php:523
 msgid "Maintains the document, schedules review cycles, and signs off on changes before publication."
 msgstr ""
 
-#: includes/class-pdf-manager.php:521
+#: includes/class-pdf-manager.php:527
 msgid "Provides the formal approval that triggers a new effective date and a new version snapshot in the change history."
 msgstr ""
 
-#: includes/class-pdf-manager.php:525
+#: includes/class-pdf-manager.php:531
 msgid "Read, acknowledge, and apply the policy in the course of their work. Acknowledgement is recorded against the version they read."
 msgstr ""
 
-#: includes/class-pdf-manager.php:529
+#: includes/class-pdf-manager.php:535
 msgid "This policy is reviewed at least annually, on a major change to the underlying regulatory framework, or in response to an incident that exposes a control gap. Records of acknowledgement, version approvals, and content hashes are retained for the period required by the applicable framework."
 msgstr ""
 
-#: includes/class-pdf-manager.php:536
+#: includes/class-pdf-manager.php:542
 msgid "Purpose"
 msgstr ""
 
-#: includes/class-pdf-manager.php:539
+#: includes/class-pdf-manager.php:545
 msgid "Scope"
 msgstr ""
 
-#: includes/class-pdf-manager.php:542
+#: includes/class-pdf-manager.php:548
 msgid "Definitions"
 msgstr ""
 
-#: includes/class-pdf-manager.php:545
+#: includes/class-pdf-manager.php:551
 msgid "Term"
 msgstr ""
 
-#: includes/class-pdf-manager.php:546
+#: includes/class-pdf-manager.php:552
 msgid "Meaning"
 msgstr ""
 
-#: includes/class-pdf-manager.php:550
+#: includes/class-pdf-manager.php:556
 msgid "A formal statement of intent issued by senior leadership."
 msgstr ""
 
-#: includes/class-pdf-manager.php:554
+#: includes/class-pdf-manager.php:560
 msgid "A documented sequence of steps that operationalises a policy."
 msgstr ""
 
-#: includes/class-pdf-manager.php:557
+#: includes/class-pdf-manager.php:563
 msgid "Standard"
 msgstr ""
 
-#: includes/class-pdf-manager.php:558
+#: includes/class-pdf-manager.php:564
 msgid "A mandatory configuration, level of performance, or expected outcome."
 msgstr ""
 
-#: includes/class-pdf-manager.php:562
+#: includes/class-pdf-manager.php:568
 msgid "Policy Statement"
 msgstr ""
 
-#: includes/class-pdf-manager.php:564
+#: includes/class-pdf-manager.php:570
 msgid "Principle"
 msgstr ""
 
-#: includes/class-pdf-manager.php:567
+#: includes/class-pdf-manager.php:573
 msgid "Requirements"
 msgstr ""
 
-#: includes/class-pdf-manager.php:569
+#: includes/class-pdf-manager.php:575
 msgid "Documents are published only after passing the version-approval workflow."
 msgstr ""
 
-#: includes/class-pdf-manager.php:570
+#: includes/class-pdf-manager.php:576
 msgid "Acknowledgement is required for documents marked as governed content."
 msgstr ""
 
-#: includes/class-pdf-manager.php:571
+#: includes/class-pdf-manager.php:577
 msgid "A signed PDF and a content hash are produced at version snapshot time."
 msgstr ""
 
-#: includes/class-pdf-manager.php:574
+#: includes/class-pdf-manager.php:580
 msgid "Exceptions"
 msgstr ""
 
-#: includes/class-pdf-manager.php:577
+#: includes/class-pdf-manager.php:583
 msgid "Roles and Responsibilities"
 msgstr ""
 
-#: includes/class-pdf-manager.php:582
+#: includes/class-pdf-manager.php:588
 #: includes/class-privacy.php:2005
 #: includes/class-privacy.php:2844
 msgid "Approver"
 msgstr ""
 
-#: includes/class-pdf-manager.php:585
+#: includes/class-pdf-manager.php:591
 msgid "End Users"
 msgstr ""
 
-#: includes/class-pdf-manager.php:588
+#: includes/class-pdf-manager.php:594
 msgid "Compliance and Review"
 msgstr ""
 
-#: includes/class-pdf-manager.php:591
+#: includes/class-pdf-manager.php:597
 msgid "Appendix A — Reference Documents"
 msgstr ""
 
-#: includes/class-pdf-manager.php:595
+#: includes/class-pdf-manager.php:601
 msgid "Reference"
 msgstr ""
 
-#: includes/class-pdf-manager.php:598
+#: includes/class-pdf-manager.php:604
 msgid "Information Security Policy"
 msgstr ""
 
-#: includes/class-pdf-manager.php:602
+#: includes/class-pdf-manager.php:608
 msgid "Code of Conduct"
 msgstr ""
 
-#: includes/class-pdf-manager.php:606
+#: includes/class-pdf-manager.php:612
 msgid "Data Privacy Procedure"
 msgstr ""
 
-#: includes/class-pdf-manager.php:725
+#: includes/class-pdf-manager.php:731
 msgid "Invalid download request."
 msgstr ""
 
-#: includes/class-pdf-manager.php:769
+#: includes/class-pdf-manager.php:775
 msgid "Too many download requests. Please wait a few minutes and try again."
 msgstr ""
 
-#: includes/class-pdf-manager.php:791
+#: includes/class-pdf-manager.php:797
 msgid "You do not have permission to download this document."
 msgstr ""
 
-#: includes/class-pdf-manager.php:852
-#: includes/class-pdf-manager.php:902
+#: includes/class-pdf-manager.php:865
+#: includes/class-pdf-manager.php:915
 msgid "PDF generation is not available. Please contact the site administrator."
 msgstr ""
 
-#: includes/class-pdf-manager.php:1215
+#: includes/class-pdf-manager.php:1228
 msgid "Effective Date"
 msgstr ""
 
-#: includes/class-pdf-manager.php:1218
+#: includes/class-pdf-manager.php:1231
 msgid "Review Date"
 msgstr ""
 
 #. translators: 1: name of the approver, 2: how it was approved, such as "Self-approved".
 #. translators: 1: version number, 2: change type label (Major, Minor or Patch)
-#: includes/class-pdf-manager.php:1227
+#: includes/class-pdf-manager.php:1240
 #: templates/emails/version-approval-request.php:78
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr ""
 
-#: includes/class-pdf-manager.php:1232
+#: includes/class-pdf-manager.php:1245
 #: includes/trait-meta-fields-metaboxes.php:1546
 #: includes/trait-meta-fields-metaboxes.php:1548
 #: includes/trait-meta-fields-metaboxes.php:1932
 msgid "Approved By"
 msgstr ""
 
-#: includes/class-pdf-manager.php:1235
+#: includes/class-pdf-manager.php:1248
 msgid "Approval Date"
 msgstr ""
 
-#: includes/class-pdf-manager.php:1267
+#: includes/class-pdf-manager.php:1280
 msgid "Draft"
 msgstr ""
 
-#: includes/class-pdf-manager.php:1268
+#: includes/class-pdf-manager.php:1281
 msgid "Pending Review"
 msgstr ""
 
-#: includes/class-pdf-manager.php:1269
+#: includes/class-pdf-manager.php:1282
 msgid "Private"
 msgstr ""
 
-#: includes/class-pdf-manager.php:1367
+#: includes/class-pdf-manager.php:1380
 #: templates/emails/acknowledgement-confirmation.php:45
 msgid "Version:"
 msgstr ""
 
-#: includes/class-pdf-manager.php:1375
+#: includes/class-pdf-manager.php:1388
 msgid "Effective Date:"
 msgstr ""
 
-#: includes/class-pdf-manager.php:1383
+#: includes/class-pdf-manager.php:1396
 msgid "Next Review:"
 msgstr ""
 
 #. translators: 1: a person's display name, 2: the document owner role label
-#: includes/class-pdf-manager.php:1401
+#: includes/class-pdf-manager.php:1414
 #, php-format
 msgctxt "document owner: name and role"
 msgid "%1$s (%2$s)"
 msgstr ""
 
-#: includes/class-pdf-manager.php:1408
+#: includes/class-pdf-manager.php:1421
 msgid "Document Owner:"
 msgstr ""
 
-#: includes/class-pdf-manager.php:1535
+#: includes/class-pdf-manager.php:1548
 msgid "Appendix A — Related Documents"
 msgstr ""
 
 #. translators: 1: linked related document title, 2: its version number
-#: includes/class-pdf-manager.php:1553
+#: includes/class-pdf-manager.php:1566
 #, php-format
 msgctxt "related document: title and version"
 msgid "%1$s (%2$s)"
 msgstr ""
 
-#: includes/class-pdf-manager.php:1571
+#: includes/class-pdf-manager.php:1584
 msgid "Appendix B — Regulatory Frameworks"
 msgstr ""
 
 #. translators: 1: user display name, 2: download date and time.
-#: includes/class-pdf-manager.php:1671
+#: includes/class-pdf-manager.php:1684
 #, php-format
 msgid "Downloaded by %1$s on %2$s."
 msgstr ""
 
-#: includes/class-pdf-manager.php:2778
+#: includes/class-pdf-manager.php:2802
 msgid "INTERNAL USE"
 msgstr ""
 
-#: includes/class-pdf-manager.php:2779
+#: includes/class-pdf-manager.php:2803
 msgid "CONFIDENTIAL"
 msgstr ""
 
-#: includes/class-pdf-manager.php:2780
+#: includes/class-pdf-manager.php:2804
 msgid "RESTRICTED"
 msgstr ""
 
-#: includes/class-plugin.php:619
+#: includes/class-plugin.php:623
 msgctxt "User role"
 msgid "Policy Auditor"
 msgstr ""
 
-#: includes/class-plugin.php:1949
+#: includes/class-plugin.php:1953
 #: includes/trait-shortcodes-faqs.php:420
 msgid "No results found."
 msgstr ""
 
-#: includes/class-plugin.php:1951
-#: includes/class-plugin.php:1952
+#: includes/class-plugin.php:1955
+#: includes/class-plugin.php:1956
 #: includes/trait-shortcodes-approvals.php:359
 msgid "Your session has expired. Reload the page and sign in again."
 msgstr ""
 
-#: includes/class-plugin.php:1953
+#: includes/class-plugin.php:1957
 #: includes/class-search-results.php:498
 msgid "Please log in to search."
 msgstr ""
 
-#: includes/class-plugin.php:1954
+#: includes/class-plugin.php:1958
 #: includes/class-search-results.php:498
-#: includes/class-visibility.php:3233
+#: includes/class-visibility.php:3443
 #: includes/trait-shortcodes-saved-items.php:90
 msgid "Log in"
 msgstr ""
 
-#: includes/class-plugin.php:1956
+#: includes/class-plugin.php:1960
 msgid "Clear"
 msgstr ""
 
-#: includes/class-plugin.php:1957
+#: includes/class-plugin.php:1961
 msgid "I acknowledge that I have read and understood this document."
 msgstr ""
 
-#: includes/class-plugin.php:1958
+#: includes/class-plugin.php:1962
 #: includes/class-saved-items.php:1063
 msgid "Enter a search term before saving."
 msgstr ""
 
-#: includes/class-plugin.php:1959
+#: includes/class-plugin.php:1963
 msgid "Saving search…"
 msgstr ""
 
-#: includes/class-plugin.php:1960
+#: includes/class-plugin.php:1964
 #: includes/class-saved-items.php:1059
 msgid "Search saved."
 msgstr ""
 
-#: includes/class-plugin.php:1961
+#: includes/class-plugin.php:1965
 msgid "Unable to save search."
 msgstr ""
 
-#: includes/class-plugin.php:1962
+#: includes/class-plugin.php:1966
 #: includes/class-search-results.php:232
 #: includes/class-search-results.php:244
 #: includes/class-search-results.php:261
@@ -10780,103 +10805,103 @@ msgstr ""
 msgid "Search results"
 msgstr ""
 
-#: includes/class-plugin.php:1963
+#: includes/class-plugin.php:1967
 #: includes/class-search-results.php:263
 msgid "No results found. Try different keywords."
 msgstr ""
 
 #. translators: {count} is replaced client-side with the number of results; keep the token as written.
-#: includes/class-plugin.php:1970
+#: includes/class-plugin.php:1974
 msgid "{count} result found"
 msgid_plural "{count} results found"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-plugin.php:1973
+#: includes/class-plugin.php:1977
 msgid "Loading search results"
 msgstr ""
 
-#: includes/class-plugin.php:1974
+#: includes/class-plugin.php:1978
 msgid "Search failed"
 msgstr ""
 
-#: includes/class-plugin.php:1975
+#: includes/class-plugin.php:1979
 #: includes/class-search-results.php:267
 msgid "Showing approximate matches for your search."
 msgstr ""
 
-#: includes/class-plugin.php:1977
+#: includes/class-plugin.php:1981
 msgid "Showing matches from the newest documents only."
 msgstr ""
 
-#: includes/class-plugin.php:1978
+#: includes/class-plugin.php:1982
 #: includes/class-search-results.php:475
 msgid "Did you mean:"
 msgstr ""
 
-#: includes/class-plugin.php:1979
+#: includes/class-plugin.php:1983
 #: includes/class-search-results.php:474
 msgid "Search suggestions"
 msgstr ""
 
-#: includes/class-plugin.php:1980
+#: includes/class-plugin.php:1984
 msgid "Processing..."
 msgstr ""
 
-#: includes/class-plugin.php:1982
+#: includes/class-plugin.php:1986
 msgid "Thank you!"
 msgstr ""
 
-#: includes/class-plugin.php:1983
+#: includes/class-plugin.php:1987
 msgid "You have acknowledged this document."
 msgstr ""
 
 #. translators: {date} is replaced client-side with the date the acknowledgement expires; keep the token as written.
-#: includes/class-plugin.php:1985
+#: includes/class-plugin.php:1989
 msgid "Expires: {date}"
 msgstr ""
 
-#: includes/class-plugin.php:1986
+#: includes/class-plugin.php:1990
 msgid "Document acknowledged successfully"
 msgstr ""
 
 #. translators: {title} is replaced client-side with the title of the page the reader came from; keep the token as written.
-#: includes/class-plugin.php:1988
+#: includes/class-plugin.php:1992
 msgid "Document acknowledged successfully. Return to: {title}"
 msgstr ""
 
 #. translators: {attempt} is replaced client-side with the current retry number and {max} with the retry limit; keep both tokens as written.
-#: includes/class-plugin.php:1990
+#: includes/class-plugin.php:1994
 msgid "Retrying… ({attempt}/{max})"
 msgstr ""
 
-#: includes/class-plugin.php:1991
+#: includes/class-plugin.php:1995
 msgid "Unable to connect. Please check your connection and try again."
 msgstr ""
 
 #. translators: {count} is replaced client-side with the number of comprehension questions added to the form; keep the token as written.
-#: includes/class-plugin.php:1997
+#: includes/class-plugin.php:2001
 msgid "Comprehension check added — {count} question must be answered before you can acknowledge."
 msgid_plural "Comprehension check added — {count} questions must be answered before you can acknowledge."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-plugin.php:2005
+#: includes/class-plugin.php:2009
 #: includes/class-search-results.php:277
 msgid "Load more results"
 msgstr ""
 
-#: includes/class-plugin.php:2006
+#: includes/class-plugin.php:2010
 #: includes/trait-shortcodes-faqs.php:442
 msgid "Load more FAQs"
 msgstr ""
 
-#: includes/class-plugin.php:2007
+#: includes/class-plugin.php:2011
 msgid "Retry loading FAQs"
 msgstr ""
 
 #. translators: {count} is replaced client-side with the number of additional results; keep the token as written.
-#: includes/class-plugin.php:2012
+#: includes/class-plugin.php:2016
 msgid "{count} more result loaded"
 msgid_plural "{count} more results loaded"
 msgstr[0] ""
@@ -10884,193 +10909,193 @@ msgstr[1] ""
 
 #. translators: {shown} is replaced client-side with the number of results shown, {total} with the total; keep both tokens as written.
 #. translators: {shown} is replaced with the number of results shown, {total} with the total; keep both tokens as written.
-#: includes/class-plugin.php:2021
+#: includes/class-plugin.php:2025
 #: includes/class-search-results.php:319
 msgid "Showing {shown} of {total} result"
 msgid_plural "Showing {shown} of {total} results"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-plugin.php:2025
+#: includes/class-plugin.php:2029
 #: includes/class-saved-items.php:1061
 msgid "Saved search removed."
 msgstr ""
 
-#: includes/class-plugin.php:2026
+#: includes/class-plugin.php:2030
 msgid "Unable to remove saved search."
 msgstr ""
 
 #. translators: {title} is replaced client-side with the title of the next document to acknowledge; keep the token as written.
-#: includes/class-plugin.php:2030
+#: includes/class-plugin.php:2034
 msgid "Next required document: {title}"
 msgstr ""
 
 #. translators: {title} is replaced client-side with a link to the page the reader came from; keep the token as written.
-#: includes/class-plugin.php:2034
+#: includes/class-plugin.php:2038
 msgid "Return to: {title}"
 msgstr ""
 
-#: includes/class-plugin.php:2035
+#: includes/class-plugin.php:2039
 msgid "Show highlights"
 msgstr ""
 
-#: includes/class-plugin.php:2036
+#: includes/class-plugin.php:2040
 msgid "Hide highlights"
 msgstr ""
 
-#: includes/class-plugin.php:2037
+#: includes/class-plugin.php:2041
 msgid "Highlights visible"
 msgstr ""
 
-#: includes/class-plugin.php:2038
+#: includes/class-plugin.php:2042
 msgid "Highlights hidden"
 msgstr ""
 
 #. translators: {count} is replaced client-side with the number of matches highlighted, {query} with the search query; keep the tokens as written.
-#: includes/class-plugin.php:2043
+#: includes/class-plugin.php:2047
 msgid "{count} match highlighted for “{query}”"
 msgid_plural "{count} matches highlighted for “{query}”"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: the search query.
-#: includes/class-plugin.php:2051
+#: includes/class-plugin.php:2055
 #, php-format
 msgid "No matches for “%s”"
 msgstr ""
 
-#: includes/class-plugin.php:2052
+#: includes/class-plugin.php:2056
 msgid "Answer every question to enable the acknowledge button; your answers are checked when you submit."
 msgstr ""
 
-#: includes/class-plugin.php:2053
+#: includes/class-plugin.php:2057
 msgid "Could not load comprehension questions. Please reload the page."
 msgstr ""
 
-#: includes/class-plugin.php:2054
+#: includes/class-plugin.php:2058
 msgid "Too many failed attempts. Please try again later."
 msgstr ""
 
-#: includes/class-plugin.php:2057
+#: includes/class-plugin.php:2061
 msgid "Error submitting feedback. Please try again."
 msgstr ""
 
 #. translators: {count} is replaced client-side with the number of FAQs found; keep the token as written.
-#: includes/class-plugin.php:2062
+#: includes/class-plugin.php:2066
 msgid "{count} FAQ found"
 msgid_plural "{count} FAQs found"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: {shown} is replaced client-side with the number of FAQs loaded so far, {total} with the total number; keep both tokens as written.
-#: includes/class-plugin.php:2069
+#: includes/class-plugin.php:2073
 msgid "{shown} of {total} FAQ loaded"
 msgid_plural "{shown} of {total} FAQs loaded"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-plugin.php:2072
+#: includes/class-plugin.php:2076
 msgid "Dismiss notification"
 msgstr ""
 
 #. translators: Read out by screen readers as the name of a table of contents entry whose section the reader has read on this page (for example "Scope, read"). {title} is replaced client-side with the entry's title; keep the token as written.
-#: includes/class-plugin.php:2074
+#: includes/class-plugin.php:2078
 msgid "{title}, read"
 msgstr ""
 
-#: includes/class-plugin.php:2107
+#: includes/class-plugin.php:2111
 msgid "Missing post metadata."
 msgstr ""
 
-#: includes/class-plugin.php:2108
+#: includes/class-plugin.php:2112
 msgid "Update failed."
 msgstr ""
 
-#: includes/class-plugin.php:2109
+#: includes/class-plugin.php:2113
 msgid "Delete failed."
 msgstr ""
 
-#: includes/class-plugin.php:2110
+#: includes/class-plugin.php:2114
 msgid "AJAX request failed."
 msgstr ""
 
-#: includes/class-plugin.php:2111
+#: includes/class-plugin.php:2115
 msgid "Saving..."
 msgstr ""
 
-#: includes/class-plugin.php:2120
+#: includes/class-plugin.php:2124
 msgid "Updated."
 msgstr ""
 
-#: includes/class-plugin.php:2121
+#: includes/class-plugin.php:2125
 msgid "Deleted."
 msgstr ""
 
 #. translators: %s: version number being deleted.
-#: includes/class-plugin.php:2123
+#: includes/class-plugin.php:2127
 #, php-format
 msgid "Delete v%s?"
 msgstr ""
 
-#: includes/class-plugin.php:2124
+#: includes/class-plugin.php:2128
 msgid "Delete this entry?"
 msgstr ""
 
-#: includes/class-plugin.php:2133
+#: includes/class-plugin.php:2137
 msgid "Editing changelog entry."
 msgstr ""
 
-#: includes/class-plugin.php:2134
+#: includes/class-plugin.php:2138
 #: includes/trait-meta-fields-sanitize.php:964
 msgid "Changelog entry updated."
 msgstr ""
 
-#: includes/class-plugin.php:2135
+#: includes/class-plugin.php:2139
 msgid "Edit cancelled."
 msgstr ""
 
-#: includes/class-plugin.php:2136
+#: includes/class-plugin.php:2140
 msgid "Deletion cancelled."
 msgstr ""
 
-#: includes/class-plugin.php:2155
+#: includes/class-plugin.php:2159
 #: templates/emails/suggestion-rejected.php:53
 #: templates/emails/version-rejected.php:54
 msgid "Reason:"
 msgstr ""
 
-#: includes/class-plugin.php:2156
+#: includes/class-plugin.php:2160
 msgid "Please enter a reason."
 msgstr ""
 
-#: includes/class-plugin.php:2166
+#: includes/class-plugin.php:2170
 msgid "Suggestion to integrate"
 msgstr ""
 
-#: includes/class-plugin.php:2167
+#: includes/class-plugin.php:2171
 msgid "Collapse suggestion panel"
 msgstr ""
 
-#: includes/class-plugin.php:2168
+#: includes/class-plugin.php:2172
 msgid "Show suggestion panel"
 msgstr ""
 
-#: includes/class-plugin.php:2178
+#: includes/class-plugin.php:2182
 msgid "Chart unavailable"
 msgstr ""
 
-#: includes/class-plugin.php:2179
+#: includes/class-plugin.php:2183
 msgid "Chart data could not be read. The same data is in the table below."
 msgstr ""
 
 #. translators: Legend of the analytics search-count chart series, a plural noun that sits beside the "Views" and "Downloads" series labels.
-#: includes/class-plugin.php:2181
+#: includes/class-plugin.php:2185
 msgctxt "analytics chart series label"
 msgid "Searches"
 msgstr ""
 
 #. translators: %s is the page-view count, formatted for the viewing user's locale; keep %s as written. "view" is the noun, not the verb "to view".
-#: includes/class-plugin.php:2188
+#: includes/class-plugin.php:2192
 #, php-format
 msgctxt "analytics count unit: page views (noun)"
 msgid "%s view"
@@ -11079,7 +11104,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s is the file-download count, formatted for the viewing user's locale; keep %s as written. "download" is the noun, not the verb "to download".
-#: includes/class-plugin.php:2195
+#: includes/class-plugin.php:2199
 #, php-format
 msgctxt "analytics count unit: file downloads (noun)"
 msgid "%s download"
@@ -11939,7 +11964,7 @@ msgstr ""
 #. translators: %d: ID of a bookmarked document that has since been deleted.
 #. translators: %d: document ID.
 #: includes/class-privacy.php:2260
-#: includes/class-visibility.php:1926
+#: includes/class-visibility.php:2136
 #, php-format
 msgid "Deleted document (ID %d)"
 msgstr ""
@@ -12283,6 +12308,11 @@ msgstr ""
 msgid "Save the search “%s”"
 msgstr ""
 
+#: includes/class-seo-denied-page.php:376
+#: includes/class-seo-denied-page.php:424
+msgid "Invalid post ID."
+msgstr ""
+
 #: includes/class-user-list.php:123
 msgctxt "post type general name"
 msgid "User Lists"
@@ -12519,78 +12549,78 @@ msgstr ""
 msgid "Restore submitted for owner approval."
 msgstr ""
 
-#: includes/class-visibility.php:1604
+#: includes/class-visibility.php:1831
 msgid "Restricted FAQ"
 msgstr ""
 
-#: includes/class-visibility.php:1605
+#: includes/class-visibility.php:1832
 msgid "Restricted document"
 msgstr ""
 
-#: includes/class-visibility.php:1676
+#: includes/class-visibility.php:1886
 msgid "Not Yet Effective"
 msgstr ""
 
 #. translators: %s: date the document becomes effective.
-#: includes/class-visibility.php:1679
+#: includes/class-visibility.php:1889
 #, php-format
 msgid "This document is not yet in effect. It becomes effective on %s and will be available to read then."
 msgstr ""
 
 #. translators: %d: FAQ ID.
-#: includes/class-visibility.php:1907
+#: includes/class-visibility.php:2117
 #, php-format
 msgid "Restricted FAQ #%d"
 msgstr ""
 
 #. translators: %d: document ID.
-#: includes/class-visibility.php:1910
+#: includes/class-visibility.php:2120
 #, php-format
 msgid "Restricted document #%d"
 msgstr ""
 
 #. translators: %d: number of documents.
-#: includes/class-visibility.php:3157
+#: includes/class-visibility.php:3367
 #, php-format
 msgid "%d Restricted or Confidential document has no Target Audience, so only administrators, auditors and the people who can edit it can open it. Choose its Target Audience roles to let staff read it."
 msgid_plural "%d Restricted or Confidential documents have no Target Audience, so only administrators, auditors and the people who can edit them can open them. Choose their Target Audience roles to let staff read them."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-visibility.php:3167
+#: includes/class-visibility.php:3377
 msgid "Show them"
 msgstr ""
 
-#: includes/class-visibility.php:3303
+#: includes/class-visibility.php:3513
 msgid "Login Required"
 msgstr ""
 
-#: includes/class-visibility.php:3305
+#: includes/class-visibility.php:3515
 msgid "Access Restricted"
 msgstr ""
 
-#: includes/class-visibility.php:3308
+#: includes/class-visibility.php:3518
 msgid "Please log in to view this FAQ."
 msgstr ""
 
-#: includes/class-visibility.php:3309
+#: includes/class-visibility.php:3519
 msgid "Please log in to view this document."
 msgstr ""
 
-#: includes/class-visibility.php:3312
+#: includes/class-visibility.php:3522
 msgid "You do not have permission to view this FAQ. Please contact your administrator if you believe you should have access."
 msgstr ""
 
-#: includes/class-visibility.php:3313
+#: includes/class-visibility.php:3523
 msgid "You do not have permission to view this document. Please contact your administrator if you believe you should have access."
 msgstr ""
 
-#: includes/class-visibility.php:4683
-#: includes/class-visibility.php:4929
+#: includes/class-visibility.php:4893
+#: includes/class-visibility.php:5139
 msgid "You are not permitted to view this item."
 msgstr ""
 
-#: includes/class-visibility.php:4731
+#: includes/class-visibility.php:4941
 msgid "Term does not exist."
 msgstr ""
 

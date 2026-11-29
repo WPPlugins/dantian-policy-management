@@ -384,6 +384,10 @@ class Plugin {
 		Meta_Fields::instance();
 		Visibility::instance();
 		Seo_Sitemaps::register();
+		Seo_Denied_Page::register();
+		Robots_Txt::register();
+		// F-3 — links in content to documents and FAQs the reader may not open.
+		Content_Link_Guard::register();
 		// WS6-A — central archived/superseded exclusion for non-admin queries.
 		// Registers its pre_get_posts filter (priority 11, after Visibility's
 		// effective-date filter) in its constructor, so it must boot every request.

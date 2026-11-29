@@ -229,6 +229,12 @@ class PDF_Manager {
 			return $actions;
 		}
 
+		// A form has no PDF: the endpoint answers "not found" for it
+		// (download_denial_status()), so the action would be a dead link.
+		if ( Document_Template::is_form_type( (int) $post->ID ) ) {
+			return $actions;
+		}
+
 		// Mirror the cap gate WordPress applies to the standard Edit action.
 		if ( ! current_user_can( 'edit_post', $post->ID ) ) {
 			return $actions;
@@ -814,7 +820,10 @@ class PDF_Manager {
 	 * published document (any other published post or page is "not found"),
 	 * the viewer must be able to read it, and a password-protected document
 	 * must have been unlocked — the PDF is the whole body, which core's
-	 * password withholds.
+	 * password withholds. A form-type document has no PDF (its page offers no
+	 * Download PDF button, {@see Document_Template::is_form_type()}), so a
+	 * viewer who may read it gets "not found"; one who may not still gets 403,
+	 * so the answer never tells an outsider the document is a form.
 	 *
 	 * @param \WP_Post $post Requested post.
 	 * @return int 0 when the download may proceed, else the HTTP status to deny with.
@@ -827,6 +836,10 @@ class PDF_Manager {
 
 		if ( ! Visibility::instance()->user_can_view( (int) $post->ID ) || post_password_required( $post ) ) {
 			return 403;
+		}
+
+		if ( Document_Template::is_form_type( (int) $post->ID ) ) {
+			return 404;
 		}
 
 		return 0;
@@ -1901,6 +1914,13 @@ class PDF_Manager {
 
 		$content = (string) $post->post_content;
 
+		// A link to a document or FAQ a signed-out visitor may not open renders
+		// per reader ({@see Content_Link_Guard}): a member's copy keeps the real
+		// address, which must not reach the next (anonymous) reader.
+		if ( Content_Link_Guard::has_guarded_links( $content ) ) {
+			return false;
+		}
+
 		if ( ! empty( $shortcode_tags ) && false !== strpos( $content, '[' )
 			&& 1 === preg_match( '/' . get_shortcode_regex() . '/', $content ) ) {
 			return false;
@@ -2035,6 +2055,10 @@ class PDF_Manager {
 				// same set share one file. (No inner hash: the whole key is
 				// HMAC'd below.)
 				'rel:' . implode( ',', $this->visible_related_ids( $post ) ),
+				// F-3 — the body's links to documents this viewer may not open are
+				// rewritten for them, so that set is part of the bytes: a link
+				// whose target becomes restricted later renders afresh.
+				'links:' . implode( ',', Content_Link_Guard::guarded_targets( (string) $post->post_content ) ),
 				// SP-22 — staff names and change descriptions are rendered only
 				// for viewers who may see staff details, so whether this render
 				// carries them is part of the bytes. Keyed on the predicate's

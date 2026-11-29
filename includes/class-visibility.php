@@ -1157,6 +1157,12 @@ class Visibility {
 			// the document's title.
 			add_filter( 'get_the_excerpt', '__return_empty_string', 99 );
 			add_filter( 'wp_robots', 'wp_robots_no_robots' );
+			// F-1 (2026-11-16 PDF/feeds investigation) — an SEO plugin may take the
+			// robots meta tag over and print "index" for this page (All in One SEO
+			// does). The header says noindex whatever prints the tag.
+			if ( ! headers_sent() ) {
+				header( 'X-Robots-Tag: noindex, nofollow' );
+			}
 
 			// FREE-B1 — the title is classified metadata too: a confidential
 			// document's title, or an FAQ's question, is often the sensitive part.
@@ -1169,6 +1175,9 @@ class Visibility {
 			add_filter( 'single_post_title', array( $this, 'filter_denied_title' ), 99, 2 );
 			add_filter( 'the_title', array( $this, 'filter_denied_title' ), 99, 2 );
 			add_filter( 'get_canonical_url', array( $this, 'filter_denied_canonical_url' ), 99, 2 );
+			// F-4 — no shortlink (`?p=<id>`) in the head or the Link header: it
+			// confirms the id belongs to a gated item.
+			add_filter( 'pre_get_shortlink', array( $this, 'filter_denied_shortlink' ), 99, 3 );
 			// B1R-2 — no REST alternate (wp_head <link> or Link header) for the
 			// denied item: its route answers 401/403, but advertising it here
 			// confirms the id is one of ours.
@@ -1305,10 +1314,24 @@ class Visibility {
 	}
 
 	/**
+	 * Whether the viewer may know an item: a gated document or FAQ, or an
+	 * attachment of one (judged by its parent, as check_access() does, B1R-4).
+	 * Any other post: true.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return bool
+	 */
+	public function viewer_may_know_item( int $post_id ): bool {
+		$gating = $this->gating_item( $post_id );
+		return 0 === $gating || $this->viewer_may_know( $gating );
+	}
+
+	/**
 	 * FREE-B1 — whether the current viewer may learn that a post exists under
 	 * its title: true for anything that is not one of our documents or FAQs,
 	 * otherwise the predicate check_access() applies — the viewer may read it
 	 * ({@see user_can_read_document()}), or holds a valid preview token for it.
+	 * An attachment is judged by its parent through {@see viewer_may_know_item()}.
 	 *
 	 * @param int $post_id Post ID.
 	 * @return bool
@@ -1376,6 +1399,137 @@ class Visibility {
 			),
 			home_url( '/' )
 		);
+	}
+
+	/**
+	 * F-3 — the document or FAQ a link in content addresses, or 0, whatever its
+	 * status ({@see Content_Link_Guard}).
+	 *
+	 * The href is made comparable first: the fragment is dropped, a
+	 * protocol-relative or root-relative address takes the site's scheme and
+	 * host (a root-relative path already carries any subdirectory), a
+	 * query-only one is read against the home page, and the `www.` form of the
+	 * site's host counts as the site. Other hosts, and relative paths, are not
+	 * the site's. Then {@see gated_item_for_url()} resolves it (memoised). A
+	 * scheduled, draft, pending or private item is not found by url_to_postid()
+	 * for a viewer who may not read it, so its pretty permalink is also matched
+	 * on the post type's rewrite slug.
+	 *
+	 * @param string $href Link address as written.
+	 * @return int
+	 */
+	public function gated_item_for_link( string $href ): int {
+		$href = trim( $href );
+		$hash = strpos( $href, '#' );
+		if ( false !== $hash ) {
+			$href = substr( $href, 0, $hash );
+		}
+		if ( '' === $href ) {
+			return 0;
+		}
+		$home_host = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+		$home_port = wp_parse_url( home_url(), PHP_URL_PORT );
+		$authority = $home_host . ( is_int( $home_port ) ? ':' . $home_port : '' );
+		$scheme    = (string) wp_parse_url( home_url(), PHP_URL_SCHEME );
+		if ( str_starts_with( $href, '//' ) ) {
+			$href = $scheme . ':' . $href;
+		} elseif ( str_starts_with( $href, '/' ) ) {
+			$href = $scheme . '://' . $authority . $href;
+		} elseif ( str_starts_with( $href, '?' ) ) {
+			$href = home_url( '/' ) . $href;
+		}
+		$host = wp_parse_url( $href, PHP_URL_HOST );
+		if ( ! is_string( $host ) || '' === $host ) {
+			return 0;
+		}
+		$bare = static fn( string $h ): string => str_starts_with( $h, 'www.' ) ? substr( $h, 4 ) : $h;
+		if ( $bare( strtolower( $host ) ) !== $bare( $home_host ) ) {
+			return 0;
+		}
+		// Address the site's own host, so url_to_postid() compares like with like.
+		$href = (string) preg_replace( '#^([a-z][a-z0-9+.-]*://)[^/?]+#i', '${1}' . $authority, $href );
+
+		$post_id = $this->gated_item_for_url( $href );
+		if ( $post_id > 0 ) {
+			return $post_id;
+		}
+		// B1R-4 — the slug-less attachment address of a gated item's file.
+		$args = array();
+		wp_parse_str( (string) wp_parse_url( $href, PHP_URL_QUERY ), $args );
+		if ( isset( $args['attachment_id'] ) && is_string( $args['attachment_id'] ) ) {
+			$attachment = absint( $args['attachment_id'] );
+			return $this->gating_item( $attachment ) > 0 ? $attachment : 0;
+		}
+		return $this->gated_item_for_unpublished_path( $href );
+	}
+
+	/**
+	 * F-3 — the gated document or FAQ a link target stands for: the target
+	 * itself, or the parent of an attachment of one ({@see gating_item()}).
+	 *
+	 * @param int $post_id Target from {@see gated_item_for_link()}.
+	 * @return int
+	 */
+	public function link_gate( int $post_id ): int {
+		return $this->gating_item( $post_id );
+	}
+
+	/**
+	 * A not-yet-public (or no-longer-public) document or FAQ by its pretty
+	 * permalink: `<home path>/<rewrite slug>/<name>/`, or 0. A path one level
+	 * deeper (`<name>/<file>/`) is the attachment page of a file uploaded to
+	 * it, which url_to_postid() resolves to the attachment: that attachment is
+	 * returned when its parent is gated ({@see link_gate()} judges it).
+	 *
+	 * @param string $url Same-site URL.
+	 * @return int
+	 */
+	private function gated_item_for_unpublished_path( string $url ): int {
+		$path      = trim( (string) wp_parse_url( $url, PHP_URL_PATH ), '/' );
+		$home_path = trim( (string) wp_parse_url( home_url(), PHP_URL_PATH ), '/' );
+		if ( '' !== $home_path ) {
+			if ( ! str_starts_with( $path . '/', $home_path . '/' ) ) {
+				return 0;
+			}
+			$path = trim( substr( $path, strlen( $home_path ) ), '/' );
+		}
+		if ( '' === $path ) {
+			return 0;
+		}
+		$slugs = $this->get_slugs();
+		foreach ( array( $slugs['document_cpt'], $slugs['faq_cpt'] ) as $type ) {
+			$object = get_post_type_object( $type );
+			$base   = $object && is_array( $object->rewrite ) && isset( $object->rewrite['slug'] ) ? trim( (string) $object->rewrite['slug'], '/' ) : '';
+			if ( '' === $base || ! str_starts_with( $path, $base . '/' ) ) {
+				continue;
+			}
+			$name  = substr( $path, strlen( $base ) + 1 );
+			// get_page_by_path() also matches attachments, by their full path
+			// under the parent.
+			$found = '' !== $name ? get_page_by_path( $name, OBJECT, $type ) : null;
+			if ( ! $found instanceof \WP_Post || 'trash' === $found->post_status ) {
+				return 0;
+			}
+			if ( 'attachment' === $found->post_type ) {
+				return $this->gating_item( (int) $found->ID ) > 0 ? (int) $found->ID : 0;
+			}
+			return $type === $found->post_type ? (int) $found->ID : 0;
+		}
+		return 0;
+	}
+
+	/**
+	 * F-3 — {@see slugless_url()} for {@see Content_Link_Guard}; an attachment
+	 * gets its `?attachment_id=<id>` address (B1R-4).
+	 *
+	 * @param int $post_id Document or FAQ ID.
+	 * @return string
+	 */
+	public function slugless_link( int $post_id ): string {
+		if ( 'attachment' === get_post_type( $post_id ) ) {
+			return add_query_arg( 'attachment_id', $post_id, home_url( '/' ) );
+		}
+		return $this->slugless_url( $post_id );
 	}
 
 	/**
@@ -1600,9 +1754,7 @@ class Visibility {
 		if ( '' === $title || 0 === $this->denied_post_id || $post_id !== $this->denied_post_id ) {
 			return $title;
 		}
-		return get_post_type( $post_id ) === $this->get_slugs()['faq_cpt']
-			? __( 'Restricted FAQ', 'dantian-policy-management' )
-			: __( 'Restricted document', 'dantian-policy-management' );
+		return $this->denied_label( $post_id );
 	}
 
 	/**
@@ -1620,6 +1772,64 @@ class Visibility {
 			return '';
 		}
 		return $canonical_url;
+	}
+
+	/**
+	 * F-4 — no shortlink for the denied item. wp_shortlink_wp_head() and
+	 * wp_shortlink_header() ask for the queried object (id 0, context `query`);
+	 * any other caller names the id.
+	 *
+	 * @param mixed $shortlink Short-circuit value (false to let core build it).
+	 * @param mixed $id        Post ID, or 0 for the queried object.
+	 * @param mixed $context   'post' or 'query'.
+	 * @return mixed '' for the denied item, otherwise $shortlink unchanged.
+	 */
+	public function filter_denied_shortlink( $shortlink = false, $id = 0, $context = 'post' ) {
+		if ( 0 === $this->denied_post_id ) {
+			return $shortlink;
+		}
+		$id = absint( $id );
+		if ( $id === $this->denied_post_id || ( 0 === $id && 'query' === $context ) ) {
+			return '';
+		}
+		return $shortlink;
+	}
+
+	/**
+	 * F-1 — the document or FAQ this request is refused, decided by the rule
+	 * check_access() applies, or 0. SEO plugins build their head from the
+	 * queried object, and some do so on `wp`, before check_access() runs on
+	 * `template_redirect`, so this answers from `wp` on. An attachment, embed or
+	 * feed of a gated item is answered as missing instead, so it is not one.
+	 *
+	 * @return int The refused post ID, or 0.
+	 */
+	public function denied_singular_id(): int {
+		if ( 0 !== $this->denied_post_id ) {
+			return $this->denied_post_id;
+		}
+		if ( ! did_action( 'wp' ) || is_admin() || is_attachment() || is_embed() || is_feed() ) {
+			return 0;
+		}
+		$slugs = $this->get_slugs();
+		if ( ! is_singular( array( $slugs['document_cpt'], $slugs['faq_cpt'] ) ) ) {
+			return 0;
+		}
+		$post_id = (int) get_queried_object_id();
+		return ( $post_id > 0 && ! $this->viewer_may_know( $post_id ) ) ? $post_id : 0;
+	}
+
+	/**
+	 * F-1 — the neutral label a refused item goes by ("Restricted document" or
+	 * "Restricted FAQ"), for SEO plugins that write their own titles.
+	 *
+	 * @param int $post_id The refused post ID.
+	 * @return string
+	 */
+	public function denied_label( int $post_id ): string {
+		return get_post_type( $post_id ) === $this->get_slugs()['faq_cpt']
+			? __( 'Restricted FAQ', 'dantian-policy-management' )
+			: __( 'Restricted document', 'dantian-policy-management' );
 	}
 
 	/**

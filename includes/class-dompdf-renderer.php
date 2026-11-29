@@ -492,6 +492,10 @@ class Dompdf_Renderer {
 		// it a UA is free to content-sniff past the declared application/pdf and
 		// treat the bytes as something scriptable.
 		header( 'X-Content-Type-Options: nosniff' );
+		// F-5 (2026-11-16 PDF/feeds investigation) — a document's PDF is a copy of
+		// its page, not a page of its own: search engines index the page, never
+		// the PDF, whose URL also carries a nonce for a member.
+		header( 'X-Robots-Tag: noindex, nofollow' );
 		header( 'Content-Disposition: ' . Response_Body::content_disposition( $disposition, $safe_name ) );
 		header( 'Content-Length: ' . strlen( $bytes ) );
 
